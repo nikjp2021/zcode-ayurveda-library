@@ -135,20 +135,77 @@ async function useSampleData() {
   console.log('Sample data loaded successfully.');
 }
 
+async function syncFromZotero(config) {
+  const { ZoteroClient, ZoteroCache } = await import('./zotero-client.js');
+  const client = new ZoteroClient(config);
+  const cache = new ZoteroCache();
+
+  const lastSync = await cache.getLastSync();
+  if (lastSync) {
+    console.log(`Incremental sync since ${lastSync}`);
+  } else {
+    console.log('No previous sync found — performing full sync.');
+  }
+
+  // Existing items keyed by Zotero key, so incremental sync merges instead of replaces
+  const existing = await cache.load();
+  const itemMap = new Map((existing.items || []).map((i) => [i.zoteroKey, i]));
+
+  let fetched = 0;
+  let updated = 0;
+
+  try {
+    for await (const batch of client.fetchAllPages({ since: lastSync || undefined })) {
+      for (const entry of batch) {
+        const raw = entry.data || entry;
+        if (!raw || !raw.key) continue;
+        fetched++;
+        const previous = itemMap.get(raw.key);
+        if (!previous || previous.updatedAt !== (raw.dateModified || previous.updatedAt)) {
+          itemMap.set(raw.key, normalizeItem(raw));
+          updated++;
+        }
+      }
+      console.log(`  processed ${fetched} items...`);
+    }
+  } catch (err) {
+    // A failed sync must never strand the site without content
+    console.error(`\nZotero sync error: ${err.message}`);
+    if (itemMap.size === 0) {
+      console.log('No cached items available — falling back to sample data.');
+      await useSampleData();
+      return;
+    }
+    console.log(`Continuing with ${itemMap.size} cached items.`);
+  }
+
+  const items = Array.from(itemMap.values());
+  items.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+  await saveItems(items);
+  await cache.save({ items, lastSync: new Date().toISOString() });
+  await cache.setLastSync(new Date().toISOString());
+
+  console.log(`\nSync complete — new/updated: ${updated}, total: ${items.length}`);
+}
+
 async function syncZotero() {
   console.log('=== Zcode Library - Zotero Sync ===\n');
 
-  const apiKey = process.env.ZOTERO_API_KEY;
-  const userId = process.env.ZOTERO_USER_ID;
+  const config = {
+    apiKey: process.env.ZOTERO_API_KEY,
+    userId: process.env.ZOTERO_USER_ID,
+    libraryId: process.env.ZOTERO_LIBRARY_ID,
+    libraryType: process.env.ZOTERO_LIBRARY_TYPE || 'user',
+    baseUrl: process.env.ZOTERO_BASE_URL || 'https://api.zotero.org',
+  };
 
-  if (!apiKey || !userId) {
+  if (!config.apiKey || !config.userId) {
     await useSampleData();
     return;
   }
 
-  console.log('Real Zotero credentials detected. (Full sync logic would run here)');
-  console.log('Falling back to sample data for this build.');
-  await useSampleData();
+  await syncFromZotero(config);
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

@@ -119,6 +119,61 @@ async function saveItems(items) {
   console.log(`Saved ${items.length} items`);
 }
 
+// Save items directly (without transform)
+async function saveSampleItems(items) {
+  // Ensure items have proper metadata structure
+  const normalizedItems = items.map(item => ({
+    ...item,
+    metadata: {
+      ...item.metadata,
+      itemType: item.metadata?.itemType || 'journalArticle',
+      authors: item.metadata?.authors || item.authors || [],
+      tags: item.metadata?.tags || item.tags || [],
+    }
+  }));
+  
+  // Save all items as one file for easy loading
+  const itemsPath = path.join(CONTENT_DIR, 'all-items.json');
+  await fs.writeFile(itemsPath, JSON.stringify(normalizedItems, null, 2));
+  
+  // Also save to public directory for runtime access
+  const publicPath = path.join(OUTPUT_DIR, 'items.json');
+  await fs.writeFile(publicPath, JSON.stringify(normalizedItems, null, 2));
+  
+  // Save individual item files for detail pages
+  await Promise.all(normalizedItems.map(async (item) => {
+    const itemPath = path.join(CONTENT_DIR, `${item.zoteroKey}.json`);
+    await fs.writeFile(itemPath, JSON.stringify(item, null, 2));
+  }));
+  
+  // Save summary
+  const summary = {
+    totalItems: normalizedItems.length,
+    generatedAt: new Date().toISOString(),
+    byType: normalizedItems.reduce((acc, item) => {
+      const type = item.metadata?.itemType || 'unknown';
+      acc[type] = (acc[type] || 0) + 1;
+      return acc;
+    }, {}),
+    byYear: normalizedItems.reduce((acc, item) => {
+      const year = item.metadata?.year || item.year;
+      if (year) {
+        acc[year] = (acc[year] || 0) + 1;
+      }
+      return acc;
+    }, {}),
+    authors: [...new Set(normalizedItems.flatMap(i => i.metadata?.authors || []))].sort(),
+    tags: [...new Set(normalizedItems.flatMap(i => i.metadata?.tags || []))].sort(),
+  };
+  
+  await fs.writeFile(
+    path.join(OUTPUT_DIR, 'summary.json'),
+    JSON.stringify(summary, null, 2)
+  );
+  
+  console.log(`Saved ${normalizedItems.length} items`);
+}
+
 // Use sample data fallback
 async function useSampleData() {
   console.log('Using sample Ayurveda data for demonstration...\n');
@@ -129,14 +184,15 @@ async function useSampleData() {
     const items = JSON.parse(data);
     console.log(`Loaded ${items.length} sample items\n`);
     
-    await saveItems(items);
+    await saveSampleItems(items);
     console.log('\nFiles saved:');
     console.log('  - src/content/items/all-items.json');
     console.log('  - public/data/items.json');
     console.log('  - public/data/summary.json');
-    console.log('\nNext step: Run npm run build:embeddings');
+    console.log('\nNext step: Run npm run build:search');
   } catch (error) {
     console.error('Failed to load sample data:', error.message);
+    console.error(error.stack);
     process.exit(1);
   }
 }

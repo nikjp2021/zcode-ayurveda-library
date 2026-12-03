@@ -2,16 +2,19 @@
 /**
  * Zotero Sync Script
  * Fetches content with incremental sync support
+ * Falls back to sample data if credentials not provided (for demo/prototyping)
  */
 
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { ZoteroClient, ZoteroCache } from './zotero-client.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT_DIR = path.join(__dirname, '..', 'src', 'content', 'items');
 const OUTPUT_DIR = path.join(__dirname, '..', 'public', 'data');
+
+// Sample data path
+const SAMPLE_DATA_PATH = path.join(CONTENT_DIR, 'sample-data.json');
 
 // Ensure directories exist
 async function ensureDirs() {
@@ -116,6 +119,28 @@ async function saveItems(items) {
   console.log(`Saved ${items.length} items`);
 }
 
+// Use sample data fallback
+async function useSampleData() {
+  console.log('Using sample Ayurveda data for demonstration...\n');
+  await ensureDirs();
+  
+  try {
+    const data = await fs.readFile(SAMPLE_DATA_PATH, 'utf-8');
+    const items = JSON.parse(data);
+    console.log(`Loaded ${items.length} sample items\n`);
+    
+    await saveItems(items);
+    console.log('\nFiles saved:');
+    console.log('  - src/content/items/all-items.json');
+    console.log('  - public/data/items.json');
+    console.log('  - public/data/summary.json');
+    console.log('\nNext step: Run npm run build:embeddings');
+  } catch (error) {
+    console.error('Failed to load sample data:', error.message);
+    process.exit(1);
+  }
+}
+
 // Main sync function
 async function syncZotero() {
   console.log('=== Zcode Library - Zotero Sync ===\n');
@@ -129,10 +154,12 @@ async function syncZotero() {
     baseUrl: process.env.ZOTERO_BASE_URL || 'https://api.zotero.org',
   };
   
+  // Check if credentials are set
   if (!config.apiKey || !config.userId) {
-    console.error('Error: ZOTERO_API_KEY and ZOTERO_USER_ID must be set');
-    console.error('Copy .env.example to .env and fill in your credentials');
-    process.exit(1);
+    console.log('Note: ZOTERO_API_KEY not set. Using sample data...');
+    console.log('(Set credentials to fetch from your real Zotero library)\n');
+    await useSampleData();
+    return;
   }
   
   await ensureDirs();

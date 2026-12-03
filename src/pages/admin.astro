@@ -167,7 +167,8 @@ import { curation } from '../data/pins';
   // ── load / save ─────────────────────────────────────────────────
   async function loadCuration() {
     try {
-      const res = await fetch('/data/pins.json');
+      // Live database state, so the admin never edits a stale snapshot.
+      const res = await fetch('/api/curation/load');
       if (res.ok) {
         const data = await res.json();
         (data.pins || []).forEach((p: Pin) => state.pins.set(p.key, p));

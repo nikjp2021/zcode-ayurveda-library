@@ -12,13 +12,15 @@
     "sync:zotero": "node scripts/sync-zotero.js",
     "build:embeddings": "node scripts/build-embeddings.js",
     "build:search": "node scripts/build-search-index.js",
+    "sync:curation": "node scripts/sync-curation.js",
     "copy:pins": "node scripts/copy-pins.js",
-    "build:all": "npm run sync:zotero && npm run build:embeddings && npm run build:search && npm run copy:pins && npm run build",
+    "build:all": "npm run sync:zotero && npm run sync:curation && npm run build:embeddings && npm run build:search && npm run copy:pins && npm run build",
     "deploy": "npm run build:all && npx wrangler pages deploy dist"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",
     "@astrojs/tailwind": "^6.0.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@xenova/transformers": "^2.17.2",
     "astro": "^4.16.0",
     "flexsearch": "^0.7.43",

@@ -4,103 +4,273 @@
     "zoteroKey": "AYURVEDA001",
     "title": "The Science of Ayurveda: Ancient Wisdom for Modern Wellness",
     "abstract": "This comprehensive review explores the foundational principles of Ayurveda, including the three doshas (Vata, Pitta, Kapha), and their application in contemporary integrative medicine. Drawing from classical texts and recent clinical studies, the paper demonstrates how Ayurvedic concepts align with modern physiological understanding.",
-    "authors": ["Sharma, R.K.", "Patel, A."],
+    "authors": [
+      "Sharma, R.K.",
+      "Patel, A."
+    ],
     "date": "2024",
     "year": 2024,
     "publicationTitle": "Journal of Integrative Medicine",
-    "tags": ["classical-texts", "doshas", "modern-medicine", "explore"],
+    "tags": [
+      "classical-texts",
+      "doshas",
+      "modern-medicine",
+      "explore"
+    ],
     "url": "https://example.com/ayurveda-science",
-    "content": "Title: The Science of Ayurveda: Ancient Wisdom for Modern Wellness. Abstract: This comprehensive review explores the foundational principles of Ayurveda, including the three doshas (Vata, Pitta, Kapha), and their application in contemporary integrative medicine. Drawing from classical texts and recent clinical studies, the paper demonstrates how Ayurvedic concepts align with modern physiological understanding. Authors: Sharma, R.K., Patel, A. Publication: Journal of Integrative Medicine. Year: 2024. Tags: classical-texts, doshas, modern-medicine, explore."
+    "content": "Title: The Science of Ayurveda: Ancient Wisdom for Modern Wellness. Abstract: This comprehensive review explores the foundational principles of Ayurveda, including the three doshas (Vata, Pitta, Kapha), and their application in contemporary integrative medicine. Drawing from classical texts and recent clinical studies, the paper demonstrates how Ayurvedic concepts align with modern physiological understanding. Authors: Sharma, R.K., Patel, A. Publication: Journal of Integrative Medicine. Year: 2024. Tags: classical-texts, doshas, modern-medicine, explore.",
+    "metadata": {
+      "itemType": "journalArticle",
+      "authors": [
+        "Sharma, R.K.",
+        "Patel, A."
+      ],
+      "tags": [
+        "classical-texts",
+        "doshas",
+        "modern-medicine",
+        "explore"
+      ],
+      "year": 2024
+    }
   },
   {
     "id": "2",
     "zoteroKey": "AYURVEDA002",
     "title": "Clinical Efficacy of Ashwagandha in Stress Management: A Randomized Controlled Trial",
     "abstract": "A double-blind, placebo-controlled study examining the effects of Withania somnifera (Ashwagandha) on cortisol levels and perceived stress in 120 participants over 8 weeks. Results showed significant reductions in stress markers compared to placebo.",
-    "authors": ["Gupta, S.", "Kumar, N."],
+    "authors": [
+      "Gupta, S.",
+      "Kumar, N."
+    ],
     "date": "2024",
     "year": 2024,
     "publicationTitle": "Evidence-Based Complementary Medicine",
-    "tags": ["clinical-study", "ashwagandha", "stress", "evidence"],
+    "tags": [
+      "clinical-study",
+      "ashwagandha",
+      "stress",
+      "evidence"
+    ],
     "url": "https://example.com/ashwagandha-study",
-    "content": "Title: Clinical Efficacy of Ashwagandha in Stress Management: A Randomized Controlled Trial. Abstract: A double-blind, placebo-controlled study examining the effects of Withania somnifera (Ashwagandha) on cortisol levels and perceived stress in 120 participants over 8 weeks. Results showed significant reductions in stress markers compared to placebo. Authors: Gupta, S., Kumar, N. Publication: Evidence-Based Complementary Medicine. Year: 2024. Tags: clinical-study, ashwagandha, stress, evidence."
+    "content": "Title: Clinical Efficacy of Ashwagandha in Stress Management: A Randomized Controlled Trial. Abstract: A double-blind, placebo-controlled study examining the effects of Withania somnifera (Ashwagandha) on cortisol levels and perceived stress in 120 participants over 8 weeks. Results showed significant reductions in stress markers compared to placebo. Authors: Gupta, S., Kumar, N. Publication: Evidence-Based Complementary Medicine. Year: 2024. Tags: clinical-study, ashwagandha, stress, evidence.",
+    "metadata": {
+      "itemType": "journalArticle",
+      "authors": [
+        "Gupta, S.",
+        "Kumar, N."
+      ],
+      "tags": [
+        "clinical-study",
+        "ashwagandha",
+        "stress",
+        "evidence"
+      ],
+      "year": 2024
+    }
   },
   {
     "id": "3",
     "zoteroKey": "AYURVEDA003",
     "title": "Integrating Ayurvedic Nutrition with Western Dietary Guidelines",
     "abstract": "This comparative analysis examines how Ayurvedic dietary principles (Rasas, Agni, Prakriti-based recommendations) can complement existing dietary guidelines. The paper proposes a framework for personalized nutrition that bridges traditional and modern approaches.",
-    "authors": ["Venkataraman, L."],
+    "authors": [
+      "Venkataraman, L."
+    ],
     "date": "2023",
     "year": 2023,
     "publicationTitle": "Nutrition Today",
-    "tags": ["nutrition", "integration", "diet", "innovation"],
+    "tags": [
+      "nutrition",
+      "integration",
+      "diet",
+      "innovation"
+    ],
     "url": "https://example.com/ayurvedic-nutrition",
-    "content": "Title: Integrating Ayurvedic Nutrition with Western Dietary Guidelines. Abstract: This comparative analysis examines how Ayurvedic dietary principles (Rasas, Agni, Prakriti-based recommendations) can complement existing dietary guidelines. The paper proposes a framework for personalized nutrition that bridges traditional and modern approaches. Authors: Venkataraman, L. Publication: Nutrition Today. Year: 2023. Tags: nutrition, integration, diet, innovation."
+    "content": "Title: Integrating Ayurvedic Nutrition with Western Dietary Guidelines. Abstract: This comparative analysis examines how Ayurvedic dietary principles (Rasas, Agni, Prakriti-based recommendations) can complement existing dietary guidelines. The paper proposes a framework for personalized nutrition that bridges traditional and modern approaches. Authors: Venkataraman, L. Publication: Nutrition Today. Year: 2023. Tags: nutrition, integration, diet, innovation.",
+    "metadata": {
+      "itemType": "journalArticle",
+      "authors": [
+        "Venkataraman, L."
+      ],
+      "tags": [
+        "nutrition",
+        "integration",
+        "diet",
+        "innovation"
+      ],
+      "year": 2023
+    }
   },
   {
     "id": "4",
     "zoteroKey": "AYURVEDA004",
     "title": "Ayurvedic Approaches to Sleep Disorders: Polysomnographic Evidence",
     "abstract": "An innovative study combining traditional Ayurvedic sleep therapies with modern polysomnography. Findings suggest significant improvements in sleep efficiency when Ayurvedic protocols are integrated with conventional sleep medicine.",
-    "authors": ["Iyengar, K.R.", "Rao, M."],
+    "authors": [
+      "Iyengar, K.R.",
+      "Rao, M."
+    ],
     "date": "2024",
     "year": 2024,
     "publicationTitle": "Sleep Science Advances",
-    "tags": ["sleep", "polysomnography", "innovation", "evidence"],
+    "tags": [
+      "sleep",
+      "polysomnography",
+      "innovation",
+      "evidence"
+    ],
     "url": "https://example.com/ayurveda-sleep",
-    "content": "Title: Ayurvedic Approaches to Sleep Disorders: Polysomnographic Evidence. Abstract: An innovative study combining traditional Ayurvedic sleep therapies with modern polysomnography. Findings suggest significant improvements in sleep efficiency when Ayurvedic protocols are integrated with conventional sleep medicine. Authors: Iyengar, K.R., Rao, M. Publication: Sleep Science Advances. Year: 2024. Tags: sleep, polysomnography, innovation, evidence."
+    "content": "Title: Ayurvedic Approaches to Sleep Disorders: Polysomnographic Evidence. Abstract: An innovative study combining traditional Ayurvedic sleep therapies with modern polysomnography. Findings suggest significant improvements in sleep efficiency when Ayurvedic protocols are integrated with conventional sleep medicine. Authors: Iyengar, K.R., Rao, M. Publication: Sleep Science Advances. Year: 2024. Tags: sleep, polysomnography, innovation, evidence.",
+    "metadata": {
+      "itemType": "journalArticle",
+      "authors": [
+        "Iyengar, K.R.",
+        "Rao, M."
+      ],
+      "tags": [
+        "sleep",
+        "polysomnography",
+        "innovation",
+        "evidence"
+      ],
+      "year": 2024
+    }
   },
   {
     "id": "5",
     "zoteroKey": "AYURVEDA005",
     "title": "Charaka Samhita: Digital Preservation and Modern Commentary",
     "abstract": "This manuscript presents a new digital critical edition of the Charaka Samhita, with parallel Sanskrit text, English translation, and modern medical commentary. The work makes classical Ayurvedic knowledge accessible to contemporary researchers.",
-    "authors": ["Doctor, P.T."],
+    "authors": [
+      "Doctor, P.T."
+    ],
     "date": "2023",
     "year": 2023,
     "publicationTitle": "Digital Humanities Quarterly",
-    "tags": ["manuscripts", "digital-preservation", "charaka", "explore"],
+    "tags": [
+      "manuscripts",
+      "digital-preservation",
+      "charaka",
+      "explore"
+    ],
     "url": "https://example.com/charaka-digital",
-    "content": "Title: Charaka Samhita: Digital Preservation and Modern Commentary. Abstract: This manuscript presents a new digital critical edition of the Charaka Samhita, with parallel Sanskrit text, English translation, and modern medical commentary. The work makes classical Ayurvedic knowledge accessible to contemporary researchers. Authors: Doctor, P.T. Publication: Digital Humanities Quarterly. Year: 2023. Tags: manuscripts, digital-preservation, charaka, explore."
+    "content": "Title: Charaka Samhita: Digital Preservation and Modern Commentary. Abstract: This manuscript presents a new digital critical edition of the Charaka Samhita, with parallel Sanskrit text, English translation, and modern medical commentary. The work makes classical Ayurvedic knowledge accessible to contemporary researchers. Authors: Doctor, P.T. Publication: Digital Humanities Quarterly. Year: 2023. Tags: manuscripts, digital-preservation, charaka, explore.",
+    "metadata": {
+      "itemType": "journalArticle",
+      "authors": [
+        "Doctor, P.T."
+      ],
+      "tags": [
+        "manuscripts",
+        "digital-preservation",
+        "charaka",
+        "explore"
+      ],
+      "year": 2023
+    }
   },
   {
     "id": "6",
     "zoteroKey": "AYURVEDA006",
     "title": "Ayurvedic Herbs and Drug Interactions: A Comprehensive Review",
     "abstract": "Critical review of known and potential interactions between commonly used Ayurvedic herbs and pharmaceutical medications. Includes evidence-based guidelines for safe integrative practice.",
-    "authors": ["Krishnamurthy, V.", "Singh, A."],
+    "authors": [
+      "Krishnamurthy, V.",
+      "Singh, A."
+    ],
     "date": "2024",
     "year": 2024,
     "publicationTitle": "Phytotherapy Research",
-    "tags": ["herbs", "drug-interactions", "safety", "evidence"],
+    "tags": [
+      "herbs",
+      "drug-interactions",
+      "safety",
+      "evidence"
+    ],
     "url": "https://example.com/herb-interactions",
-    "content": "Title: Ayurvedic Herbs and Drug Interactions: A Comprehensive Review. Abstract: Critical review of known and potential interactions between commonly used Ayurvedic herbs and pharmaceutical medications. Includes evidence-based guidelines for safe integrative practice. Authors: Krishnamurthy, V., Singh, A. Publication: Phytotherapy Research. Year: 2024. Tags: herbs, drug-interactions, safety, evidence."
+    "content": "Title: Ayurvedic Herbs and Drug Interactions: A Comprehensive Review. Abstract: Critical review of known and potential interactions between commonly used Ayurvedic herbs and pharmaceutical medications. Includes evidence-based guidelines for safe integrative practice. Authors: Krishnamurthy, V., Singh, A. Publication: Phytotherapy Research. Year: 2024. Tags: herbs, drug-interactions, safety, evidence.",
+    "metadata": {
+      "itemType": "journalArticle",
+      "authors": [
+        "Krishnamurthy, V.",
+        "Singh, A."
+      ],
+      "tags": [
+        "herbs",
+        "drug-interactions",
+        "safety",
+        "evidence"
+      ],
+      "year": 2024
+    }
   },
   {
     "id": "7",
     "zoteroKey": "AYURVEDA007",
     "title": "AI-Powered Dosha Assessment: Machine Learning Meets Traditional Diagnostics",
     "abstract": "Novel application of computer vision and natural language processing to automate pulse diagnosis (Nadi Pariksha) and questionnaire-based dosha assessment. Pilot study shows 78% concordance with expert practitioner evaluations.",
-    "authors": ["Reddy, S.", "Nair, P."],
+    "authors": [
+      "Reddy, S.",
+      "Nair, P."
+    ],
     "date": "2024",
     "year": 2024,
     "publicationTitle": "Artificial Intelligence in Medicine",
-    "tags": ["ai", "machine-learning", "dosha-assessment", "innovation"],
+    "tags": [
+      "ai",
+      "machine-learning",
+      "dosha-assessment",
+      "innovation"
+    ],
     "url": "https://example.com/ai-dosha",
-    "content": "Title: AI-Powered Dosha Assessment: Machine Learning Meets Traditional Diagnostics. Abstract: Novel application of computer vision and natural language processing to automate pulse diagnosis (Nadi Pariksha) and questionnaire-based dosha assessment. Pilot study shows 78% concordance with expert practitioner evaluations. Authors: Reddy, S., Nair, P. Publication: Artificial Intelligence in Medicine. Year: 2024. Tags: ai, machine-learning, dosha-assessment, innovation."
+    "content": "Title: AI-Powered Dosha Assessment: Machine Learning Meets Traditional Diagnostics. Abstract: Novel application of computer vision and natural language processing to automate pulse diagnosis (Nadi Pariksha) and questionnaire-based dosha assessment. Pilot study shows 78% concordance with expert practitioner evaluations. Authors: Reddy, S., Nair, P. Publication: Artificial Intelligence in Medicine. Year: 2024. Tags: ai, machine-learning, dosha-assessment, innovation.",
+    "metadata": {
+      "itemType": "journalArticle",
+      "authors": [
+        "Reddy, S.",
+        "Nair, P."
+      ],
+      "tags": [
+        "ai",
+        "machine-learning",
+        "dosha-assessment",
+        "innovation"
+      ],
+      "year": 2024
+    }
   },
   {
     "id": "8",
     "zoteroKey": "AYURVEDA008",
     "title": "Panchakarma in Hospital Settings: Safety and Efficacy Protocols",
     "abstract": "Implementation study of Ayurvedic detoxification therapies within conventional hospital infrastructure. Protocols address patient safety, infection control, and integration with electronic health records.",
-    "authors": ["Mohan, R."],
+    "authors": [
+      "Mohan, R."
+    ],
     "date": "2023",
     "year": 2023,
     "publicationTitle": "Complementary Therapies in Clinical Practice",
-    "tags": ["panchakarma", "hospital", "safety", "integration"],
+    "tags": [
+      "panchakarma",
+      "hospital",
+      "safety",
+      "integration"
+    ],
     "url": "https://example.com/panchakarma-hospital",
-    "content": "Title: Panchakarma in Hospital Settings: Safety and Efficacy Protocols. Abstract: Implementation study of Ayurvedic detoxification therapies within conventional hospital infrastructure. Protocols address patient safety, infection control, and integration with electronic health records. Authors: Mohan, R. Publication: Complementary Therapies in Clinical Practice. Year: 2023. Tags: panchakarma, hospital, safety, integration."
+    "content": "Title: Panchakarma in Hospital Settings: Safety and Efficacy Protocols. Abstract: Implementation study of Ayurvedic detoxification therapies within conventional hospital infrastructure. Protocols address patient safety, infection control, and integration with electronic health records. Authors: Mohan, R. Publication: Complementary Therapies in Clinical Practice. Year: 2023. Tags: panchakarma, hospital, safety, integration.",
+    "metadata": {
+      "itemType": "journalArticle",
+      "authors": [
+        "Mohan, R."
+      ],
+      "tags": [
+        "panchakarma",
+        "hospital",
+        "safety",
+        "integration"
+      ],
+      "year": 2023
+    }
   }
 ]

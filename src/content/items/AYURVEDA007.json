@@ -1,0 +1,35 @@
+{
+  "id": "7",
+  "zoteroKey": "AYURVEDA007",
+  "title": "AI-Powered Dosha Assessment: Machine Learning Meets Traditional Diagnostics",
+  "abstract": "Novel application of computer vision and natural language processing to automate pulse diagnosis (Nadi Pariksha) and questionnaire-based dosha assessment. Pilot study shows 78% concordance with expert practitioner evaluations.",
+  "authors": [
+    "Reddy, S.",
+    "Nair, P."
+  ],
+  "date": "2024",
+  "year": 2024,
+  "publicationTitle": "Artificial Intelligence in Medicine",
+  "tags": [
+    "ai",
+    "machine-learning",
+    "dosha-assessment",
+    "innovation"
+  ],
+  "url": "https://example.com/ai-dosha",
+  "content": "Title: AI-Powered Dosha Assessment: Machine Learning Meets Traditional Diagnostics. Abstract: Novel application of computer vision and natural language processing to automate pulse diagnosis (Nadi Pariksha) and questionnaire-based dosha assessment. Pilot study shows 78% concordance with expert practitioner evaluations. Authors: Reddy, S., Nair, P. Publication: Artificial Intelligence in Medicine. Year: 2024. Tags: ai, machine-learning, dosha-assessment, innovation.",
+  "metadata": {
+    "itemType": "journalArticle",
+    "authors": [
+      "Reddy, S.",
+      "Nair, P."
+    ],
+    "tags": [
+      "ai",
+      "machine-learning",
+      "dosha-assessment",
+      "innovation"
+    ],
+    "year": 2024
+  }
+}

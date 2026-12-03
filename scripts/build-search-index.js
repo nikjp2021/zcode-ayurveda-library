@@ -143,7 +143,8 @@ function isStopWord(word) {
 }
 
 // Run if executed directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (isMain) {
   buildSearchIndex().catch(error => {
     console.error('Build failed:', error);
     process.exit(1);

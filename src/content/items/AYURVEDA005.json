@@ -1,0 +1,33 @@
+{
+  "id": "5",
+  "zoteroKey": "AYURVEDA005",
+  "title": "Charaka Samhita: Digital Preservation and Modern Commentary",
+  "abstract": "This manuscript presents a new digital critical edition of the Charaka Samhita, with parallel Sanskrit text, English translation, and modern medical commentary. The work makes classical Ayurvedic knowledge accessible to contemporary researchers.",
+  "authors": [
+    "Doctor, P.T."
+  ],
+  "date": "2023",
+  "year": 2023,
+  "publicationTitle": "Digital Humanities Quarterly",
+  "tags": [
+    "manuscripts",
+    "digital-preservation",
+    "charaka",
+    "explore"
+  ],
+  "url": "https://example.com/charaka-digital",
+  "content": "Title: Charaka Samhita: Digital Preservation and Modern Commentary. Abstract: This manuscript presents a new digital critical edition of the Charaka Samhita, with parallel Sanskrit text, English translation, and modern medical commentary. The work makes classical Ayurvedic knowledge accessible to contemporary researchers. Authors: Doctor, P.T. Publication: Digital Humanities Quarterly. Year: 2023. Tags: manuscripts, digital-preservation, charaka, explore.",
+  "metadata": {
+    "itemType": "journalArticle",
+    "authors": [
+      "Doctor, P.T."
+    ],
+    "tags": [
+      "manuscripts",
+      "digital-preservation",
+      "charaka",
+      "explore"
+    ],
+    "year": 2023
+  }
+}

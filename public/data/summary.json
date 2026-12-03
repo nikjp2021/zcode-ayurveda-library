@@ -1,0 +1,53 @@
+{
+  "totalItems": 8,
+  "generatedAt": "2026-12-03T15:25:21.354Z",
+  "byType": {
+    "journalArticle": 8
+  },
+  "byYear": {
+    "2023": 3,
+    "2024": 5
+  },
+  "authors": [
+    "Doctor, P.T.",
+    "Gupta, S.",
+    "Iyengar, K.R.",
+    "Krishnamurthy, V.",
+    "Kumar, N.",
+    "Mohan, R.",
+    "Nair, P.",
+    "Patel, A.",
+    "Rao, M.",
+    "Reddy, S.",
+    "Sharma, R.K.",
+    "Singh, A.",
+    "Venkataraman, L."
+  ],
+  "tags": [
+    "ai",
+    "ashwagandha",
+    "charaka",
+    "classical-texts",
+    "clinical-study",
+    "diet",
+    "digital-preservation",
+    "dosha-assessment",
+    "doshas",
+    "drug-interactions",
+    "evidence",
+    "explore",
+    "herbs",
+    "hospital",
+    "innovation",
+    "integration",
+    "machine-learning",
+    "manuscripts",
+    "modern-medicine",
+    "nutrition",
+    "panchakarma",
+    "polysomnography",
+    "safety",
+    "sleep",
+    "stress"
+  ]
+}

@@ -5,8 +5,8 @@ export interface Props {
   ogImage?: string;
 }
 
-const { title, description = 'Zcode Library - Research reference management', ogImage } = Astro.props;
-const siteUrl = Astro.site?.toString() || 'https://example.com';
+const { title, description = 'Global Online Ayurveda Library — Santhigram Foundation', ogImage } = Astro.props;
+const siteUrl = Astro.site?.toString() || 'https://ayurvedalibrary.org';
 ---
 
 <!DOCTYPE html>
@@ -49,13 +49,16 @@ const siteUrl = Astro.site?.toString() || 'https://example.com';
           <svg class="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
           </svg>
-          <span class="font-bold text-xl text-gray-900 dark:text-white">Zcode Library</span>
+          <span class="font-bold text-xl text-gray-900 dark:text-white">Global Online Ayurveda Library</span>
+            <span class="hidden md:inline text-xs text-gray-500 dark:text-gray-400 font-normal ml-1">· Santhigram Foundation</span>
         </a>
         
         <div class="hidden md:flex items-center space-x-8">
           <a href="/search" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Search</a>
-          <a href="/browse/authors" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Browse</a>
-          <a href="/tags" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Tags</a>
+          <a href="/explore" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Explore</a>
+          <a href="/evidence" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Evidence</a>
+          <a href="/team" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Team</a>
+          <a href="/governance" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Governance</a>
         </div>
         
         <div class="flex items-center space-x-4">
@@ -94,9 +97,11 @@ const siteUrl = Astro.site?.toString() || 'https://example.com';
       <div class="flex flex-col md:flex-row justify-between items-center">
         <p class="text-gray-600 dark:text-gray-400 text-sm">
           Powered by <a href="https://www.zotero.org/" class="text-primary-600 dark:text-primary-400 hover:underline">Zotero</a> + <a href="https://astro.build/" class="text-primary-600 dark:text-primary-400 hover:underline">Astro</a>
+          · <a href="/team" class="hover:underline">Team</a>
+          · <a href="/governance" class="hover:underline">Governance</a>
         </p>
         <p class="text-gray-500 dark:text-gray-500 text-sm mt-2 md:mt-0">
-          Built with semantic search
+          Built with semantic search • © Santhigram Foundation
         </p>
       </div>
     </div>

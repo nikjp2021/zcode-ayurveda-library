@@ -1,0 +1,33 @@
+{
+  "id": "8",
+  "zoteroKey": "AYURVEDA008",
+  "title": "Panchakarma in Hospital Settings: Safety and Efficacy Protocols",
+  "abstract": "Implementation study of Ayurvedic detoxification therapies within conventional hospital infrastructure. Protocols address patient safety, infection control, and integration with electronic health records.",
+  "authors": [
+    "Mohan, R."
+  ],
+  "date": "2023",
+  "year": 2023,
+  "publicationTitle": "Complementary Therapies in Clinical Practice",
+  "tags": [
+    "panchakarma",
+    "hospital",
+    "safety",
+    "integration"
+  ],
+  "url": "https://example.com/panchakarma-hospital",
+  "content": "Title: Panchakarma in Hospital Settings: Safety and Efficacy Protocols. Abstract: Implementation study of Ayurvedic detoxification therapies within conventional hospital infrastructure. Protocols address patient safety, infection control, and integration with electronic health records. Authors: Mohan, R. Publication: Complementary Therapies in Clinical Practice. Year: 2023. Tags: panchakarma, hospital, safety, integration.",
+  "metadata": {
+    "itemType": "journalArticle",
+    "authors": [
+      "Mohan, R."
+    ],
+    "tags": [
+      "panchakarma",
+      "hospital",
+      "safety",
+      "integration"
+    ],
+    "year": 2023
+  }
+}

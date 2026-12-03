@@ -1,0 +1,35 @@
+{
+  "id": "1",
+  "zoteroKey": "AYURVEDA001",
+  "title": "The Science of Ayurveda: Ancient Wisdom for Modern Wellness",
+  "abstract": "This comprehensive review explores the foundational principles of Ayurveda, including the three doshas (Vata, Pitta, Kapha), and their application in contemporary integrative medicine. Drawing from classical texts and recent clinical studies, the paper demonstrates how Ayurvedic concepts align with modern physiological understanding.",
+  "authors": [
+    "Sharma, R.K.",
+    "Patel, A."
+  ],
+  "date": "2024",
+  "year": 2024,
+  "publicationTitle": "Journal of Integrative Medicine",
+  "tags": [
+    "classical-texts",
+    "doshas",
+    "modern-medicine",
+    "explore"
+  ],
+  "url": "https://example.com/ayurveda-science",
+  "content": "Title: The Science of Ayurveda: Ancient Wisdom for Modern Wellness. Abstract: This comprehensive review explores the foundational principles of Ayurveda, including the three doshas (Vata, Pitta, Kapha), and their application in contemporary integrative medicine. Drawing from classical texts and recent clinical studies, the paper demonstrates how Ayurvedic concepts align with modern physiological understanding. Authors: Sharma, R.K., Patel, A. Publication: Journal of Integrative Medicine. Year: 2024. Tags: classical-texts, doshas, modern-medicine, explore.",
+  "metadata": {
+    "itemType": "journalArticle",
+    "authors": [
+      "Sharma, R.K.",
+      "Patel, A."
+    ],
+    "tags": [
+      "classical-texts",
+      "doshas",
+      "modern-medicine",
+      "explore"
+    ],
+    "year": 2024
+  }
+}

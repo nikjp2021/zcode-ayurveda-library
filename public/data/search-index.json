@@ -1,0 +1,1995 @@
+{
+  "documents": [
+    {
+      "id": "AYURVEDA001",
+      "title": "The Science of Ayurveda: Ancient Wisdom for Modern Wellness",
+      "abstract": "This comprehensive review explores the foundational principles of Ayurveda, including the three doshas (Vata, Pitta, Kapha), and their application in contemporary integrative medicine. Drawing from classical texts and recent clinical studies, the paper demonstrates how Ayurvedic concepts align with modern physiological understanding.",
+      "authors": [
+        "Sharma, R.K.",
+        "Patel, A."
+      ],
+      "tags": [
+        "classical-texts",
+        "doshas",
+        "modern-medicine",
+        "explore"
+      ],
+      "year": 2024,
+      "publication": ""
+    },
+    {
+      "id": "AYURVEDA002",
+      "title": "Clinical Efficacy of Ashwagandha in Stress Management: A Randomized Controlled Trial",
+      "abstract": "A double-blind, placebo-controlled study examining the effects of Withania somnifera (Ashwagandha) on cortisol levels and perceived stress in 120 participants over 8 weeks. Results showed significant reductions in stress markers compared to placebo.",
+      "authors": [
+        "Gupta, S.",
+        "Kumar, N."
+      ],
+      "tags": [
+        "clinical-study",
+        "ashwagandha",
+        "stress",
+        "evidence"
+      ],
+      "year": 2024,
+      "publication": ""
+    },
+    {
+      "id": "AYURVEDA003",
+      "title": "Integrating Ayurvedic Nutrition with Western Dietary Guidelines",
+      "abstract": "This comparative analysis examines how Ayurvedic dietary principles (Rasas, Agni, Prakriti-based recommendations) can complement existing dietary guidelines. The paper proposes a framework for personalized nutrition that bridges traditional and modern approaches.",
+      "authors": [
+        "Venkataraman, L."
+      ],
+      "tags": [
+        "nutrition",
+        "integration",
+        "diet",
+        "innovation"
+      ],
+      "year": 2023,
+      "publication": ""
+    },
+    {
+      "id": "AYURVEDA004",
+      "title": "Ayurvedic Approaches to Sleep Disorders: Polysomnographic Evidence",
+      "abstract": "An innovative study combining traditional Ayurvedic sleep therapies with modern polysomnography. Findings suggest significant improvements in sleep efficiency when Ayurvedic protocols are integrated with conventional sleep medicine.",
+      "authors": [
+        "Iyengar, K.R.",
+        "Rao, M."
+      ],
+      "tags": [
+        "sleep",
+        "polysomnography",
+        "innovation",
+        "evidence"
+      ],
+      "year": 2024,
+      "publication": ""
+    },
+    {
+      "id": "AYURVEDA005",
+      "title": "Charaka Samhita: Digital Preservation and Modern Commentary",
+      "abstract": "This manuscript presents a new digital critical edition of the Charaka Samhita, with parallel Sanskrit text, English translation, and modern medical commentary. The work makes classical Ayurvedic knowledge accessible to contemporary researchers.",
+      "authors": [
+        "Doctor, P.T."
+      ],
+      "tags": [
+        "manuscripts",
+        "digital-preservation",
+        "charaka",
+        "explore"
+      ],
+      "year": 2023,
+      "publication": ""
+    },
+    {
+      "id": "AYURVEDA006",
+      "title": "Ayurvedic Herbs and Drug Interactions: A Comprehensive Review",
+      "abstract": "Critical review of known and potential interactions between commonly used Ayurvedic herbs and pharmaceutical medications. Includes evidence-based guidelines for safe integrative practice.",
+      "authors": [
+        "Krishnamurthy, V.",
+        "Singh, A."
+      ],
+      "tags": [
+        "herbs",
+        "drug-interactions",
+        "safety",
+        "evidence"
+      ],
+      "year": 2024,
+      "publication": ""
+    },
+    {
+      "id": "AYURVEDA007",
+      "title": "AI-Powered Dosha Assessment: Machine Learning Meets Traditional Diagnostics",
+      "abstract": "Novel application of computer vision and natural language processing to automate pulse diagnosis (Nadi Pariksha) and questionnaire-based dosha assessment. Pilot study shows 78% concordance with expert practitioner evaluations.",
+      "authors": [
+        "Reddy, S.",
+        "Nair, P."
+      ],
+      "tags": [
+        "ai",
+        "machine-learning",
+        "dosha-assessment",
+        "innovation"
+      ],
+      "year": 2024,
+      "publication": ""
+    },
+    {
+      "id": "AYURVEDA008",
+      "title": "Panchakarma in Hospital Settings: Safety and Efficacy Protocols",
+      "abstract": "Implementation study of Ayurvedic detoxification therapies within conventional hospital infrastructure. Protocols address patient safety, infection control, and integration with electronic health records.",
+      "authors": [
+        "Mohan, R."
+      ],
+      "tags": [
+        "panchakarma",
+        "hospital",
+        "safety",
+        "integration"
+      ],
+      "year": 2023,
+      "publication": ""
+    }
+  ],
+  "inverted": {
+    "78": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "120": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "science": [
+      {
+        "doc": 0,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "ayurveda": [
+      {
+        "doc": 0,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      }
+    ],
+    "ancient": [
+      {
+        "doc": 0,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "wisdom": [
+      {
+        "doc": 0,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "modern": [
+      {
+        "doc": 0,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      },
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 4,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      }
+    ],
+    "wellness": [
+      {
+        "doc": 0,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "comprehensive": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 5,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "review": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 5,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      }
+    ],
+    "explores": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "foundational": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "principles": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "including": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "three": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "doshas": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "vata": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "pitta": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "kapha": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "their": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "application": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "contemporary": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "integrative": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "medicine": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract",
+          "tag"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "drawing": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "classical": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract",
+          "tag"
+        ]
+      },
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "texts": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "recent": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "clinical": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 1,
+        "fields": [
+          "title",
+          "tag"
+        ]
+      }
+    ],
+    "studies": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "paper": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "demonstrates": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "ayurvedic": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 2,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "title",
+          "abstract",
+          "abstract"
+        ]
+      },
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 5,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      },
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "concepts": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "align": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "physiological": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "understanding": [
+      {
+        "doc": 0,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "sharma": [
+      {
+        "doc": 0,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "patel": [
+      {
+        "doc": 0,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "explore": [
+      {
+        "doc": 0,
+        "fields": [
+          "tag"
+        ]
+      },
+      {
+        "doc": 4,
+        "fields": [
+          "tag"
+        ]
+      }
+    ],
+    "efficacy": [
+      {
+        "doc": 1,
+        "fields": [
+          "title"
+        ]
+      },
+      {
+        "doc": 7,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "ashwagandha": [
+      {
+        "doc": 1,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "stress": [
+      {
+        "doc": 1,
+        "fields": [
+          "title",
+          "abstract",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "management": [
+      {
+        "doc": 1,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "randomized": [
+      {
+        "doc": 1,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "controlled": [
+      {
+        "doc": 1,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      }
+    ],
+    "trial": [
+      {
+        "doc": 1,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "double": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "blind": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "placebo": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract",
+          "abstract"
+        ]
+      }
+    ],
+    "study": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract",
+          "tag"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "examining": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "withania": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "somnifera": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "cortisol": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "perceived": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "participants": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "over": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "weeks": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "results": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "showed": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "significant": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "reductions": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "markers": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "compared": [
+      {
+        "doc": 1,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "gupta": [
+      {
+        "doc": 1,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "kumar": [
+      {
+        "doc": 1,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "doc": 1,
+        "fields": [
+          "tag"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "title",
+          "tag"
+        ]
+      },
+      {
+        "doc": 5,
+        "fields": [
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "integrating": [
+      {
+        "doc": 2,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "nutrition": [
+      {
+        "doc": 2,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "western": [
+      {
+        "doc": 2,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "dietary": [
+      {
+        "doc": 2,
+        "fields": [
+          "title",
+          "abstract",
+          "abstract"
+        ]
+      }
+    ],
+    "guidelines": [
+      {
+        "doc": 2,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      },
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "comparative": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "analysis": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "examines": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "rasas": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "agni": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "prakriti": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "based": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "recommendations": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "can": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "complement": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "existing": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "proposes": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "framework": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "personalized": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "bridges": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "traditional": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 6,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "approaches": [
+      {
+        "doc": 2,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "venkataraman": [
+      {
+        "doc": 2,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "integration": [
+      {
+        "doc": 2,
+        "fields": [
+          "tag"
+        ]
+      },
+      {
+        "doc": 7,
+        "fields": [
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "diet": [
+      {
+        "doc": 2,
+        "fields": [
+          "tag"
+        ]
+      }
+    ],
+    "innovation": [
+      {
+        "doc": 2,
+        "fields": [
+          "tag"
+        ]
+      },
+      {
+        "doc": 3,
+        "fields": [
+          "tag"
+        ]
+      },
+      {
+        "doc": 6,
+        "fields": [
+          "tag"
+        ]
+      }
+    ],
+    "sleep": [
+      {
+        "doc": 3,
+        "fields": [
+          "title",
+          "abstract",
+          "abstract",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "disorders": [
+      {
+        "doc": 3,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "polysomnographic": [
+      {
+        "doc": 3,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "innovative": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "combining": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "therapies": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "polysomnography": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "suggest": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "improvements": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "efficiency": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "protocols": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 7,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      }
+    ],
+    "integrated": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "conventional": [
+      {
+        "doc": 3,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "iyengar": [
+      {
+        "doc": 3,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "rao": [
+      {
+        "doc": 3,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "charaka": [
+      {
+        "doc": 4,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "samhita": [
+      {
+        "doc": 4,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      }
+    ],
+    "digital": [
+      {
+        "doc": 4,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "preservation": [
+      {
+        "doc": 4,
+        "fields": [
+          "title",
+          "tag"
+        ]
+      }
+    ],
+    "commentary": [
+      {
+        "doc": 4,
+        "fields": [
+          "title",
+          "abstract"
+        ]
+      }
+    ],
+    "manuscript": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "presents": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "new": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "critical": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      },
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "edition": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "parallel": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "sanskrit": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "text": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "english": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "translation": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "medical": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "work": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "makes": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "knowledge": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "accessible": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "researchers": [
+      {
+        "doc": 4,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "doctor": [
+      {
+        "doc": 4,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "manuscripts": [
+      {
+        "doc": 4,
+        "fields": [
+          "tag"
+        ]
+      }
+    ],
+    "herbs": [
+      {
+        "doc": 5,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "drug": [
+      {
+        "doc": 5,
+        "fields": [
+          "title",
+          "tag"
+        ]
+      }
+    ],
+    "interactions": [
+      {
+        "doc": 5,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "known": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "potential": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "between": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "commonly": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "used": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "pharmaceutical": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "medications": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "includes": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "safe": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "practice": [
+      {
+        "doc": 5,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "krishnamurthy": [
+      {
+        "doc": 5,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "singh": [
+      {
+        "doc": 5,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "safety": [
+      {
+        "doc": 5,
+        "fields": [
+          "tag"
+        ]
+      },
+      {
+        "doc": 7,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "ai": [
+      {
+        "doc": 6,
+        "fields": [
+          "title",
+          "tag"
+        ]
+      }
+    ],
+    "powered": [
+      {
+        "doc": 6,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "dosha": [
+      {
+        "doc": 6,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "assessment": [
+      {
+        "doc": 6,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "machine": [
+      {
+        "doc": 6,
+        "fields": [
+          "title",
+          "tag"
+        ]
+      }
+    ],
+    "learning": [
+      {
+        "doc": 6,
+        "fields": [
+          "title",
+          "tag"
+        ]
+      }
+    ],
+    "meets": [
+      {
+        "doc": 6,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "doc": 6,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "novel": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "computer": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "vision": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "natural": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "language": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "processing": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "automate": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "pulse": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "diagnosis": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "nadi": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "pariksha": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "questionnaire": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "pilot": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "shows": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "concordance": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "expert": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "practitioner": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "evaluations": [
+      {
+        "doc": 6,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "reddy": [
+      {
+        "doc": 6,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "nair": [
+      {
+        "doc": 6,
+        "fields": [
+          "author"
+        ]
+      }
+    ],
+    "panchakarma": [
+      {
+        "doc": 7,
+        "fields": [
+          "title",
+          "tag"
+        ]
+      }
+    ],
+    "hospital": [
+      {
+        "doc": 7,
+        "fields": [
+          "title",
+          "abstract",
+          "tag"
+        ]
+      }
+    ],
+    "settings": [
+      {
+        "doc": 7,
+        "fields": [
+          "title"
+        ]
+      }
+    ],
+    "implementation": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "detoxification": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "within": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "infrastructure": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "address": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "patient": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "infection": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "control": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "electronic": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "health": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "records": [
+      {
+        "doc": 7,
+        "fields": [
+          "abstract"
+        ]
+      }
+    ],
+    "mohan": [
+      {
+        "doc": 7,
+        "fields": [
+          "author"
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "totalItems": 8,
+    "generatedAt": "2026-12-03T15:25:03.669Z"
+  }
+}

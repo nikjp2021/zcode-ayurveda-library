@@ -1,0 +1,10 @@
+{
+  "metadata": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "dimension": 384,
+    "generatedAt": "2026-12-03T15:25:21.486Z",
+    "totalItems": 8,
+    "note": "model-unavailable"
+  },
+  "embeddings": []
+}

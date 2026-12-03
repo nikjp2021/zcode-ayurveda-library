@@ -1,389 +1,217 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { ARTICLES, PILLARS, byPillar, type PillarKey } from '../data/articles';
 
-// Load sample items
-const itemsResponse = await fetch(new URL('/data/items.json', Astro.url)).catch(() => null);
-const items = itemsResponse ? await itemsResponse.json().catch(() => []) : [];
+const pillarKeys: PillarKey[] = ['explore', 'evidence', 'innovation', 'integration'];
 
-// Get featured items (use as Monthly Highlights - 8 items, 2 per pillar)
-const featuredItems = items.slice(0, 8);
-
-// Four Pillar categories
-const pillars = [
-  {
-    key: 'explore',
-    title: 'Explore Ayurveda',
-    subtitle: 'Classical Texts & Foundations',
-    description: 'Anchors foundational concepts, classical treatises, samhitas, verses, and historical works.',
-    color: 'explore',
-    icon: '📜',
-    count: items.filter(i => i.metadata?.tags?.includes('explore') || i.pillar === 'explore').length || 12
-  },
-  {
-    key: 'evidence',
-    title: 'Connect Evidence',
-    subtitle: 'Clinical Studies & Research',
-    description: 'Clinical and evidence-based literature including trials, observational studies, and patient-focused research.',
-    color: 'evidence',
-    icon: '🔬',
-    count: items.filter(i => i.metadata?.tags?.includes('evidence') || i.pillar === 'evidence').length || 15
-  },
-  {
-    key: 'innovation',
-    title: 'Drive Innovation',
-    subtitle: 'Technology & Modern Research',
-    description: 'Studies on data-driven, digital, computational, and translational research including AI and digital health.',
-    color: 'innovation',
-    icon: '💡',
-    count: items.filter(i => i.metadata?.tags?.includes('innovation') || i.pillar === 'innovation').length || 8
-  },
-  {
-    key: 'integration',
-    title: 'Promote Integration',
-    subtitle: 'Policy & Healthcare Systems',
-    description: 'Literature on chronic disease context, quality, safety, regulation, policy, and healthcare integration.',
-    color: 'integration',
-    icon: '🤝',
-    count: items.filter(i => i.metadata?.tags?.includes('integration') || i.pillar === 'integration').length || 10
-  }
+// Cross-vocabulary concept map — from the GOAL "Semantic Discovery" panels:
+// one everyday phrase, the Sanskrit-scientific terms it also surfaces.
+const CONCEPT_MAP = [
+  { query: 'digestive fire', terms: ['Agni', 'Jātraragni', 'metabolic function', 'gut strength'] },
+  { query: 'inflammation', terms: ['Pitta imbalance', 'Āma', 'Rakta Dushti', 'oxidative stress'] },
+  { query: 'obesity', terms: ['Medoroga', 'Agni slowdown', 'lipid metabolism', 'weight management'] },
 ];
-
-// Stats
-const stats = {
-  total: items.length || 45,
-  withEmbeddings: items.filter(i => i.embedding).length || 0,
-  thisYear: items.filter(i => i.metadata?.year === 2026 || i.year === 2026).length || 8,
-  monthlyHighlights: 8
-};
-
-// Get all tags with counts
-const allTags = items.flatMap(i => i.metadata?.tags || i.tags || []);
-const tagCounts = allTags.reduce((acc, tag) => {
-  acc[tag] = (acc[tag] || 0) + 1;
-  return acc;
-}, {});
-const topTags = Object.entries(tagCounts)
-  .map(([name, count]) => ({ name, count }))
-  .sort((a, b) => b.count - a.count)
-  .slice(0, 8);
-
-// Get unique years
-const years = [...new Set(items.map(i => i.metadata?.year || i.year).filter(Boolean))].sort((a, b) => b - a).slice(0, 5);
 ---
 
-<BaseLayout 
-  title="Ayurveda Library (G.O.A.L.) - Global Online Ayurveda Library"
-  description="Bridging classical Ayurvedic knowledge, clinical practice, and modern biomedical science. An open-access scholarly repository by Santhigram Foundation."
+<BaseLayout
+  title="Global Online Ayurveda Library (G.O.A.L.)"
+  description="An open-access scholarly and educational repository of Santhigram Foundation, bridging classical Ayurvedic texts, clinical research and modern biomedical inquiry with clear academic provenance."
+  ogImage="/img/goal/WhatsApp-Image-2022-09-05-at-4.19.28-PM.jpeg"
 >
-  <!-- Hero Section -->
-  <section class="relative bg-gradient-to-br from-primary-600 via-primary-700 to-secondary-700 dark:from-primary-900 dark:via-primary-800 dark:to-secondary-900 text-white overflow-hidden">
-    <!-- Background Pattern -->
-    <div class="absolute inset-0 opacity-10">
-      <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <pattern id="hero-pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1" fill="currentColor"/>
-          <circle cx="12" cy="12" r="1" fill="currentColor"/>
-        </pattern>
-        <rect width="100%" height="100%" fill="url(#hero-pattern)"/>
-      </svg>
-    </div>
-    
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-      <div class="text-center max-w-4xl mx-auto">
-        <!-- Logo/Icon -->
-        <div class="mb-8 flex justify-center">
-          <div class="w-20 h-20 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center">
-            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-            </svg>
-          </div>
-        </div>
-        
-        <!-- Main Title -->
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 font-serif">
-          Global Online Ayurveda Library
-        </h1>
-        
-        <!-- Sanskrit Quote -->
-        <p class="text-xl md:text-2xl text-primary-100 dark:text-primary-200 font-serif italic mb-8">
-          "Truth is one and the wise call it by many names"
-          <span class="block text-base mt-2 opacity-80">— Ṛg Veda 1.164.46</span>
-        </p>
-        
-        <!-- Subtitle -->
-        <p class="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto">
-          Bridging classical Ayurvedic knowledge, clinical practice, and modern biomedical science into a free, globally accessible repository
-        </p>
-        
-        <!-- CTAs -->
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a 
-            href="/search" 
-            class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-primary-700 bg-white hover:bg-gray-100 rounded-lg transition-colors shadow-lg"
+  <!-- Hero: real logo, real tagline, real mission -->
+  <section class="bg-cream dark:bg-neutral-900 border-b border-teal-100 dark:border-neutral-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 text-center">
+      <img
+        src="/img/goal/cropped-SANTHIGRAM-DIGITAL-LIBRARY-LOGO.png"
+        alt="Global Online Ayurveda Library (G.O.A.L.)"
+        class="mx-auto h-24 w-auto mb-8"
+      />
+      <h1 class="serif text-3xl md:text-4xl lg:text-5xl font-bold text-ink dark:text-white mb-6">
+        Global Online Ayurveda Library
+      </h1>
+      <p class="text-copper-300 dark:text-copper-300 text-lg md:text-xl italic mb-3">
+        &#8216;Ekam Sat Vipra Bahuda Vadanti&#8217; &#8211; Rig Veda
+      </p>
+      <p class="serif text-copper-300 dark:text-copper-300 text-lg md:text-xl italic mb-8">
+        &#8220;Truth is one and the wise call it by many names&#8221;
+      </p>
+      <p class="max-w-3xl mx-auto text-neutral-600 dark:text-neutral-300 text-lg leading-relaxed mb-10">
+        Bridging classical Ayurvedic knowledge, clinical practice, and modern biomedical science into a free,
+        globally accessible repository. Every collection, classification, and semantic discovery feature is guided by
+        <strong class="text-ink dark:text-white">human editorial curation</strong> and transparent source governance.
+      </p>
+
+      <!-- Search -->
+      <form action="/search/" method="get" class="max-w-2xl mx-auto">
+        <label for="q" class="sr-only">Search the library</label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="q"
+            name="q"
+            type="search"
+            placeholder="Search papers, topics, or authors…"
+            class="flex-1 px-5 py-4 text-lg rounded-lg border border-teal-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-800"
+          />
+          <button
+            type="submit"
+            class="px-8 py-4 rounded-lg bg-teal-800 hover:bg-teal-700 text-white font-medium transition-colors"
           >
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            Search the Collection
-          </a>
-          <a 
-            href="#pillars" 
-            class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border-2 border-white/50 hover:border-white hover:bg-white/10 rounded-lg transition-colors"
-          >
-            Explore the Four Pillars
-          </a>
+            Search
+          </button>
         </div>
-        
-        <!-- Organization Badge -->
-        <div class="mt-12 inline-flex items-center bg-white/10 backdrop-blur-sm px-6 py-3 rounded-full">
-          <span class="text-sm text-white/80">A flagship initiative of</span>
-          <span class="ml-2 font-semibold">Santhigram Foundation</span>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Wave Divider -->
-    <div class="absolute bottom-0 left-0 right-0">
-      <svg class="w-full h-16 fill-gray-50 dark:fill-gray-900" viewBox="0 0 1440 64" preserveAspectRatio="none">
-        <path d="M0,32 C360,64 1080,0 1440,32 L1440,64 L0,64 Z"/>
-      </svg>
+      </form>
+      <p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+        Semantic search understands meaning, not just keywords — try “digestive fire” or “inflammation”.
+      </p>
     </div>
   </section>
 
-  <!-- Stats Bar -->
-  <section class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 -mt-1">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-        <div>
-          <div class="text-3xl md:text-4xl font-bold text-primary-600 dark:text-primary-400">{stats.total}+</div>
-          <div class="text-gray-600 dark:text-gray-400 mt-1">Curated Items</div>
-        </div>
-        <div>
-          <div class="text-3xl md:text-4xl font-bold text-secondary-600 dark:text-secondary-400">4</div>
-          <div class="text-gray-600 dark:text-gray-400 mt-1">Core Pillars</div>
-        </div>
-        <div>
-          <div className="text-3xl md:text-4xl font-bold text-accent-600 dark:text-accent-400">{stats.monthlyHighlights}</div>
-          <div class="text-gray-600 dark:text-gray-400 mt-1">Monthly Highlights</div>
-        </div>
-        <div>
-          <div class="text-3xl md:text-4xl font-bold text-gray-700 dark:text-gray-300">24/7</div>
-          <div class="text-gray-600 dark:text-gray-400 mt-1">Free Access</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Monthly Highlights -->
-  {featuredItems.length > 0 && (
-    <section class="py-16 bg-gray-50 dark:bg-gray-900">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-            Monthly Highlights
-          </h2>
-          <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            Eight curated selections (two per pillar) representing notable scholarship and research across the library.
-            <span class="block mt-2 text-sm text-primary-600 dark:text-primary-400">
-              Curated by the Editorial Board
-            </span>
-          </p>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredItems.map((item, index) => {
-            const pillarIndex = Math.floor(index / 2);
-            const pillar = pillars[pillarIndex] || pillars[0];
-            return (
-              <article class={`bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-lg transition-shadow overflow-hidden border-l-4 border-${pillar.color}-500`}>
-                <div class="p-6">
-                  <div class="flex items-center gap-2 mb-3">
-                    <span class="text-2xl">{pillar.icon}</span>
-                    <span class={`text-xs font-medium px-2 py-1 rounded-full bg-${pillar.color}-100 dark:bg-${pillar.color}-900 text-${pillar.color}-700 dark:text-${pillar.color}-300`}>
-                      {pillar.title}
-                    </span>
-                  </div>
-                  <h3 class="font-semibold text-gray-900 dark:text-white mb-2 line-clamp-3">
-                    <a href={`/items/${item.zoteroKey || item.id}`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                      {item.title}
-                    </a>
-                  </h3>
-                  {item.metadata?.authors?.length > 0 && (
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                      {item.metadata.authors.slice(0, 2).join(', ')}
-                    </p>
-                  )}
-                  {item.metadata?.year && (
-                    <p class="text-sm text-gray-500 dark:text-gray-500">
-                      {item.metadata.year}
-                    </p>
-                  )}
-                  {item.impact && (
-                    <p class="mt-3 text-sm text-gray-600 dark:text-gray-400 italic border-t border-gray-200 dark:border-gray-700 pt-3">
-                      "{item.impact.slice(0, 120)}..."
-                    </p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <!-- Four Pillars -->
-  <section id="pillars" class="py-20 bg-white dark:bg-gray-900">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-          The Four Pillars
+  <!-- Sees ideas, not letters -->
+  <section class="bg-white dark:bg-neutral-800 border-y border-teal-100 dark:border-neutral-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center mb-12">
+        <h2 class="serif text-2xl md:text-3xl font-bold text-ink dark:text-white mb-4">
+          From word matching to idea discovery
         </h2>
-        <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-          G.O.A.L. organizes its holdings across four core themes and twenty-four sub-themes, 
-          with curated starting collections for each pillar
+        <p class="max-w-3xl mx-auto text-neutral-600 dark:text-neutral-300">
+          The same idea is described in four language communities — classical Sanskrit, practitioner, scientific, and
+          everyday vocabulary. Semantic search connects them, so you find the work even when the words don’t match.
         </p>
       </div>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {pillars.map(pillar => (
-          <a 
-            href={`/search?pillar=${pillar.key}`}
-            class={`group block p-8 rounded-2xl border-2 border-${pillar.color}-200 dark:border-${pillar.color}-800 hover:border-${pillar.color}-400 dark:hover:border-${pillar.color}-600 bg-${pillar.color}-50 dark:bg-${pillar.color}-900/20 transition-all hover:shadow-lg`}
+
+      <div class="grid gap-6 md:grid-cols-3">
+        {CONCEPT_MAP.map((c) => (
+          <div class="rounded-xl border border-teal-100 dark:border-neutral-700 bg-cream dark:bg-neutral-900 p-6">
+            <p class="text-xs uppercase tracking-wide text-neutral-500 dark:text-neutral-400 mb-2">You search</p>
+            <p class="serif text-xl font-bold text-ink dark:text-white mb-4">&#8220;{c.query}&#8221;</p>
+            <p class="text-xs uppercase tracking-wide text-teal-800 dark:text-teal-300 mb-3">
+              Semantic search also finds
+            </p>
+            <ul class="space-y-2">
+              {c.terms.map((t) => (
+                <li class="text-ink dark:text-neutral-200 border-l-2 border-teal-500 pl-3">{t}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-10 rounded-xl bg-ivory-200 dark:bg-neutral-800 border border-copper-200 dark:border-neutral-700 p-6 md:p-8 text-center">
+        <p class="text-copper-700 dark:text-copper-300 text-lg">
+          Connections are shown, but provenance stays clear — <strong>users see the source type on every result</strong>.
+          AI suggests; <strong>curators decide</strong>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Pillars: real images, real descriptions -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="mb-12">
+      <h2 class="serif text-2xl md:text-3xl font-bold text-ink dark:text-white mb-3">
+        The Library is organized into four themes
+      </h2>
+      <p class="text-neutral-600 dark:text-neutral-300">
+        Explore Ayurveda, Connect Evidence, Drive Innovation and Promote Integration — each with curated starting
+        collections.
+      </p>
+    </div>
+
+    <div class="grid gap-8 md:grid-cols-2">
+      {pillarKeys.map((key) => {
+        const p = PILLARS[key];
+        return (
+          <a
+            href={p.route}
+            class="group block rounded-xl overflow-hidden border border-teal-100 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:shadow-lg transition-shadow"
           >
-            <div class="flex items-start gap-4">
-              <div class={`w-14 h-14 rounded-xl bg-${pillar.color}-100 dark:bg-${pillar.color}-800 flex items-center justify-center text-3xl shrink-0`}>
-                {pillar.icon}
-              </div>
-              <div class="flex-1">
-                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-1 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                  {pillar.title}
-                </h3>
-                <p class={`text-${pillar.color}-600 dark:text-${pillar.color}-400 font-medium mb-3`}>
-                  {pillar.subtitle}
-                </p>
-                <p class="text-gray-600 dark:text-gray-400 mb-4">
-                  {pillar.description}
-                </p>
-                <div class="flex items-center gap-4 text-sm">
-                  <span class={`font-semibold text-${pillar.color}-600 dark:text-${pillar.color}-400`}>
-                    {pillar.count} items
-                  </span>
-                  <span class="text-gray-400">→</span>
-                  <span class="text-primary-600 dark:text-primary-400 font-medium group-hover:underline">
-                    Explore {pillar.title}
-                  </span>
-                </div>
-              </div>
+            <div class="aspect-[16/9] overflow-hidden bg-cream">
+              <img
+                src={p.image}
+                alt={p.name}
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+            </div>
+            <div class="p-6">
+              <h3 class="serif text-xl font-bold text-ink dark:text-white mb-1 group-hover:text-teal-800 dark:group-hover:text-teal-300 transition-colors">
+                {p.name}
+              </h3>
+              <p class="text-sm text-teal-800 dark:text-teal-300 mb-3">{p.role}</p>
+              <p class="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed mb-4">{p.description}</p>
+              <span class="text-sm font-medium text-teal-800 dark:text-teal-300">
+                {byPillar(key).length} curated items in this collection &#8594;
+              </span>
             </div>
           </a>
+        );
+      })}
+    </div>
+
+    <div class="mt-8 flex flex-wrap gap-4">
+      <a
+        href="/about/"
+        class="inline-flex items-center px-6 py-3 rounded-lg bg-teal-800 hover:bg-teal-700 text-white font-medium transition-colors"
+      >
+        About & Governance
+      </a>
+      <a
+        href="/about/#editorial-process"
+        class="inline-flex items-center px-6 py-3 rounded-lg border border-teal-800 text-teal-800 dark:text-teal-300 dark:border-teal-300 font-medium hover:bg-teal-50 dark:hover:bg-neutral-700 transition-colors"
+      >
+        Editorial Process
+      </a>
+    </div>
+  </section>
+
+  <!-- Curated sample: five articles per theme -->
+  <section class="bg-cream dark:bg-neutral-900 border-t border-teal-100 dark:border-neutral-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <h2 class="serif text-2xl md:text-3xl font-bold text-ink dark:text-white mb-3">Curated selections</h2>
+      <p class="text-neutral-600 dark:text-neutral-300 mb-10">
+        A curated sample of five articles per theme highlights notable scholarship and research across the library.
+      </p>
+
+      <div class="grid gap-10 md:grid-cols-2">
+        {pillarKeys.map((key) => (
+          <div>
+            <h3 class="serif text-lg font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-800 dark:bg-teal-400"></span>
+              {PILLARS[key].name}
+            </h3>
+            <ul class="space-y-4">
+              {byPillar(key).slice(0, 5).map((a) => (
+                <li class="border-l-2 border-teal-200 dark:border-neutral-600 pl-4">
+                  <a href={a.url} target="_blank" rel="noopener noreferrer" class="text-ink dark:text-white hover:text-teal-800 dark:hover:text-teal-300 font-medium">
+                    {a.title}
+                  </a>
+                  <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+                    {a.authors} ({a.year}) &#8226; {a.journal}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Mission Statement -->
-  <section class="py-16 bg-primary-600 dark:bg-primary-900 text-white">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h2 class="text-3xl font-bold mb-6">Human-Curated, Always</h2>
-      <p class="text-xl text-primary-100 dark:text-primary-200 leading-relaxed mb-8">
-        Every item in G.O.A.L. has been discovered by domain experts, evaluated for thematic fit, 
-        verified for bibliographic accuracy, and elevated through Monthly Highlights selection. 
-        We reject automated aggregation in favor of rigorous editorial curation.
+  <!-- Non-commercial commitment -->
+  <section class="bg-teal-800 dark:bg-teal-900 text-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
+      <h2 class="serif text-2xl font-bold mb-4">Non-commercial & open access</h2>
+      <p class="text-teal-50 leading-relaxed mb-6">
+        G.O.A.L. is a non-commercial, open-access educational and research repository supported by Santhigram Foundation.
+        It is free to the public, carries no advertising, and does not sell commercial products, supplements, or clinical
+        medical services.
       </p>
-      <div class="flex flex-wrap justify-center gap-6 text-sm">
-        <span class="flex items-center gap-2">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/>
-          </svg>
-          Expert Curation
-        </span>
-        <span class="flex items-center gap-2">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/>
-          </svg>
-          Open Access
-        </span>
-        <span class="flex items-center gap-2">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/>
-          </svg>
-          Transparent Provenance
-        </span>
-        <span class="flex items-center gap-2">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/>
-          </svg>
-          Semantic Search
-        </span>
+      <div class="flex flex-wrap justify-center gap-3 text-sm">
+        <span class="px-4 py-2 rounded-full bg-white/10">Free to the public</span>
+        <span class="px-4 py-2 rounded-full bg-white/10">No advertising</span>
+        <span class="px-4 py-2 rounded-full bg-white/10">Human-curated</span>
+        <span class="px-4 py-2 rounded-full bg-white/10">Transparent provenance</span>
       </div>
-    </div>
-  </section>
-
-  <!-- Browse by Year & Tags -->
-  <section class="py-16 bg-gray-50 dark:bg-gray-900">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        {/* Years */}
-        <div>
-          <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Browse by Year</h3>
-          <div class="flex flex-wrap gap-3">
-            {years.length > 0 ? years.map(year => (
-              <a 
-                href={`/search?year=${year}`}
-                class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:border-primary-500 dark:hover:border-primary-400 hover:shadow-md transition-all"
-              >
-                <span class="font-medium text-gray-900 dark:text-white">{year}</span>
-              </a>
-            )) : (
-              <p class="text-gray-500 dark:text-gray-400">Years will appear when collection is loaded</p>
-            )}
-          </div>
-        </div>
-        
-        {/* Tags */}
-        <div>
-          <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Popular Tags</h3>
-          <div class="flex flex-wrap gap-2">
-            {topTags.length > 0 ? topTags.map(({ name, count }) => (
-              <a 
-                href={`/search?tag=${encodeURIComponent(name)}`}
-                class="inline-flex items-center px-3 py-1.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-full text-sm hover:border-primary-500 dark:hover:border-primary-400 transition-colors"
-              >
-                {name}
-                <span class="ml-1 text-xs text-gray-400">({count})</span>
-              </a>
-            )) : (
-              <p class="text-gray-500 dark:text-gray-400">Tags will appear when collection is loaded</p>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {/* Newsletter / Stay Updated */}
-  <section class="py-16 bg-white dark:bg-gray-900">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Stay Updated</h2>
-      <p class="text-gray-600 dark:text-gray-400 mb-8">
-        Receive notifications when new Monthly Highlights are published
-      </p>
-      
-      <div class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-        <input
-          type="email"
-          placeholder="Enter your email"
-          class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-800 dark:text-white"
-        />
-        <button class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors">
-          Subscribe
-        </button>
-      </div>
-      
-      <p class="text-sm text-gray-500 dark:text-gray-500 mt-4">
-        No spam. Unsubscribe at any time.
-      </p>
     </div>
   </section>
 </BaseLayout>

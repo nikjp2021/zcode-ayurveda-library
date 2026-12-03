@@ -1,0 +1,62 @@
+---
+import type { Article } from '../data/articles';
+import { PILLARS } from '../data/articles';
+
+interface Props {
+  items: Article[];
+}
+
+const { items } = Astro.props;
+
+// Source-category badge, derived from the pillar each record maps to.
+const badgeFor = (a: Article) => {
+  if (a.pillar === 'explore') return { label: 'Classical Text', cls: 'bg-copper-100 text-copper-700' };
+  if (a.pillar === 'evidence') return { label: 'Clinical Study', cls: 'bg-teal-100 text-teal-800' };
+  return { label: 'Research Paper', cls: 'bg-teal-100 text-teal-800' };
+};
+---
+
+<div class="space-y-8">
+  {items.map((a) => {
+    const badge = badgeFor(a);
+    const citation = a.doi
+      ? `${a.authors} (${a.year}) • ${a.journal} • DOI: ${a.doi}`
+      : `${a.authors} (${a.year}) • ${a.journal}`;
+    return (
+      <article class="bg-white dark:bg-neutral-800 rounded-xl border border-teal-100 dark:border-neutral-700 p-6 md:p-8">
+        <div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
+          <span class={`px-3 py-1 rounded-full text-xs font-medium ${badge.cls}`}>{badge.label}</span>
+          <span class="text-neutral-500 dark:text-neutral-400">{a.subtheme}</span>
+          {a.institution && <span class="text-neutral-400 dark:text-neutral-500">| {a.institution}</span>}
+        </div>
+
+        <h2 class="serif text-xl md:text-2xl font-bold text-ink dark:text-white mb-3 leading-snug">
+          <a href={a.url} target="_blank" rel="noopener noreferrer" class="hover:text-teal-800 dark:hover:text-teal-300 transition-colors">
+            {a.title}
+          </a>
+        </h2>
+
+        <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-5 font-mono break-all">{citation}</p>
+
+        <p class="text-neutral-700 dark:text-neutral-300 leading-relaxed mb-5">{a.summary}</p>
+
+        <div class="border-l-4 border-copper-300 pl-4 mb-5">
+          <p class="text-xs uppercase tracking-wide text-copper-500 dark:text-copper-300 mb-1">Impact</p>
+          <p class="text-neutral-700 dark:text-neutral-300 italic">{a.impact}</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-sm">
+          <a
+            href={a.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center font-medium text-teal-800 dark:text-teal-300 hover:underline"
+          >
+            {a.doi ? 'View at publisher (DOI)' : 'View source'} &#8594;
+          </a>
+          <span class="text-neutral-400">Curated by G.O.A.L. Editorial Team</span>
+        </div>
+      </article>
+    );
+  })}
+</div>

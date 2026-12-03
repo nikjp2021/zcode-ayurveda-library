@@ -1,7 +1,7 @@
 {
-  "name": "zcode-library",
+  "name": "goal-ayurveda-library",
   "version": "1.0.0",
-  "description": "Zcode SSG Library with Zotero integration and semantic search",
+  "description": "Global Online Ayurveda Library (G.O.A.L.) - open-access scholarly repository of Santhigram Foundation",
   "type": "module",
   "scripts": {
     "dev": "astro dev",

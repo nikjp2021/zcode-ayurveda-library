@@ -5,7 +5,7 @@ export interface Props {
   ogImage?: string;
 }
 
-const { title, description = 'Global Online Ayurveda Library — Santhigram Foundation', ogImage } = Astro.props;
+const { title, description = 'Global Online Ayurveda Library (G.O.A.L.) — an open-access scholarly repository of Santhigram Foundation', ogImage } = Astro.props;
 const siteUrl = Astro.site?.toString() || 'https://ayurvedalibrary.org';
 ---
 
@@ -16,100 +16,132 @@ const siteUrl = Astro.site?.toString() || 'https://ayurvedalibrary.org';
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
   <meta name="description" content={description}>
-  
-  <!-- Fonts -->
+
+  <!-- Fonts: as loaded by ayurvedalibrary.org -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+
   <!-- Open Graph -->
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:type" content="website">
   <meta property="og:url" content={siteUrl + Astro.url.pathname}>
+  <meta property="og:site_name" content="G.O.A.L">
   {ogImage && <meta property="og:image" content={ogImage}>}
-  
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  
+
+  <!-- Favicon: the real GOAL favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/goal/cropped-GOAL-Favicon-01-270x270.png">
+  <link rel="apple-touch-icon" href="/img/goal/cropped-GOAL-Favicon-01-270x270.png">
+
   <script is:inline>
-    // Dark mode detection
     if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
   </script>
+  <style is:inline>
+    :root { --brand: #af6e5a; --copper: #d3a691; --ink: #020101; }
+    body { font-family: 'Lato', sans-serif; color: var(--ink); }
+    h1,h2,h3,h4,.serif { font-family: 'Libre Baskerville', Georgia, serif; }
+  </style>
 </head>
-<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen flex flex-col transition-colors">
-  <nav class="sticky top-0 z-50 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+<body class="bg-cream dark:bg-neutral-900 text-ink dark:text-neutral-100 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="border-b border-teal-100 dark:border-neutral-700 bg-white dark:bg-neutral-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
-        <a href="/" class="flex items-center space-x-2">
-          <svg class="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-          </svg>
-          <span class="font-bold text-xl text-gray-900 dark:text-white">Global Online Ayurveda Library</span>
-            <span class="hidden md:inline text-xs text-gray-500 dark:text-gray-400 font-normal ml-1">· Santhigram Foundation</span>
+      <div class="flex justify-between items-center h-20 gap-4">
+        <a href="/" class="flex items-center gap-3 shrink-0">
+          <img src="/img/goal/cropped-SANTHIGRAM-DIGITAL-LIBRARY-LOGO.png" alt="Global Online Ayurveda Library" class="h-12 w-auto" />
+          <span class="hidden sm:block leading-tight">
+            <span class="block font-bold text-teal-800 text-lg serif">G.O.A.L</span>
+            <span class="block text-[11px] text-neutral-500 dark:text-neutral-400">Santhigram Foundation</span>
+          </span>
         </a>
-        
-        <div class="hidden md:flex items-center space-x-8">
-          <a href="/search" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Search</a>
-          <a href="/explore" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Explore</a>
-          <a href="/evidence" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Evidence</a>
-          <a href="/team" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Team</a>
-          <a href="/governance" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Governance</a>
-        </div>
-        
-        <div class="flex items-center space-x-4">
-          <button 
-            id="theme-toggle"
-            class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            aria-label="Toggle dark mode"
-          >
-            <svg class="sun hidden dark:block w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-            </svg>
-            <svg class="moon block dark:hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-            </svg>
-          </button>
-          
-          <a 
-            href="/search"
-            class="md:hidden p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium" aria-label="Primary">
+          <a href="/explore-ayurveda/" class="hover:text-teal-800 transition-colors">Explore Ayurveda</a>
+          <a href="/connect/" class="hover:text-teal-800 transition-colors">Connect Evidence</a>
+          <a href="/innovation/" class="hover:text-teal-800 transition-colors">Drive Innovation</a>
+          <a href="/promote/" class="hover:text-teal-800 transition-colors">Promote Integration</a>
+          <a href="/about/" class="hover:text-teal-800 transition-colors">About</a>
+          <a href="/contact/" class="hover:text-teal-800 transition-colors">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a href="/search/" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-teal-800 text-white text-sm font-medium hover:bg-teal-700 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Search
           </a>
+          <button id="theme-toggle" class="p-2 rounded-md text-neutral-500 hover:bg-teal-50 dark:hover:bg-neutral-700 transition-colors" aria-label="Toggle dark mode">
+            <svg class="sun hidden dark:block w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="moon block dark:hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
         </div>
       </div>
+
+      <!-- Mobile nav -->
+      <nav class="lg:hidden flex flex-wrap gap-x-4 gap-y-1 pb-3 text-xs text-neutral-600 dark:text-neutral-300" aria-label="Primary mobile">
+        <a href="/explore-ayurveda/">Explore</a>
+        <a href="/connect/">Evidence</a>
+        <a href="/innovation/">Innovation</a>
+        <a href="/promote/">Integration</a>
+        <a href="/about/">About</a>
+        <a href="/governance/">Governance</a>
+        <a href="/team/">Team</a>
+        <a href="/contact/">Contact</a>
+      </nav>
     </div>
-  </nav>
-  
+  </header>
+
   <main class="flex-1">
     <slot />
   </main>
-  
-  <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row justify-between items-center">
-        <p class="text-gray-600 dark:text-gray-400 text-sm">
-          Powered by <a href="https://www.zotero.org/" class="text-primary-600 dark:text-primary-400 hover:underline">Zotero</a> + <a href="https://astro.build/" class="text-primary-600 dark:text-primary-400 hover:underline">Astro</a>
-          · <a href="/team" class="hover:underline">Team</a>
-          · <a href="/governance" class="hover:underline">Governance</a>
+
+  <!-- Footer: verbatim attribution required by GOAL Priority Points -->
+  <footer class="mt-16 bg-neutral-900 text-neutral-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid gap-10 md:grid-cols-3">
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <img src="/img/goal/cropped-SANTHIGRAM-DIGITAL-LIBRARY-LOGO.png" alt="G.O.A.L" class="h-10 w-auto" />
+          <span class="font-bold text-white serif">Global Online Ayurveda Library (G.O.A.L.)</span>
+        </div>
+        <p class="text-sm leading-relaxed">
+          An open-access educational initiative of <a href="https://santhigramfoundation.org/" class="text-copper hover:underline">Santhigram Foundation</a>,
+          a registered US 501(c)(3) nonprofit organization (NJ Nonprofit Corporation).
         </p>
-        <p class="text-gray-500 dark:text-gray-500 text-sm mt-2 md:mt-0">
-          Built with semantic search • © Santhigram Foundation
-        </p>
+      </div>
+
+      <div>
+        <h2 class="text-white font-semibold mb-3 text-sm uppercase tracking-wide">Navigate</h2>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/about/" class="hover:text-copper">About & Governance</a></li>
+          <li><a href="/contact/" class="hover:text-copper">Contact Us</a></li>
+          <li><a href="/privacy-policy/" class="hover:text-copper">Privacy Policy</a></li>
+          <li><a href="/terms-of-use/" class="hover:text-copper">Terms of Use</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-white font-semibold mb-3 text-sm uppercase tracking-wide">Contact</h2>
+        <address class="not-italic text-sm space-y-1">
+          <p>Santhigram Foundation<br>1503 Finnegan Lane<br>North Brunswick, NJ 08902</p>
+          <p><a href="mailto:info@ayurvedalibrary.org" class="hover:text-copper">info@ayurvedalibrary.org</a></p>
+          <p><a href="mailto:support@santhigramfoundation.org" class="hover:text-copper">support@santhigramfoundation.org</a></p>
+        </address>
+      </div>
+    </div>
+
+    <div class="border-t border-neutral-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-xs text-neutral-400">
+        © 2026 Santhigram Foundation. All rights reserved. Educational & research use only; not medical advice.
       </div>
     </div>
   </footer>
-  
+
   <script>
     const themeToggle = document.getElementById('theme-toggle');
-    
     themeToggle?.addEventListener('click', () => {
       if (document.documentElement.classList.contains('dark')) {
         document.documentElement.classList.remove('dark');

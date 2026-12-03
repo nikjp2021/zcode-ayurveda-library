@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 
 export default defineConfig({
-  site: 'https://your-domain.pages.dev',
+  site: 'https://ayurvedalibrary.org',
   output: 'static',
   integrations: [
     tailwind({

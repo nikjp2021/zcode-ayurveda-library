@@ -12,11 +12,11 @@ const featuredItems = items.slice(0, 6);
 const stats = {
   total: items.length,
   withEmbeddings: items.filter(i => i.embedding).length,
-  thisYear: items.filter(i => i.metadata.year === new Date().getFullYear()).length,
+  thisYear: items.filter(i => i.metadata?.year === new Date().getFullYear()).length,
 };
 
 // Get all tags with counts
-const tagCounts = items.flatMap(i => i.metadata.tags).reduce((acc, tag) => {
+const tagCounts = items.flatMap(i => i.metadata?.tags || []).reduce((acc, tag) => {
   acc[tag] = (acc[tag] || 0) + 1;
   return acc;
 }, {});
@@ -27,7 +27,7 @@ const topTags = Object.entries(tagCounts)
 
 // Get recent items by year
 const byYear = items.reduce((acc, item) => {
-  const year = item.metadata.year;
+  const year = item.metadata?.year;
   if (year) {
     acc[year] = (acc[year] || 0) + 1;
   }
@@ -40,33 +40,28 @@ const recentYears = Object.entries(byYear)
 ---
 
 <BaseLayout 
-  title="Zcode Library - Research Management"
-  description="A Zotero-powered research library with semantic search. Built with Astro and embeddings."
+  title="Ayurveda Library - Research Collection"
+  description="A semantic search experience for Ayurveda research. Built with Zotero integration and embeddings."
 >
   <!-- Hero Section -->
   <section class="bg-gradient-to-br from-primary-50 to-secondary-50 dark:from-gray-800 dark:to-gray-900 py-16 lg:py-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center">
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6 animate-fade-in">
-          Your Research,
-          <span class="text-primary-600 dark:text-primary-400">Enhanced</span>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+          Ayurveda Research Library
         </h1>
         <p class="text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-8">
-          A semantic search experience for your Zotero library. 
-          Find papers by meaning, not just keywords.
+          "Truth is one and the wise call it by many names." — Rig Veda
         </p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
           <a 
             href="/search" 
-            class="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors shadow-lg shadow-primary-600/20"
+            class="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors"
           >
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
             Search Library
           </a>
           <a 
-            href="/browse" 
+            href="/search" 
             class="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-primary-700 dark:text-primary-400 bg-white dark:bg-gray-800 border-2 border-primary-600 dark:border-primary-400 hover:bg-primary-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
             Browse Collection
@@ -79,14 +74,14 @@ const recentYears = Object.entries(byYear)
   <!-- Stats Section -->
   <section class="py-12 border-b border-gray-200 dark:border-gray-700">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="grid grid-cols-3 gap-8">
         <div class="text-center">
           <div class="text-3xl font-bold text-primary-600 dark:text-primary-400">{stats.total}</div>
           <div class="text-gray-600 dark:text-gray-400 mt-1">Total Items</div>
         </div>
         <div class="text-center">
           <div class="text-3xl font-bold text-secondary-600 dark:text-secondary-400">{stats.withEmbeddings}</div>
-          <div class="text-gray-600 dark:text-gray-400 mt-1">With Semantic Embeddings</div>
+          <div class="text-gray-600 dark:text-gray-400 mt-1">With Embeddings</div>
         </div>
         <div class="text-center">
           <div class="text-3xl font-bold text-accent-600 dark:text-accent-400">{stats.thisYear}</div>
@@ -100,52 +95,34 @@ const recentYears = Object.entries(byYear)
   {featuredItems.length > 0 && (
     <section class="py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-8">
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Recent Additions</h2>
-          <a href="/search" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium">View all →</a>
-        </div>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">Recent Additions</h2>
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {featuredItems.map((item) => (
-            <article class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
+            <article class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
               <div class="p-6">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-xs font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-2 py-1 rounded">
-                    {item.metadata.itemType}
-                  </span>
-                  {item.metadata.year && (
-                    <span class="text-xs text-gray-500 dark:text-gray-400">{item.metadata.year}</span>
-                  )}
-                </div>
-                
-                <h3 class="font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 hover:text-primary-600 dark:hover:text-primary-400">
-                  <a href={`/items/${item.zoteroKey}`}>{item.title}</a>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
+                  <a href={`/items/${item.zoteroKey}`} class="hover:text-primary-600 dark:hover:text-primary-400">
+                    {item.title}
+                  </a>
                 </h3>
                 
-                {item.metadata.authors.length > 0 && (
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mb-2 line-clamp-1">
+                {item.metadata?.authors?.length > 0 && (
+                  <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
                     {item.metadata.authors.slice(0, 3).join(', ')}
-                    {item.metadata.authors.length > 3 && ' et al.'}
+                  </p>
+                )}
+                
+                {item.metadata?.year && (
+                  <p class="text-sm text-gray-500 dark:text-gray-500 mb-3">
+                    {item.metadata.year}
                   </p>
                 )}
                 
                 {item.abstract && (
-                  <p class="text-sm text-gray-500 dark:text-gray-500 line-clamp-3 mb-4">
+                  <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-3 mb-4">
                     {item.abstract}
                   </p>
-                )}
-                
-                {item.metadata.tags.length > 0 && (
-                  <div class="flex flex-wrap gap-2">
-                    {item.metadata.tags.slice(0, 3).map(tag => (
-                      <a 
-                        href={`/tags/${encodeURIComponent(tag)}`}
-                        class="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 px-2 py-1 rounded transition-colors"
-                      >
-                        {tag}
-                      </a>
-                    ))}
-                  </div>
                 )}
               </div>
             </article>
@@ -163,8 +140,8 @@ const recentYears = Object.entries(byYear)
       <div class="flex flex-wrap gap-3 mb-12">
         {recentYears.map(({ year, count }) => (
           <a 
-            href={`/browse/year/${year}`}
-            class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:border-primary-500 dark:hover:border-primary-400 hover:shadow-md transition-all"
+            href={`/search?year=${year}`}
+            class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:border-primary-500 dark:hover:border-primary-400 transition-all"
           >
             <span class="font-medium text-gray-900 dark:text-white">{year}</span>
             <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">({count})</span>
@@ -176,4 +153,15 @@ const recentYears = Object.entries(byYear)
       
       <div class="flex flex-wrap gap-3">
         {topTags.map(({ name, count }) => (
-  
+          <a 
+            href={`/search?tag=${encodeURIComponent(name)}`}
+            class="inline-flex items-center px-3 py-1.5 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full text-sm hover:bg-primary-200 dark:hover:bg-primary-800 transition-colors"
+          >
+            {name}
+            <span class="ml-1 text-xs opacity-75">({count})</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

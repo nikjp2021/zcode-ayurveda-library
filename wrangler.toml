@@ -1,0 +1,28 @@
+# Cloudflare Pages Configuration
+[env.production]
+name = "zcode-library"
+compatibility_date = "2024-01-01"
+
+# Build command
+[build]
+command = "npm run build"
+pages_build_output_dir = "dist"
+
+# Headers
+[[headers]]
+for = "/*"
+  [headers.values]
+  X-Frame-Options = "DENY"
+  X-Content-Type-Options = "nosniff"
+  Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Cache static assets
+[[headers]]
+for = "/_assets/*"
+  [headers.values]
+  Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+for = "/data/*"
+  [headers.values]
+  Cache-Control = "public, max-age=3600"

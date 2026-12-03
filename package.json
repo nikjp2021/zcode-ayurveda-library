@@ -1,0 +1,30 @@
+{
+  "name": "zcode-library",
+  "version": "1.0.0",
+  "description": "Zcode SSG Library with Zotero integration and semantic search",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "sync": "astro sync",
+    "sync:zotero": "node scripts/sync-zotero.js",
+    "build:embeddings": "node scripts/build-embeddings.js",
+    "build:search": "node scripts/build-search-index.js",
+    "build:all": "npm run sync:zotero && npm run build:embeddings && npm run build:search && npm run build",
+    "deploy": "npm run build:all && npx wrangler pages deploy dist"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@astrojs/tailwind": "^6.0.0",
+    "astro": "^4.16.0",
+    "flexsearch": "^0.7.43",
+    "tailwindcss": "^3.4.16"
+  },
+  "devDependencies": {
+    "@types/flexsearch": "^0.7.6",
+    "@types/node": "^20.17.0",
+    "typescript": "^5.7.0"
+  }
+}

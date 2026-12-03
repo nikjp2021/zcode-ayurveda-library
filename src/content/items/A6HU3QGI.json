@@ -1,0 +1,41 @@
+{
+  "id": "A6HU3QGI",
+  "zoteroKey": "A6HU3QGI",
+  "pillar": "innovation",
+  "title": "Introducing Agentic AI Framework for Medicinal Plants Based Health Recommendation Using Deep Learning Techniques",
+  "abstract": "In today's world, there is a rapid increase in demand for healthcare systems that provide personalized recommendation and are highly independent. This leads to the inclusion of artificial intelligence at a higher pace in recommendation frameworks. The proposed research presents an agentic artificial intelligence framework for such personalized health recommendations. It combines the feature of medicinal plant knowledge along with deep learning classification techniques. The proposed framework is designed to support autonomous decision making by the system. Depending upon the symptoms and health conditions provided by user, the system will generate adaptive recommendations. To accomplish the task, a structured dataset was considered, which is readily available. It comprises of medicinal plant attributes images across 40 different species and total of 5957 medicinal plant images. These images are systematically preprocessed to get quality and consistency of data. For classification, multiple deep learning architectures namely VGG16, ResNet50, ResNet152, InceptionV3, EfficientNetV1, EfficientNetV2, MobileNetV2, and DenseNet121 are implemented and evaluated. These models were utilized to map input symptoms to relevant plant based remedies with improved classification performance. Amongst the above considered architecture model EfficientNetV2 performed well. The proposed framework is based on Agentic AI. It includes a feedback driven optimization mechanism. This feature of getting feedback will help us to enhance recommendation accuracy. With increasing accuracy, systems move towards more adaptability over time. Experimental evaluation performed on various DL models demonstrates their comparative analysis, finding which model works better in image classification. It improves the robustness and predictive performance of the system if the classification performed is accurate. The result is text output, which is obtained by integrating features of agentic AI along with deep learning models. This together gives a strong base for systems which are scalable and interpretable. The above approach gives intelligent healthcare recommendation systems.",
+  "content": "Title: Introducing Agentic AI Framework for Medicinal Plants Based Health Recommendation Using Deep Learning Techniques\n\nAbstract: In today's world, there is a rapid increase in demand for healthcare systems that provide personalized recommendation and are highly independent. This leads to the inclusion of artificial intelligence at a higher pace in recommendation frameworks. The proposed research presents an agentic artificial intelligence framework for such personalized health recommendations. It combines the feature of medicinal plant knowledge along with deep learning classification techniques. The proposed framework is designed to support autonomous decision making by the system. Depending upon the symptoms and health conditions provided by user, the system will generate adaptive recommendations. To accomplish the task, a structured dataset was considered, which is readily available. It comprises of medicinal plant attributes images across 40 different species and total of 5957 medicinal plant images. These images are systematically preprocessed to get quality and consistency of data. For classification, multiple deep learning architectures namely VGG16, ResNet50, ResNet152, InceptionV3, EfficientNetV1, EfficientNetV2, MobileNetV2, and DenseNet121 are implemented and evaluated. These models were utilized to map input symptoms to relevant plant based remedies with improved classification performance. Amongst the above considered architecture model EfficientNetV2 performed well. The proposed framework is based on Agentic AI. It includes a feedback driven optimization mechanism. This feature of getting feedback will help us to enhance recommendation accuracy. With increasing accuracy, systems move towards more adaptability over time. Experimental evaluation performed on various DL models demonstrates their comparative analysis, finding which model works better in image classification. It improves the robustness and predictive performance of the system if the classification performed is accurate. The result is text output, which is obtained by integrating features of agentic AI along with deep learning models. This together gives a strong base for systems which are scalable and interpretable. The above approach gives intelligent healthcare recommendation systems.\n\nAuthors: Krutika Kushal Lohiya, Anuradha Thakare\n\nYear: 2026-08\n\nTags: Accuracy, Agentic AI, Deep Learning (DL), Health recommendation, Image Classification, Industrial plants, Kaggle dataset, Medicinal plants, Modeling, Occupational health, Plants (biology), Printing, Testing, Training",
+  "metadata": {
+    "authors": [
+      "Krutika Kushal Lohiya",
+      "Anuradha Thakare"
+    ],
+    "year": 2026,
+    "publicationDate": "2026-08",
+    "tags": [
+      "Accuracy",
+      "Agentic AI",
+      "Deep Learning (DL)",
+      "Health recommendation",
+      "Image Classification",
+      "Industrial plants",
+      "Kaggle dataset",
+      "Medicinal plants",
+      "Modeling",
+      "Occupational health",
+      "Plants (biology)",
+      "Printing",
+      "Testing",
+      "Training"
+    ],
+    "itemType": "conferencePaper",
+    "publication": "",
+    "url": "https://ieeexplore.ieee.org/abstract/document/11702029",
+    "doi": "10.1109/ICCUBEA69821.2026.11702029",
+    "volume": "",
+    "issue": "",
+    "pages": "1-6"
+  },
+  "createdAt": "2026-11-05T06:49:22Z",
+  "updatedAt": "2026-11-05T06:49:22Z"
+}

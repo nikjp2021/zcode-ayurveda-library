@@ -5,9 +5,12 @@ import path from 'path';
 
 // Get all items for static paths
 export async function getStaticPaths() {
+  // Bounded: the full collection is searchable via /data/search-index.json and
+  // every result links to its DOI or source, so unbuilt records stay reachable.
+  const PAGE_LIMIT = Number(process.env.GOAL_PAGE_LIMIT || 400);
   const itemsPath = path.join(process.cwd(), 'src', 'content', 'items', 'all-items.json');
   let items = [];
-  
+
   try {
     const data = fs.readFileSync(itemsPath, 'utf-8');
     items = JSON.parse(data);
@@ -15,8 +18,16 @@ export async function getStaticPaths() {
     console.error('Failed to load items:', e);
     return [];
   }
-  
-  return items.map(item => ({
+
+  // Prefer items with abstracts — they make the most useful detail pages.
+  const ranked = items.slice().sort((a, b) => {
+    const an = a.abstract ? 1 : 0;
+    const bn = b.abstract ? 1 : 0;
+    if (bn !== an) return bn - an;
+    return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
+  });
+
+  return ranked.slice(0, PAGE_LIMIT).map(item => ({
     params: { id: item.zoteroKey || item.id },
     props: { item }
   }));

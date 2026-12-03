@@ -1,0 +1,28 @@
+{
+  "id": "GC28CDK7",
+  "zoteroKey": "GC28CDK7",
+  "pillar": "innovation",
+  "title": "Veda Voice - Ayurvedic Chatbot",
+  "abstract": "The Veda Voice project is an AI-based Ayurvedic assistant that provides natural healthcare guidance using NLP and voice recognition. It bridges traditional Ayurveda with modern AI, allowing users to input symptoms and receive herbal remedies, diet plans, and lifestyle suggestions. The system improves accessibility and promotes preventive healthcare. The oral tradition of Vedic chanting is one of the oldest knowledge transmission systems. However, its preservation faces challenges due to modernization and declining practitioners. This paper presents Veda Voice, an Artificial Intelligence-based system designed to recognize and analyze Vedic chants using speech processing and deep learning techniques.",
+  "content": "Title: Veda Voice - Ayurvedic Chatbot\n\nAbstract: The Veda Voice project is an AI-based Ayurvedic assistant that provides natural healthcare guidance using NLP and voice recognition. It bridges traditional Ayurveda with modern AI, allowing users to input symptoms and receive herbal remedies, diet plans, and lifestyle suggestions. The system improves accessibility and promotes preventive healthcare. The oral tradition of Vedic chanting is one of the oldest knowledge transmission systems. However, its preservation faces challenges due to modernization and declining practitioners. This paper presents Veda Voice, an Artificial Intelligence-based system designed to recognize and analyze Vedic chants using speech processing and deep learning techniques.\n\nAuthors: Prithviraj Kadam, Anilraje Bhosale, Pratik Korade, Karan Bagayatkar\n\nPublication: International Journal of Scientific Research in Engineering and Management\n\nYear: 2026/05/08",
+  "metadata": {
+    "authors": [
+      "Prithviraj Kadam",
+      "Anilraje Bhosale",
+      "Pratik Korade",
+      "Karan Bagayatkar"
+    ],
+    "year": 2026,
+    "publicationDate": "2026/05/08",
+    "tags": [],
+    "itemType": "journalArticle",
+    "publication": "International Journal of Scientific Research in Engineering and Management",
+    "url": "https://ijsrem.com/download/veda-voice-ayurvedic-chatbot",
+    "doi": "10.55041/IJSREM62892",
+    "volume": "10",
+    "issue": "5",
+    "pages": "1-8"
+  },
+  "createdAt": "2026-11-05T06:38:19Z",
+  "updatedAt": "2026-11-05T06:38:19Z"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "8CTFDL47",
+  "zoteroKey": "8CTFDL47",
+  "pillar": "innovation",
+  "title": "Synergizing ethnobotany and artificial intelligence: Exploring therapeutic frontier of Himalayan medicinal plants",
+  "abstract": "The Himalayan region represents a globally significant reservoir of medicinal plant diversity and indigenous ethnobotanical knowledge. However, despite its phytochemical richness and longstanding use in traditional healing systems, systematic scientific validation and integration into modern drug discovery remain limited. This review critically examines the therapeutic potential of Himalayan medicinal plants by bridging traditional ethnobotany with contemporary computational and biotechnological approaches. We describe evidence on regional biodiversity across longitudinal and latitudinal divisions, highlight major bioactive phytochemicals and their pharmacological relevance, and discuss conventional extraction and characterization techniques. Importantly, the review explores the transformative role of artificial intelligence (AI) in medicinal plant research, including taxonomic classification, multi-omics data integration, predictive modeling of secondary metabolite biosynthesis, QSAR analysis, molecular docking, virtual screening, polypharmacology assessment, and ADMET prediction. By integrating AI-driven chemo-informatics with systems-level multi-omics frameworks, this work outlines a scalable strategy for accelerating drug discovery from Himalayan flora while supporting conservation and ethical preservation of indigenous knowledge. The review identifies key research gaps and proposes future directions for sustainable, data-driven phytopharmaceutical development.",
+  "content": "Title: Synergizing ethnobotany and artificial intelligence: Exploring therapeutic frontier of Himalayan medicinal plants\n\nAbstract: The Himalayan region represents a globally significant reservoir of medicinal plant diversity and indigenous ethnobotanical knowledge. However, despite its phytochemical richness and longstanding use in traditional healing systems, systematic scientific validation and integration into modern drug discovery remain limited. This review critically examines the therapeutic potential of Himalayan medicinal plants by bridging traditional ethnobotany with contemporary computational and biotechnological approaches. We describe evidence on regional biodiversity across longitudinal and latitudinal divisions, highlight major bioactive phytochemicals and their pharmacological relevance, and discuss conventional extraction and characterization techniques. Importantly, the review explores the transformative role of artificial intelligence (AI) in medicinal plant research, including taxonomic classification, multi-omics data integration, predictive modeling of secondary metabolite biosynthesis, QSAR analysis, molecular docking, virtual screening, polypharmacology assessment, and ADMET prediction. By integrating AI-driven chemo-informatics with systems-level multi-omics frameworks, this work outlines a scalable strategy for accelerating drug discovery from Himalayan flora while supporting conservation and ethical preservation of indigenous knowledge. The review identifies key research gaps and proposes future directions for sustainable, data-driven phytopharmaceutical development.\n\nAuthors: Divjot Kour, Aman Kataria, Abhishek Kumar, Akshara Bassi, Tanvir Kaur, Meenakshi Gusain, Imran Sheikh, Sofia Sharief Khan, Abhishek Dutta, Simranjeet Kaur, Harpreet Kour, Parveen Bajaj, George Uwadiegwu Alaneme\n\nPublication: Environmental Sciences Europe\n\nYear: 2026-05-07\n\nTags: Artificial intelligence, Bioactive compounds, Ethnobotany, Himalayan regions, Omics",
+  "metadata": {
+    "authors": [
+      "Divjot Kour",
+      "Aman Kataria",
+      "Abhishek Kumar",
+      "Akshara Bassi",
+      "Tanvir Kaur",
+      "Meenakshi Gusain",
+      "Imran Sheikh",
+      "Sofia Sharief Khan",
+      "Abhishek Dutta",
+      "Simranjeet Kaur",
+      "Harpreet Kour",
+      "Parveen Bajaj",
+      "George Uwadiegwu Alaneme"
+    ],
+    "year": 2026,
+    "publicationDate": "2026-05-07",
+    "tags": [
+      "Artificial intelligence",
+      "Bioactive compounds",
+      "Ethnobotany",
+      "Himalayan regions",
+      "Omics"
+    ],
+    "itemType": "journalArticle",
+    "publication": "Environmental Sciences Europe",
+    "url": "https://doi.org/10.1186/s12302-026-01395-8",
+    "doi": "10.1186/s12302-026-01395-8",
+    "volume": "38",
+    "issue": "1",
+    "pages": "114"
+  },
+  "createdAt": "2026-11-05T06:47:56Z",
+  "updatedAt": "2026-11-05T06:47:56Z"
+}

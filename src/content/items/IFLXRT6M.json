@@ -1,0 +1,36 @@
+{
+  "id": "IFLXRT6M",
+  "zoteroKey": "IFLXRT6M",
+  "pillar": "evidence",
+  "title": "Targeting the Parkinson's disease interactome: a systems pharmacology and molecular dynamics investigation unveils Berberis aristata-derived phytoconstituents as potential modulators of tyrosine hydroxylase and p53: a systems and molecular dynamics investigation",
+  "abstract": "Parkinson disease (PD) is a heterogeneous disorder of complex etiology involving the loss of motor activities. These findings included mitochondrial dysfunction, inflammation of the brain; the deposition of certain proteins within dopaminergic neurons. Berberis aristata DC, a plant traditionally used as anti-diabetic herb in Ayurvedic system of medicine. It has also been found to have neuro-protective properties. We first screened a broad range of the photochemical and then used network pharmacology to calculate association between the target proteins and proteome components. The map of protein-protein interactions produced a large overlap between plant targets and the known PD biomarkers; and the hub proteins, TP53, tyrosine hydroxylase, DRD2, MAOB, and CASP3 were highly central and showed central function in the pathophysiology of PD. Molecular docking demonstrated high binding affinities, especially between the compound meratin and the DNA-binding area of the TP53, and quercetin and the catalytic site of tyrosine hydroxylase. Integrated systems bioinformatics workflow was implemented. The stability of these complexes at long time was verified by molecular dynamics simulations at 100 ns. The functional enrichment analysis identified participation in dopaminergic synaptic signaling, apoptotic mechanisms, and neurotrophin-mediated mechanisms. Predictions of pharmacokinetics showed that key alkaloid constituents were able to traverse through the blood-brain barrier and displayed a low toxicity level. Comprehensively, these results underpin the traditional use of Berberis aristata DC, suggesting its potential to modulate dopamine transmission and apoptotic repression, and making it a good candidate in multi-target Parkinson disease treatments.",
+  "content": "Title: Targeting the Parkinson's disease interactome: a systems pharmacology and molecular dynamics investigation unveils Berberis aristata-derived phytoconstituents as potential modulators of tyrosine hydroxylase and p53: a systems and molecular dynamics investigation\n\nAbstract: Parkinson disease (PD) is a heterogeneous disorder of complex etiology involving the loss of motor activities. These findings included mitochondrial dysfunction, inflammation of the brain; the deposition of certain proteins within dopaminergic neurons. Berberis aristata DC, a plant traditionally used as anti-diabetic herb in Ayurvedic system of medicine. It has also been found to have neuro-protective properties. We first screened a broad range of the photochemical and then used network pharmacology to calculate association between the target proteins and proteome components. The map of protein-protein interactions produced a large overlap between plant targets and the known PD biomarkers; and the hub proteins, TP53, tyrosine hydroxylase, DRD2, MAOB, and CASP3 were highly central and showed central function in the pathophysiology of PD. Molecular docking demonstrated high binding affinities, especially between the compound meratin and the DNA-binding area of the TP53, and quercetin and the catalytic site of tyrosine hydroxylase. Integrated systems bioinformatics workflow was implemented. The stability of these complexes at long time was verified by molecular dynamics simulations at 100 ns. The functional enrichment analysis identified participation in dopaminergic synaptic signaling, apoptotic mechanisms, and neurotrophin-mediated mechanisms. Predictions of pharmacokinetics showed that key alkaloid constituents were able to traverse through the blood-brain barrier and displayed a low toxicity level. Comprehensively, these results underpin the traditional use of Berberis aristata DC, suggesting its potential to modulate dopamine transmission and apoptotic repression, and making it a good candidate in multi-target Parkinson disease treatments.\n\nAuthors: Aniruddha Chatterjee, Abhijit De\n\nPublication: In Silico Pharmacology\n\nYear: 2026\n\nTags: Berberis aristata DC, Molecular docking, Molecular dynamics simulation, Network pharmacology, Neuroprotection, Parkinson's disease, Polypharmacology, Tyrosine hydroxylase, p53",
+  "metadata": {
+    "authors": [
+      "Aniruddha Chatterjee",
+      "Abhijit De"
+    ],
+    "year": 2026,
+    "publicationDate": "2026",
+    "tags": [
+      "Berberis aristata DC",
+      "Molecular docking",
+      "Molecular dynamics simulation",
+      "Network pharmacology",
+      "Neuroprotection",
+      "Parkinson's disease",
+      "Polypharmacology",
+      "Tyrosine hydroxylase",
+      "p53"
+    ],
+    "itemType": "journalArticle",
+    "publication": "In Silico Pharmacology",
+    "url": "",
+    "doi": "10.1007/s40203-026-00758-6",
+    "volume": "14",
+    "issue": "3",
+    "pages": "264"
+  },
+  "createdAt": "2026-11-04T05:42:59Z",
+  "updatedAt": "2026-11-05T05:59:58Z"
+}

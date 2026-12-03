@@ -1,156 +1,329 @@
 ---
-// Search Component - contains the client-side search UI
+// G.O.A.L. search — keyword (instant, all items) + semantic (opt-in, bounded subset)
 ---
 
 <div class="space-y-6">
-  <!-- Search Input -->
+  <!-- Search mode toggle -->
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="inline-flex rounded-lg border border-teal-200 dark:border-neutral-600 overflow-hidden" role="group" aria-label="Search mode">
+      <button id="mode-keyword" type="button" class="mode-btn px-4 py-2 text-sm font-medium bg-teal-800 text-white" aria-pressed="true">
+        Keyword
+      </button>
+      <button id="mode-semantic" type="button" class="mode-btn px-4 py-2 text-sm font-medium bg-white dark:bg-neutral-800 text-teal-800 dark:text-teal-300" aria-pressed="false">
+        Semantic
+      </button>
+    </div>
+    <p id="mode-hint" class="text-sm text-neutral-500 dark:text-neutral-400">
+      Keyword search matches titles, authors, tags and abstracts across all <span id="total-hint">items</span>.
+    </p>
+  </div>
+
+  <!-- Input -->
   <div class="relative">
+    <label for="q" class="sr-only">Search the library</label>
     <input
-      type="text"
-      id="search-input"
-      placeholder="Search by title, author, or concept..."
-      class="w-full px-5 py-4 pl-12 text-lg bg-white dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:focus:ring-primary-400 dark:focus:border-primary-400 transition-all"
+      id="q"
+      type="search"
+      placeholder='Search papers, topics, or authors — try "digestive fire"'
+      class="w-full px-5 py-4 pl-12 text-lg rounded-lg border border-teal-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-800"
       autocomplete="off"
     />
-    <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
     </svg>
   </div>
-  
-  <!-- Results -->
-  <div id="search-results" class="space-y-4">
-    <p class="text-gray-500 text-center py-8">Enter a search term to find articles</p>
+
+  <!-- Facets -->
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div>
+      <label for="f-pillar" class="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1">Pillar</label>
+      <select id="f-pillar" class="w-full px-3 py-2 rounded-lg border border-teal-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-sm text-ink dark:text-white">
+        <option value="">All pillars</option>
+      </select>
+    </div>
+    <div>
+      <label for="f-year" class="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1">Year</label>
+      <select id="f-year" class="w-full px-3 py-2 rounded-lg border border-teal-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-sm text-ink dark:text-white">
+        <option value="">All years</option>
+      </select>
+    </div>
+    <div>
+      <label for="f-tag" class="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1">Tag</label>
+      <select id="f-tag" class="w-full px-3 py-2 rounded-lg border border-teal-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-sm text-ink dark:text-white">
+        <option value="">All tags</option>
+      </select>
+    </div>
   </div>
+
+  <!-- Status -->
+  <div class="flex items-baseline justify-between gap-4">
+    <p id="count" class="text-sm text-neutral-600 dark:text-neutral-400">Loading library…</p>
+    <p id="latency" class="text-xs text-neutral-400"></p>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="space-y-4" aria-live="polite"></div>
 </div>
 
 <script>
-// Simple client-side search
-let searchIndex = null;
-let documents = [];
+  const PILLAR_NAMES = {
+    explore: 'Explore Ayurveda',
+    evidence: 'Connect Evidence',
+    innovation: 'Drive Innovation',
+    integration: 'Promote Integration',
+  };
 
-// Load search data
-async function loadSearchData() {
-  try {
-    const response = await fetch('/data/search-index.json');
-    const data = await response.json();
-    searchIndex = data.inverted;
-    documents = data.documents;
-    return true;
-  } catch (e) {
-    console.error('Failed to load search data:', e);
-    return false;
+  const state = {
+    index: null,
+    embeddings: null,
+    extractor: null,
+    mode: 'keyword',
+    loadingSemantic: false,
+  };
+
+  const els = {
+    q: document.getElementById('q'),
+    results: document.getElementById('results'),
+    count: document.getElementById('count'),
+    latency: document.getElementById('latency'),
+    pillar: document.getElementById('f-pillar'),
+    year: document.getElementById('f-year'),
+    tag: document.getElementById('f-tag'),
+    totalHint: document.getElementById('total-hint'),
+    modeHint: document.getElementById('mode-hint'),
+    modeBtns: document.querySelectorAll('.mode-btn'),
+  };
+
+  // Built from hex escapes: writing the entity names literally gets them decoded
+  // on write, which silently breaks the escaping.
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/\x26/g, '\x26amp;')
+      .replace(/\x3C/g, '\x26lt;')
+      .replace(/\x3E/g, '\x26gt;')
+      .replace(/\x22/g, '\x26quot;')
+      .replace(/\x27/g, '\x26\x2339;');
   }
-}
 
-// Search function
-function performSearch(query) {
-  if (!query || !searchIndex) return [];
-  
-  const terms = query.toLowerCase().split(/\s+/).filter(t => t.length >= 2);
-  const scores = new Map();
-  
-  // Score documents for each term
-  for (const term of terms) {
-    const matches = searchIndex[term];
-    if (matches) {
-      for (const match of matches) {
-        const docId = match.doc;
-        const currentScore = scores.get(docId) || 0;
-        scores.set(docId, currentScore + match.fields.length);
+  function tokenize(text) {
+    if (!text) return [];
+    return text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+      .split(/[\s-]+/)
+      .filter((t) => t.length >= 2);
+  }
+
+  // ── keyword scoring ───────────────────────────────────────────────
+  function keywordScore(query) {
+    const terms = tokenize(query);
+    if (!terms.length) return null;
+    const scores = new Map();
+
+    for (const term of terms) {
+      const idx = state.index.inverted[term];
+      if (!idx) continue;
+      for (const docIdx of idx) {
+        // Weight by where it matched, approximated by re-checking the record.
+        const d = state.index.docs[docIdx];
+        let w = 1;
+        if (d.t && d.t.toLowerCase().includes(term)) w += 6;
+        if (d.a && d.a.join(' ').toLowerCase().includes(term)) w += 3;
+        if (d.g && d.g.join(' ').toLowerCase().includes(term)) w += 3;
+        if (d.b && d.b.toLowerCase().includes(term)) w += 1;
+        scores.set(docIdx, (scores.get(docIdx) || 0) + w);
       }
     }
+    return scores;
   }
-  
-  // Sort by score
-  const results = [];
-  for (const [docId, score] of scores) {
-    const doc = documents[docId];
-    if (doc) {
-      results.push({ doc, score });
+
+  // ── semantic scoring ───────────────────────────────────────────────
+  async function semanticScore(query) {
+    if (!state.embeddings || state.embeddings.embeddings.length === 0) return null;
+    if (!state.extractor) {
+      const { pipeline, env } = await import('@xenova/transformers');
+      env.allowLocalModels = true;
+      env.allowRemoteModels = true;
+      state.extractor = await pipeline('feature-extraction', state.embeddings.metadata?.model || 'Xenova/all-MiniLM-L6-v2', {
+        quantized: true,
+        revision: 'main',
+      });
+    }
+    const out = await state.extractor(query, { pooling: 'mean', normalize: true });
+    const qv = Array.from(out.data);
+
+    const byId = new Map(state.index.docs.map((d, i) => [d.i, i]));
+    const scores = new Map();
+    for (const e of state.embeddings.embeddings) {
+      const docIdx = byId.get(e.id);
+      if (docIdx === undefined) continue;
+      let dot = 0;
+      for (let k = 0; k < qv.length; k++) dot += qv[k] * e.embedding[k];
+      if (dot > 0) scores.set(docIdx, (scores.get(docIdx) || 0) + dot * 10);
+    }
+    return scores;
+  }
+
+  function filterAndRank(scores) {
+    const p = els.pillar.value;
+    const y = els.year.value;
+    const g = els.tag.value;
+
+    let pool = scores
+      ? Array.from(scores.entries()).map(([idx, score]) => ({ idx, score }))
+      : state.index.docs.map((_, idx) => ({ idx, score: 0 }));
+
+    pool = pool.filter(({ idx }) => {
+      const d = state.index.docs[idx];
+      if (p && d.p !== p) return false;
+      if (y && String(d.y) !== y) return false;
+      if (g && !(d.g || []).includes(g)) return false;
+      return true;
+    });
+
+    pool.sort((a, b) => b.score - a.score || String(a.idx).localeCompare(String(b.idx)));
+    return pool.slice(0, 60);
+  }
+
+  function render(results, elapsedMs, semantic) {
+    if (results.length === 0) {
+      els.results.innerHTML = `<p class="text-neutral-500 dark:text-neutral-400 py-8 text-center">No matching records found.</p>`;
+    } else {
+      els.results.innerHTML = results
+        .map(({ idx, score }) => {
+          const d = state.index.docs[idx];
+          const pillar = d.p ? PILLAR_NAMES[d.p] || d.p : '';
+          const link = d.d ? `https://doi.org/${escapeHtml(d.d)}` : escapeHtml(d.u || '');
+          const matched = score > 0 ? `<span class="ml-auto text-xs text-teal-700 dark:text-teal-300">score ${score.toFixed(2)}</span>` : '';
+          return `
+          <article class="bg-white dark:bg-neutral-800 rounded-xl border border-teal-100 dark:border-neutral-700 p-5">
+            <div class="flex flex-wrap items-center gap-2 mb-2 text-xs">
+              ${pillar ? `<span class="px-2 py-1 rounded-full bg-teal-100 text-teal-800">${escapeHtml(pillar)}</span>` : ''}
+              ${d.y ? `<span class="text-neutral-500">${escapeHtml(d.y)}</span>` : ''}
+              ${d.j ? `<span class="text-neutral-400">• ${escapeHtml(d.j)}</span>` : ''}
+              ${matched}
+            </div>
+            <h3 class="serif text-lg font-bold text-ink dark:text-white mb-2 leading-snug">
+              ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="hover:text-teal-800 dark:hover:text-teal-300 transition-colors">${escapeHtml(d.t)}</a>` : escapeHtml(d.t)}
+            </h3>
+            ${(d.a || []).length ? `<p class="text-sm text-neutral-600 dark:text-neutral-400 mb-2">${escapeHtml(d.a.slice(0, 4).join(', '))}${d.a.length > 4 ? ' et al.' : ''}</p>` : ''}
+            ${d.b ? `<p class="text-sm text-neutral-600 dark:text-neutral-300 line-clamp-3">${escapeHtml(d.b)}${d.b.length >= 240 ? '…' : ''}</p>` : ''}
+            <div class="mt-3 flex flex-wrap gap-2">
+              ${(d.g || []).slice(0, 5).map((t) => `<span class="text-xs px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300">${escapeHtml(t)}</span>`).join('')}
+              ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-teal-800 dark:text-teal-300 hover:underline ml-auto">${d.d ? 'View DOI' : 'View source'} →</a>` : ''}
+            </div>
+          </article>`;
+        })
+        .join('');
+    }
+    els.count.textContent = `${results.length} result${results.length === 1 ? '' : 's'}${semantic ? ' (semantic)' : ''}`;
+    els.latency.textContent = `${elapsedMs} ms`;
+  }
+
+  let debounce;
+  async function run() {
+    const query = els.q.value.trim();
+    const t0 = performance.now();
+
+    let scores = null;
+    if (state.mode === 'semantic' && query) {
+      if (state.loadingSemantic) return;
+      state.loadingSemantic = true;
+      els.count.textContent = 'Loading semantic model…';
+      try {
+        scores = await semanticScore(query);
+      } catch (err) {
+        els.count.textContent = `Semantic search unavailable: ${err.message}`;
+        state.loadingSemantic = false;
+        return;
+      }
+      state.loadingSemantic = false;
+    } else if (query) {
+      scores = keywordScore(query);
+    }
+
+    const results = filterAndRank(scores);
+    render(results, Math.round(performance.now() - t0), state.mode === 'semantic');
+  }
+
+  function schedule() {
+    clearTimeout(debounce);
+    debounce = setTimeout(run, 180);
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    els.modeBtns.forEach((b) => {
+      const on = b.id === `mode-${mode}`;
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('bg-teal-800', on);
+      b.classList.toggle('text-white', on);
+      b.classList.toggle('bg-white', !on);
+      b.classList.toggle('dark:bg-neutral-800', !on);
+      b.classList.toggle('text-teal-800', !on);
+      b.classList.toggle('dark:text-teal-300', !on);
+    });
+    els.modeHint.textContent =
+      mode === 'keyword'
+        ? `Keyword search matches titles, authors, tags and abstracts across all ${state.index?.meta.total ?? 'items'}.`
+        : 'Semantic search matches meaning across vocabularies; it covers a bounded subset of the library.';
+    run();
+  }
+
+  async function init() {
+    let index;
+    try {
+      index = await (await fetch('/data/search-index.json')).json();
+    } catch {
+      els.count.textContent = 'Search index unavailable.';
+      return;
+    }
+    state.index = index;
+    els.totalHint.textContent = String(index.meta.total);
+    els.modeHint.textContent = `Keyword search matches titles, authors, tags and abstracts across all ${index.meta.total} items.`;
+
+    // Populate facets
+    for (const { k, v } of index.facets.pillars) {
+      els.pillar.add(new Option(`${PILLAR_NAMES[k] || k} (${v})`, k));
+    }
+    for (const { k, v } of index.facets.years.slice(0, 40)) {
+      els.year.add(new Option(`${k} (${v})`, String(k)));
+    }
+    for (const { k, v } of index.facets.tags.slice(0, 60)) {
+      els.tag.add(new Option(`${k} (${v})`, k));
+    }
+
+    // Semantic payload is loaded only when semantic mode is first used.
+    document.getElementById('mode-semantic').addEventListener('click', async () => {
+      if (state.embeddings || state.loadingSemantic) return;
+      state.loadingSemantic = true;
+      els.count.textContent = 'Loading semantic index…';
+      try {
+        state.embeddings = await (await fetch('/data/embeddings.json')).json();
+      } catch {
+        state.embeddings = { embeddings: [] };
+      }
+      state.loadingSemantic = false;
+      setMode('semantic');
+    });
+    document.getElementById('mode-keyword').addEventListener('click', () => setMode('keyword'));
+
+    [els.pillar, els.year, els.tag].forEach((el) => el.addEventListener('change', run));
+    els.q.addEventListener('input', schedule);
+
+    const initial = new URLSearchParams(location.search).get('q');
+    if (initial) {
+      els.q.value = initial;
+      run();
+    } else {
+      render([], 0, false);
+      els.count.textContent = `${index.meta.total} items indexed`;
     }
   }
-  
-  results.sort((a, b) => b.score - a.score);
-  return results.slice(0, 20);
-}
 
-// Render results
-function renderResults(results) {
-  const container = document.getElementById('search-results');
-  
-  if (results.length === 0) {
-    container.innerHTML = '<p class="text-gray-500 text-center py-8">No results found</p>';
-    return;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
-  
-  container.innerHTML = results.map(({ doc }) => `
-    <article class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h3 class="text-xl font-semibold mb-2">
-        <a href="/items/${doc.id}" class="text-primary-600 dark:text-primary-400 hover:underline">
-          ${escapeHtml(doc.title)}
-        </a>
-      </h3>
-      ${doc.authors?.length ? `<p class="text-gray-600 dark:text-gray-400 text-sm mb-2">${doc.authors.join(', ')}</p>` : ''}
-      ${doc.year ? `<p class="text-gray-500 text-sm mb-2">${doc.year}</p>` : ''}
-      ${doc.abstract ? `<p class="text-gray-700 dark:text-gray-300 line-clamp-3">${escapeHtml(doc.abstract)}</p>` : ''}
-    </article>
-  `).join('');
-}
-
-// Escape HTML
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-// Initialize
-async function init() {
-  const input = document.getElementById('search-input');
-  const loaded = await loadSearchData();
-  
-  if (!loaded) {
-    document.getElementById('search-results').innerHTML = 
-      '<p class="text-red-500 text-center py-8">Failed to load search data</p>';
-    return;
-  }
-  
-  // Check for URL params
-  const urlParams = new URLSearchParams(window.location.search);
-  const queryParam = urlParams.get('q');
-  if (queryParam) {
-    input.value = queryParam;
-    const results = performSearch(queryParam);
-    renderResults(results);
-  }
-  
-  // Search on input
-  let debounceTimer;
-  input.addEventListener('input', (e) => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      const query = e.target.value.trim();
-      if (query) {
-        const results = performSearch(query);
-        renderResults(results);
-        // Update URL
-        const url = new URL(window.location);
-        url.searchParams.set('q', query);
-        window.history.replaceState({}, '', url);
-      } else {
-        document.getElementById('search-results').innerHTML = 
-          '<p class="text-gray-500 text-center py-8">Enter a search term to find articles</p>';
-      }
-    }, 150);
-  });
-  
-  input.focus();
-}
-
-// Start when DOM is ready
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
 </script>

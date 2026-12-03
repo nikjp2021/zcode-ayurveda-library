@@ -1,0 +1,44 @@
+{
+  "id": "SBXGRNCG",
+  "zoteroKey": "SBXGRNCG",
+  "pillar": "innovation",
+  "title": "Ethnobridge: Reviving Traditional Wisdom Through AI for Contemporary Wellness",
+  "abstract": "Current digital wellness programs do not currently possess the ability to unify, interpret, and operationalize Traditional Knowledge (TK) obtained from the vast resources created by Ayurvedic, Traditional Chinese Medicine (TCM), and Japanese Kampo. However, this information remains scattered across texts, languages, and unstructured formats, limiting accessibility and modern-day usability. This study presents EthnoBridge, a Hybrid Retrieval-Augmented Generation (RAG) framework designed to digitize, preserve, and compute ethnic knowledge using a structured dataset pipeline, embedding models, vector database, and LLM-based contextual response generation. The system ingests curated datasets, preprocesses textual data, generates multilingual semantic embeddings, and stores them in vector database for optimized vector retrieval. User queries are embedded and matched semantically with stored vectors, after which an LLM synthesizes culturally contextual and evidence-grounded responses. Therefore, the proposed framework has demonstrated high levels of retrieval accuracy and increased interpretability when generating cross-cultural health recommendations. The framework is intended to support the recovery of indigenous practices from an indigenous perspective, while providing a scalable, open, and culturally appropriate model for the revitalization of traditional medical knowledge within the context of the modern digital ecosystem.",
+  "content": "Title: Ethnobridge: Reviving Traditional Wisdom Through AI for Contemporary Wellness\n\nAbstract: Current digital wellness programs do not currently possess the ability to unify, interpret, and operationalize Traditional Knowledge (TK) obtained from the vast resources created by Ayurvedic, Traditional Chinese Medicine (TCM), and Japanese Kampo. However, this information remains scattered across texts, languages, and unstructured formats, limiting accessibility and modern-day usability. This study presents EthnoBridge, a Hybrid Retrieval-Augmented Generation (RAG) framework designed to digitize, preserve, and compute ethnic knowledge using a structured dataset pipeline, embedding models, vector database, and LLM-based contextual response generation. The system ingests curated datasets, preprocesses textual data, generates multilingual semantic embeddings, and stores them in vector database for optimized vector retrieval. User queries are embedded and matched semantically with stored vectors, after which an LLM synthesizes culturally contextual and evidence-grounded responses. Therefore, the proposed framework has demonstrated high levels of retrieval accuracy and increased interpretability when generating cross-cultural health recommendations. The framework is intended to support the recovery of indigenous practices from an indigenous perspective, while providing a scalable, open, and culturally appropriate model for the revitalization of traditional medical knowledge within the context of the modern digital ecosystem.\n\nAuthors: Safa Shaik, Marrion Israel Abraham, N. Senthamilarasi\n\nYear: 2026-03\n\nTags: Bot (Internet), Circuits, Communication systems, Computer networks, Cross-Cultural Wellness, Cultural Informatics, Feedback, Filtering, Filters, HTTP, Hybrid Retrieval-Augmented Generation, Internet, Large Language Models, Protocols, Semantic Search, Traditional Knowledge Systems",
+  "metadata": {
+    "authors": [
+      "Safa Shaik",
+      "Marrion Israel Abraham",
+      "N. Senthamilarasi"
+    ],
+    "year": 2026,
+    "publicationDate": "2026-03",
+    "tags": [
+      "Bot (Internet)",
+      "Circuits",
+      "Communication systems",
+      "Computer networks",
+      "Cross-Cultural Wellness",
+      "Cultural Informatics",
+      "Feedback",
+      "Filtering",
+      "Filters",
+      "HTTP",
+      "Hybrid Retrieval-Augmented Generation",
+      "Internet",
+      "Large Language Models",
+      "Protocols",
+      "Semantic Search",
+      "Traditional Knowledge Systems"
+    ],
+    "itemType": "conferencePaper",
+    "publication": "",
+    "url": "https://ieeexplore.ieee.org/abstract/document/11499738",
+    "doi": "10.1109/ICITIIT68860.2026.11499738",
+    "volume": "",
+    "issue": "",
+    "pages": "1-6"
+  },
+  "createdAt": "2026-06-19T09:32:25Z",
+  "updatedAt": "2026-11-05T10:18:06Z"
+}

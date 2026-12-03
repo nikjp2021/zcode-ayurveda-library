@@ -1,0 +1,29 @@
+{
+  "id": "XM452FFW",
+  "zoteroKey": "XM452FFW",
+  "pillar": "innovation",
+  "title": "Plant Rx: AI-Based Medicinal Plant Recognition for Smart Herbal Healthcare",
+  "abstract": "Medicinal plants play an important role in traditional healthcare, but identifying plant species from their visual appearance can be challenging for people without specialized botanical knowledge. Manual identification may require considerable time and access to expert references. This paper presents PlantRx, an AI-based medicinal plant recognition system designed to identify Indian medicinal plants from uploaded images and provide relevant herbal information. The system uses the EfficientNet-B0 deep learning model to classify images into 40 medicinal plant classes. After classification, it displays the predicted plant name and confidence score, along with information about medicinal properties, traditional uses, plant parts, preparation methods, benefits, and safety information. A webbased interface developed using Python and Flask provides access to the system, while MySQL supports the storage of user information, plant details, and prediction history. PlantRx aims to improve access to medicinal plant identification and educational information through a centralized platform. Quantitative model accuracy and comprehensive testing results must be established using verified experimental data before the system's performance can be conclusively assessed.",
+  "content": "Title: Plant Rx: AI-Based Medicinal Plant Recognition for Smart Herbal Healthcare\n\nAbstract: Medicinal plants play an important role in traditional healthcare, but identifying plant species from their visual appearance can be challenging for people without specialized botanical knowledge. Manual identification may require considerable time and access to expert references. This paper presents PlantRx, an AI-based medicinal plant recognition system designed to identify Indian medicinal plants from uploaded images and provide relevant herbal information. The system uses the EfficientNet-B0 deep learning model to classify images into 40 medicinal plant classes. After classification, it displays the predicted plant name and confidence score, along with information about medicinal properties, traditional uses, plant parts, preparation methods, benefits, and safety information. A webbased interface developed using Python and Flask provides access to the system, while MySQL supports the storage of user information, plant details, and prediction history. PlantRx aims to improve access to medicinal plant identification and educational information through a centralized platform. Quantitative model accuracy and comprehensive testing results must be established using verified experimental data before the system's performance can be conclusively assessed.\n\nAuthors: Maduri Martis, Nandini M N, Niharika MN, Rohini P, Soujanya S K\n\nPublication: International Journal of Scientific Research in Engineering & Technology\n\nYear: 2026",
+  "metadata": {
+    "authors": [
+      "Maduri Martis",
+      "Nandini M N",
+      "Niharika MN",
+      "Rohini P",
+      "Soujanya S K"
+    ],
+    "year": 2026,
+    "publicationDate": "2026",
+    "tags": [],
+    "itemType": "journalArticle",
+    "publication": "International Journal of Scientific Research in Engineering & Technology",
+    "url": "",
+    "doi": "",
+    "volume": "6",
+    "issue": "5",
+    "pages": "145-149"
+  },
+  "createdAt": "2026-11-10T11:24:36Z",
+  "updatedAt": "2026-11-10T11:26:51Z"
+}

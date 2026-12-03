@@ -1,0 +1,35 @@
+{
+  "id": "UIHIV4TL",
+  "zoteroKey": "UIHIV4TL",
+  "pillar": "innovation",
+  "title": "Predicting the active phytochemicals and molecular targets of Hingwashtak Churna against hypothyroidism: a network pharmacology and molecular dynamics study",
+  "abstract": "Hypothyroidism is a common clinical condition indicated by a deficiency of thyroid hormones, and untreated cases may give rise to substantial adverse effects across multiple organ systems, especially the cardiovascular system. It has emerged as one of the most common endocrine disorders, influenced by sedentary lifestyle, autoimmune causes, and iodine deficiency. Although levothyroxine therapy remains the standard treatment, long-term use can be associated with adverse effects, including neurocognitive deficits, osteoporosis, heart diseases, etc., which indicates a need to explore complementary strategies. Therefore, this study was planned to explore the potential of bioactive compounds from Hingwashtak Churna (a polyherbal formulation) against hypothyroidism-associated genes through a computational study. Molecular docking analysis revealed favourable binding scores for the selected phytoconstituents against hypothyroidism-associated protein targets, with NR3C2 (PDB ID: 5MWY) showing a better docking score (- 10.977 kcal/mol) than the positive control, L-thyroxine (-6.5 kcal/mol). The protein-ligand interactions were further evaluated through molecular dynamics simulations. The compounds 11,21-dihydroxypregn-4-ene-3,20-dione, ferulic acid, and 17-(cyclopropylmethyl)-3,14-dihydroxy-4,5-epoxymorphinan-6-one showed stable binding interactions and consistent protein conformations throughout the simulation, supporting their potential as therapeutic leads for hypothyroidism.\nGRAPHICAL ABSTRACT: Workflow for studying Hingwashtak Churna in relation to hypothyroidism: phytoconstituents are identified by HR-LCMS, screened for ADMET properties, and used for target prediction. Predicted targets are compared with hypothyroidism-associated genes, yielding 13 common targets, 15 phytochemical-only targets, and 6,669 disease-only genes. The workflow also includes network representation, molecular docking, and molecular dynamics.",
+  "content": "Title: Predicting the active phytochemicals and molecular targets of Hingwashtak Churna against hypothyroidism: a network pharmacology and molecular dynamics study\n\nAbstract: Hypothyroidism is a common clinical condition indicated by a deficiency of thyroid hormones, and untreated cases may give rise to substantial adverse effects across multiple organ systems, especially the cardiovascular system. It has emerged as one of the most common endocrine disorders, influenced by sedentary lifestyle, autoimmune causes, and iodine deficiency. Although levothyroxine therapy remains the standard treatment, long-term use can be associated with adverse effects, including neurocognitive deficits, osteoporosis, heart diseases, etc., which indicates a need to explore complementary strategies. Therefore, this study was planned to explore the potential of bioactive compounds from Hingwashtak Churna (a polyherbal formulation) against hypothyroidism-associated genes through a computational study. Molecular docking analysis revealed favourable binding scores for the selected phytoconstituents against hypothyroidism-associated protein targets, with NR3C2 (PDB ID: 5MWY) showing a better docking score (- 10.977 kcal/mol) than the positive control, L-thyroxine (-6.5 kcal/mol). The protein-ligand interactions were further evaluated through molecular dynamics simulations. The compounds 11,21-dihydroxypregn-4-ene-3,20-dione, ferulic acid, and 17-(cyclopropylmethyl)-3,14-dihydroxy-4,5-epoxymorphinan-6-one showed stable binding interactions and consistent protein conformations throughout the simulation, supporting their potential as therapeutic leads for hypothyroidism.\nGRAPHICAL ABSTRACT: Workflow for studying Hingwashtak Churna in relation to hypothyroidism: phytoconstituents are identified by HR-LCMS, screened for ADMET properties, and used for target prediction. Predicted targets are compared with hypothyroidism-associated genes, yielding 13 common targets, 15 phytochemical-only targets, and 6,669 disease-only genes. The workflow also includes network representation, molecular docking, and molecular dynamics.\n\nAuthors: Nilakshi Baishya, Aruna Mahapatra, Prashant Kr Gupta, Pramod Yadav, R. Galib, P. K. Prajapati\n\nPublication: In Silico Pharmacology\n\nYear: 2026\n\nTags: Agni, Ayurveda, Computational study, Hingwashtak Churna",
+  "metadata": {
+    "authors": [
+      "Nilakshi Baishya",
+      "Aruna Mahapatra",
+      "Prashant Kr Gupta",
+      "Pramod Yadav",
+      "R. Galib",
+      "P. K. Prajapati"
+    ],
+    "year": 2026,
+    "publicationDate": "2026",
+    "tags": [
+      "Agni",
+      "Ayurveda",
+      "Computational study",
+      "Hingwashtak Churna"
+    ],
+    "itemType": "journalArticle",
+    "publication": "In Silico Pharmacology",
+    "url": "",
+    "doi": "10.1007/s40203-026-00798-y",
+    "volume": "14",
+    "issue": "3",
+    "pages": "293"
+  },
+  "createdAt": "2026-12-01T16:51:19Z",
+  "updatedAt": "2026-12-01T16:51:19Z"
+}

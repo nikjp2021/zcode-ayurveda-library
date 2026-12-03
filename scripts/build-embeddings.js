@@ -34,7 +34,9 @@ async function loadModel() {
 async function embed(extractor, text) {
   const truncated = text.length > MAX_CHARS ? text.slice(0, MAX_CHARS) : text;
   const out = await extractor(truncated, { pooling: 'mean', normalize: true });
-  return Array.from(out.data);
+  // Round to 3 decimals — cosine similarity is insensitive to this and it
+  // shrinks the shipped payload by roughly 40%.
+  return Array.from(out.data, (v) => Math.round(v * 1000) / 1000);
 }
 
 async function writeIndex(embeddings, totalItems, note) {
@@ -92,9 +94,14 @@ async function generateEmbeddings() {
   } catch { /* first run */ }
   const known = new Map(existing.map((e) => [e.id, e]));
 
+  // Bound the vector payload. Every item is searchable by keyword; the
+  // semantic layer covers the most recent MAX_ITEMS records.
+  const MAX_ITEMS = Number(process.env.EMBEDDING_MAX_ITEMS || 800);
+  const targets = items.slice(0, MAX_ITEMS);
+
   const results = [];
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i];
+  for (let i = 0; i < targets.length; i++) {
+    const item = targets[i];
     const key = item.zoteroKey || item.id;
     try {
       if (!known.has(key)) {

@@ -1,0 +1,36 @@
+{
+  "id": "9GCSBEF4",
+  "zoteroKey": "9GCSBEF4",
+  "pillar": "evidence",
+  "title": "From pin factory to Panchakarma: A neo-Smithian division of intelligence for AI-enabled Ayurveda",
+  "abstract": "Ayurveda and contemporary artificial intelligence face an inverse paradox. Ayurveda has accumulated several thousand years of individualised clinical observation but remains underrepresented in the global evidence base, because it is repeatedly evaluated using a testing architecture designed for single-molecule interventions and ill-suited to individualised, integrated care. Contemporary artificial intelligence (AI), by contrast, has frameworks for extracting structure from observation but lacks domain-specific clinical data in traditional medicine. This paper argues that the two are complementary: AI applied to terminology mapping, retrospective cohort analysis from electronic medical records, signal detection in routine clinical data, and evidence synthesis across classical and contemporary sources changes the economics of evidence generation enough to make it feasible. The argument is developed through a neo-Smithian division-of-intelligence framework, adapted from earlier work, that allocates clinical tasks across AI-first, hybrid, and human-first categories on grounds respecting both the structure of Ayurvedic practice and the comparative advantages of contemporary AI. A three-layer operational architecture, comprising a data foundation, analytics pipelines, and multi-audience delivery, is set out and tested against two contrasting clinical cases, type-2 diabetes and supportive cancer care, before being mapped onto India's regulatory framework for Ayurveda, Siddha and Unani (ASU) products. The distributional question is then addressed, six risks are named, legal implications are set out, and a phased five-year roadmap closes the argument. The technology, the regulation, and the international policy environment are now sufficient; what remains is the institutional and methodological work to carry the framework into practice.",
+  "content": "Title: From pin factory to Panchakarma: A neo-Smithian division of intelligence for AI-enabled Ayurveda\n\nAbstract: Ayurveda and contemporary artificial intelligence face an inverse paradox. Ayurveda has accumulated several thousand years of individualised clinical observation but remains underrepresented in the global evidence base, because it is repeatedly evaluated using a testing architecture designed for single-molecule interventions and ill-suited to individualised, integrated care. Contemporary artificial intelligence (AI), by contrast, has frameworks for extracting structure from observation but lacks domain-specific clinical data in traditional medicine. This paper argues that the two are complementary: AI applied to terminology mapping, retrospective cohort analysis from electronic medical records, signal detection in routine clinical data, and evidence synthesis across classical and contemporary sources changes the economics of evidence generation enough to make it feasible. The argument is developed through a neo-Smithian division-of-intelligence framework, adapted from earlier work, that allocates clinical tasks across AI-first, hybrid, and human-first categories on grounds respecting both the structure of Ayurvedic practice and the comparative advantages of contemporary AI. A three-layer operational architecture, comprising a data foundation, analytics pipelines, and multi-audience delivery, is set out and tested against two contrasting clinical cases, type-2 diabetes and supportive cancer care, before being mapped onto India's regulatory framework for Ayurveda, Siddha and Unani (ASU) products. The distributional question is then addressed, six risks are named, legal implications are set out, and a phased five-year roadmap closes the argument. The technology, the regulation, and the international policy environment are now sufficient; what remains is the institutional and methodological work to carry the framework into practice.\n\nAuthors: Ashwini Mathur\n\nPublication: Journal of Ayurveda and Integrative Medicine\n\nYear: 2026-11-01\n\nTags: AYUSH, Artificial intelligence, CARE, FAIR, Human-AI collaboration, ICD-11 Traditional Medicine Module 2 (TM2), Real-world evidence, Regulatory positioning, Reverse pharmacology, Traditional medicine",
+  "metadata": {
+    "authors": [
+      "Ashwini Mathur"
+    ],
+    "year": 2026,
+    "publicationDate": "2026-11-01",
+    "tags": [
+      "AYUSH",
+      "Artificial intelligence",
+      "CARE",
+      "FAIR",
+      "Human-AI collaboration",
+      "ICD-11 Traditional Medicine Module 2 (TM2)",
+      "Real-world evidence",
+      "Regulatory positioning",
+      "Reverse pharmacology",
+      "Traditional medicine"
+    ],
+    "itemType": "journalArticle",
+    "publication": "Journal of Ayurveda and Integrative Medicine",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0975947626001312",
+    "doi": "10.1016/j.jaim.2026.101447",
+    "volume": "17",
+    "issue": "6",
+    "pages": "101447"
+  },
+  "createdAt": "2026-12-01T16:54:03Z",
+  "updatedAt": "2026-12-01T16:54:03Z"
+}

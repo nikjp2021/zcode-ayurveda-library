@@ -3,46 +3,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchComponent from '../components/SearchComponent.astro';
 ---
 
-<BaseLayout 
-  title="Search - Zcode Library"
-  description="Search through your research library with semantic search capabilities."
+<BaseLayout
+  title="Search — Global Online Ayurveda Library"
+  description="Search the curated G.O.A.L. collection by keyword or by meaning. Semantic search connects Sanskrit, practitioner, scientific and everyday vocabularies."
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Search Header -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="mb-8">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Search Library</h1>
-      <p class="text-gray-600 dark:text-gray-400">
-        Find papers by keywords, authors, or concepts. Hybrid search combines fast keyword matching with semantic similarity.
+      <h1 class="serif text-3xl font-bold text-ink dark:text-white mb-3">Search the Library</h1>
+      <p class="text-neutral-600 dark:text-neutral-300">
+        Keyword search matches titles, authors, tags and abstracts. Semantic search matches meaning, so searching
+        “digestive fire” also finds Agni, Jātraragni and metabolic function.
       </p>
     </div>
-    
-    <!-- Search Component -->
+
     <SearchComponent />
-    
-    <!-- Quick Filters -->
-    <div class="mt-8">
-      <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">Quick Filters</h3>
-      <div class="flex flex-wrap gap-2" id="quick-filters">
-        <!-- Populated by client script -->
-      </div>
-    </div>
+
+    <p class="mt-10 text-sm text-neutral-500 dark:text-neutral-400 border-t border-neutral-200 dark:border-neutral-700 pt-6">
+      Search and semantic discovery tools assist cross-terminology navigation. They do not generate personalized
+      medical advice, diagnosis, or treatment recommendations.
+    </p>
   </div>
-  
-  <script>
-    // Load facets for quick filters
-    fetch('/data/search-index-min.json')
-      .then(res => res.json())
-      .then(data => {
-        const container = document.getElementById('quick-filters');
-        const tags = data.facets.tags.slice(0, 10);
-        
-        tags.forEach(tag => {
-          const btn = document.createElement('a');
-          btn.href = `?q=${encodeURIComponent(tag)}`;
-          btn.className = 'inline-flex items-center px-3 py-1 text-sm text-primary-700 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 hover:bg-primary-100 dark:hover:bg-primary-900/50 rounded-full transition-colors';
-          btn.textContent = tag;
-          container.appendChild(btn);
-        });
-      });
-  </script>
 </BaseLayout>

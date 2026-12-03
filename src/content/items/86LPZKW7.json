@@ -1,0 +1,41 @@
+{
+  "id": "86LPZKW7",
+  "zoteroKey": "86LPZKW7",
+  "pillar": "integration",
+  "title": "Global research trends in traditional and complementary medicine for cancer supportive care: a bibliometric analysis (2000-2025)",
+  "abstract": "PURPOSE: Cancer supportive care has become a critical component of comprehensive oncology, with increasing integration of traditional and complementary medicine (T&CM) to address symptom burden, quality of life, and survivorship needs. Despite growing research activity, a comprehensive mapping of global research patterns in this field remains limited. This study aimed to map global research trends, collaboration networks, and thematic developments in T&CM-based cancer supportive care.\nMETHODS: A bibliometric and scientometric analysis was conducted using publications retrieved from PubMed and Scopus databases covering the period from January 2000 to November 2025. Bibliometric mapping and network visualization were performed using VOSviewer to analyze publication trends, co-authorship networks, institutional and country collaboration patterns, keyword co-occurrence, and citation structures.\nRESULTS: A total of 5770 unique publications were analyzed. Research output showed modest growth in the early 2000s followed by sustained expansion after 2010, with peak activity observed between 2020 and 2024. The USA was the leading contributor in publications, citations, and international collaboration, followed by China and the UK. The literature demonstrated a strong patient-centered thematic orientation emphasizing quality of life, symptom management, and supportive care outcomes. Keyword clustering highlighted the growing role of traditional and complementary medicine modalities within integrative oncology. Collaboration networks were globally distributed but regionally concentrated, with limited cross-regional integration.\nCONCLUSION: Global research on T&CM in cancer supportive care has expanded rapidly and is increasingly oriented toward patient-centered outcomes. However, fragmented collaboration networks, uneven geographic representation, and methodological variability persist. These findings highlight the need for stronger international collaboration and well-designed clinical studies to support the evidence-informed integration of traditional and complementary medicine within supportive oncology.",
+  "content": "Title: Global research trends in traditional and complementary medicine for cancer supportive care: a bibliometric analysis (2000-2025)\n\nAbstract: PURPOSE: Cancer supportive care has become a critical component of comprehensive oncology, with increasing integration of traditional and complementary medicine (T&CM) to address symptom burden, quality of life, and survivorship needs. Despite growing research activity, a comprehensive mapping of global research patterns in this field remains limited. This study aimed to map global research trends, collaboration networks, and thematic developments in T&CM-based cancer supportive care.\nMETHODS: A bibliometric and scientometric analysis was conducted using publications retrieved from PubMed and Scopus databases covering the period from January 2000 to November 2025. Bibliometric mapping and network visualization were performed using VOSviewer to analyze publication trends, co-authorship networks, institutional and country collaboration patterns, keyword co-occurrence, and citation structures.\nRESULTS: A total of 5770 unique publications were analyzed. Research output showed modest growth in the early 2000s followed by sustained expansion after 2010, with peak activity observed between 2020 and 2024. The USA was the leading contributor in publications, citations, and international collaboration, followed by China and the UK. The literature demonstrated a strong patient-centered thematic orientation emphasizing quality of life, symptom management, and supportive care outcomes. Keyword clustering highlighted the growing role of traditional and complementary medicine modalities within integrative oncology. Collaboration networks were globally distributed but regionally concentrated, with limited cross-regional integration.\nCONCLUSION: Global research on T&CM in cancer supportive care has expanded rapidly and is increasingly oriented toward patient-centered outcomes. However, fragmented collaboration networks, uneven geographic representation, and methodological variability persist. These findings highlight the need for stronger international collaboration and well-designed clinical studies to support the evidence-informed integration of traditional and complementary medicine within supportive oncology.\n\nAuthors: Amit Gajarmal, Mahesh S, Sandip Baheti\n\nPublication: Supportive Care in Cancer: Official Journal of the Multinational Association of Supportive Care in Cancer\n\nYear: 2026-09-11\n\nTags: Bibliometric analysis, Bibliometrics, Biomedical Research, Complementary Therapies, Humans, Integrative oncology, Medicine, Traditional, Neoplasms, Quality of Life, Quality of life, Supportive oncology, Symptom management, Traditional and complementary medicine",
+  "metadata": {
+    "authors": [
+      "Amit Gajarmal",
+      "Mahesh S",
+      "Sandip Baheti"
+    ],
+    "year": 2026,
+    "publicationDate": "2026-09-11",
+    "tags": [
+      "Bibliometric analysis",
+      "Bibliometrics",
+      "Biomedical Research",
+      "Complementary Therapies",
+      "Humans",
+      "Integrative oncology",
+      "Medicine, Traditional",
+      "Neoplasms",
+      "Quality of Life",
+      "Quality of life",
+      "Supportive oncology",
+      "Symptom management",
+      "Traditional and complementary medicine"
+    ],
+    "itemType": "journalArticle",
+    "publication": "Supportive Care in Cancer: Official Journal of the Multinational Association of Supportive Care in Cancer",
+    "url": "",
+    "doi": "10.1007/s00520-026-11207-7",
+    "volume": "34",
+    "issue": "10",
+    "pages": "958"
+  },
+  "createdAt": "2026-10-01T04:36:10Z",
+  "updatedAt": "2026-11-05T05:59:10Z"
+}

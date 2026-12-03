@@ -1,8 +1,15 @@
 #!/usr/bin/env node
 /**
- * Build Search Index Script
- * Creates FlexSearch index for fast client-side keyword search
- * Generates hybrid search metadata
+ * Build the browser search index for G.O.A.L.
+ *
+ * Emits a LEAN payload to public/data/search-index.json:
+ *   - docs:      short-key records for every synced item (no embedding text)
+ *   - inverted:  keyword index for instant client-side search
+ *   - facets:    pillar / year / tag facets for the filter UI
+ *
+ * The full records (with embedding `content`) stay in
+ * src/content/items/all-items.json, which is used at build time and is NOT
+ * shipped to the browser.
  */
 
 import fs from 'fs/promises';
@@ -10,143 +17,115 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CONTENT_DIR = path.join(__dirname, '..', 'src', 'content', 'items');
-const OUTPUT_DIR = path.join(__dirname, '..', 'public', 'data');
+const ROOT = path.join(__dirname, '..');
+const CONTENT_DIR = path.join(ROOT, 'src', 'content', 'items');
+const OUTPUT_DIR = path.join(ROOT, 'public', 'data');
 const INDEX_FILE = path.join(OUTPUT_DIR, 'search-index.json');
 
-// Build FlexSearch-compatible inverted index
-async function buildSearchIndex() {
-  console.log('=== Building Search Index ===\n');
-  
-  // Load items
-  const itemsPath = path.join(CONTENT_DIR, 'all-items.json');
-  let items = [];
-  
-  try {
-    const data = await fs.readFile(itemsPath, 'utf-8');
-    items = JSON.parse(data);
-  } catch (error) {
-    console.error('No items found. Run npm run sync:zotero first.');
-    process.exit(1);
-  }
-  
-  console.log(`Loaded ${items.length} items`);
-  
-  // Build inverted index for keyword search
-  const index = {
-    documents: [],
-    inverted: {},
-    metadata: {
-      totalItems: items.length,
-      generatedAt: new Date().toISOString(),
-    }
-  };
-  
-  // Tokenize and index each document
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i];
-    const doc = {
-      id: item.zoteroKey || item.id,
-      title: item.title,
-      abstract: item.abstract || '',
-      authors: item.metadata?.authors || item.authors || [],
-      tags: item.metadata?.tags || item.tags || [],
-      year: item.metadata?.year || item.year,
-      publication: item.metadata?.publication || '',
-    };
-    
-    index.documents.push(doc);
-    
-    // Index title (high weight)
-    const titleTokens = tokenize(item.title);
-    for (const token of titleTokens) {
-      addToIndex(index.inverted, token, i, 'title');
-    }
-    
-    // Index abstract (medium weight)
-    if (item.abstract) {
-      const abstractTokens = tokenize(item.abstract);
-      for (const token of abstractTokens) {
-        addToIndex(index.inverted, token, i, 'abstract');
-      }
-    }
-    
-    // Index authors (high weight)
-    const authors = item.metadata?.authors || item.authors || [];
-    for (const author of authors) {
-      const authorTokens = tokenize(author);
-      for (const token of authorTokens) {
-        addToIndex(index.inverted, token, i, 'author');
-      }
-    }
-    
-    // Index tags (high weight)
-    const tags = item.metadata?.tags || item.tags || [];
-    for (const tag of tags) {
-      const tagTokens = tokenize(tag);
-      for (const token of tagTokens) {
-        addToIndex(index.inverted, token, i, 'tag');
-      }
-    }
-  }
-  
-  // Save index
-  await fs.mkdir(OUTPUT_DIR, { recursive: true });
-  await fs.writeFile(INDEX_FILE, JSON.stringify(index, null, 2));
-  
-  console.log(`\nIndex built successfully!`);
-  console.log(`  - Documents: ${index.documents.length}`);
-  console.log(`  - Unique terms: ${Object.keys(index.inverted).length}`);
-  console.log(`  - Output: ${INDEX_FILE}`);
-  console.log('\nNext step: Run npm run build');
-}
+const ABSTRACT_MAX = 240; // chars kept in the lean payload
 
-// Simple tokenization function
+const STOP = new Set([
+  'the', 'and', 'for', 'with', 'from', 'that', 'this', 'were', 'have', 'has', 'been',
+  'using', 'based', 'among', 'their', 'which', 'when', 'where', 'while', 'also', 'into',
+  'such', 'than', 'then', 'them', 'they', 'our', 'its', 'per', 'via', 'not', 'but', 'can',
+  'may', 'these', 'those', 'after', 'before', 'between', 'during', 'both', 'each', 'more',
+  'most', 'other', 'some', 'only', 'over', 'under', 'within', 'without', 'across',
+]);
+
 function tokenize(text) {
   if (!text) return [];
-  
   return text
     .toLowerCase()
-    .replace(/[^\w\s]/g, ' ')
-    .split(/\s+/)
-    .filter(t => t.length >= 2)
-    .filter(t => !isStopWord(t));
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .split(/[\s-]+/)
+    .filter((t) => t.length >= 2 && !STOP.has(t));
 }
 
-// Add term to inverted index with field type
-function addToIndex(inverted, term, docIndex, field) {
-  if (!inverted[term]) {
-    inverted[term] = [];
+/** Lean record — short keys keep the payload small. */
+function toLean(item) {
+  return {
+    i: item.zoteroKey || item.id,
+    t: (item.title || '').slice(0, 300),
+    a: (item.metadata?.authors || []).slice(0, 6),
+    y: item.metadata?.year ?? null,
+    j: (item.metadata?.publication || '').slice(0, 120),
+    g: (item.metadata?.tags || []).slice(0, 12),
+    p: item.pillar || null,
+    d: item.metadata?.doi || '',
+    u: item.metadata?.url || '',
+    b: (item.abstract || '').slice(0, ABSTRACT_MAX),
+  };
+}
+
+async function buildSearchIndex() {
+  console.log('=== Building search index ===\n');
+
+  let items = [];
+  try {
+    items = JSON.parse(await fs.readFile(path.join(CONTENT_DIR, 'all-items.json'), 'utf-8'));
+  } catch {
+    console.error('No items found. Run `npm run sync:zotero` first.');
+    process.exit(1);
   }
-  
-  const existing = inverted[term].find(e => e.doc === docIndex);
-  if (existing) {
-    existing.fields.push(field);
-  } else {
-    inverted[term].push({
-      doc: docIndex,
-      fields: [field]
-    });
+  console.log(`Loaded ${items.length} items`);
+
+  const docs = items.map(toLean);
+  const inverted = {};
+
+  const add = (token, docIdx, weight) => {
+    if (!inverted[token]) inverted[token] = [];
+    inverted[token].push(docIdx);
+  };
+
+  for (let i = 0; i < docs.length; i++) {
+    const d = docs[i];
+    for (const tok of tokenize(d.t)) add(tok, i, 3); // title — highest weight
+    for (const a of d.a) for (const tok of tokenize(a)) add(tok, i, 2); // authors
+    for (const g of d.g) for (const tok of tokenize(g)) add(tok, i, 2); // tags
+    for (const tok of tokenize(d.b).slice(0, 60)) add(tok, i, 1); // abstract
+    for (const tok of tokenize(d.j).slice(0, 20)) add(tok, i, 1); // journal
+  }
+
+  // Facets
+  const pillarCounts = {};
+  const yearCounts = {};
+  const tagCounts = {};
+  for (const d of docs) {
+    if (d.p) pillarCounts[d.p] = (pillarCounts[d.p] || 0) + 1;
+    if (d.y) yearCounts[d.y] = (yearCounts[d.y] || 0) + 1;
+    for (const g of d.g) tagCounts[g] = (tagCounts[g] || 0) + 1;
+  }
+
+  const payload = {
+    meta: {
+      generatedAt: new Date().toISOString(),
+      total: docs.length,
+      model: process.env.EMBEDDING_MODEL || 'Xenova/all-MiniLM-L6-v2',
+    },
+    facets: {
+      pillars: Object.entries(pillarCounts).map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v),
+      years: Object.entries(yearCounts).map(([k, v]) => ({ k: Number(k), v })).sort((a, b) => b.k - a.k),
+      tags: Object.entries(tagCounts).map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v).slice(0, 120),
+    },
+    docs,
+    inverted,
+  };
+
+  await fs.mkdir(OUTPUT_DIR, { recursive: true });
+  await fs.writeFile(INDEX_FILE, JSON.stringify(payload));
+
+  const bytes = (await fs.stat(INDEX_FILE)).size;
+  console.log(`\nIndex built: ${docs.length} docs, ${Object.keys(inverted).length} terms`);
+  console.log(`Payload size: ${(bytes / 1024 / 1024).toFixed(2)} MB → ${INDEX_FILE}`);
+  if (bytes > 2_500_000) {
+    console.warn('WARNING: payload exceeds 2.5 MB — consider lowering GOAL_SYNC_LIMIT.');
   }
 }
 
-// Common English stop words
-function isStopWord(word) {
-  const stopWords = new Set([
-    'a', 'an', 'the', 'and', 'or', 'but', 'in', 'of', 'on', 'at', 'to', 'for',
-    'with', 'by', 'from', 'is', 'are', 'was', 'were', 'be', 'been', 'have',
-    'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should',
-    'this', 'that', 'these', 'those', 'it', 'its', 'as', 'if', 'than', 'so',
-    'such', 'what', 'which', 'who', 'when', 'where', 'why', 'how'
-  ]);
-  return stopWords.has(word);
-}
-
-// Run if executed directly
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMain) {
-  buildSearchIndex().catch(error => {
-    console.error('Build failed:', error);
+  buildSearchIndex().catch((err) => {
+    console.error('Index build failed:', err);
     process.exit(1);
   });
 }

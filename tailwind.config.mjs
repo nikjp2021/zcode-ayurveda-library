@@ -7,41 +7,63 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Ayurveda Library Brand Colors
         primary: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          200: '#99f6e4',
-          300: '#5eead4',
-          400: '#2dd4bf',
-          500: '#14b8a6',
-          600: '#0d9488',
-          700: '#0f766e',
-          800: '#115e59',
-          900: '#134e4a',
+          50: '#f0f9f8',
+          100: '#d9f2ef',
+          200: '#b3e5df',
+          300: '#80d4cc',
+          400: '#4ecdc4',
+          500: '#2a9d8f', // Primary teal
+          600: '#238b7e',
+          700: '#1d7a6e',
+          800: '#166860',
+          900: '#0f4d47',
         },
         secondary: {
-          50: '#ecfeff',
-          100: '#cffafe',
-          200: '#a5f3fc',
-          300: '#67e8f9',
-          400: '#22d3ee',
-          500: '#06b6d4',
-          600: '#0891b2',
-          700: '#0e7490',
-          800: '#155e75',
-          900: '#164e63',
+          50: '#fdf6f4',
+          100: '#f8e9e3',
+          200: '#f0d4c9',
+          300: '#e9b8a2', // Copper light
+          400: '#d5896f', // Copper medium
+          500: '#c4704f',
+          600: '#a85c3e',
+          700: '#8c4a32',
+          800: '#703a28',
+          900: '#542c1e',
         },
         accent: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          200: '#fed7aa',
-          300: '#fdba74',
-          400: '#fb923c',
-          500: '#f97316',
-          600: '#ea580c',
-          700: '#c2410c',
-          800: '#9a3412',
-          900: '#7c2d12',
+          50: '#fff8e1',
+          100: '#ffecb3',
+          200: '#ffe082',
+          300: '#ffd54f',
+          400: '#ffca28',
+          500: '#ffc107', // Saffron
+          600: '#ffb300',
+          700: '#ffa000',
+          800: '#ff8f00',
+          900: '#ff6f00',
+        },
+        // Four Pillar colors
+        explore: {
+          100: '#fef3c7',
+          500: '#8b6914', // Saffron/gold
+          900: '#78350f',
+        },
+        evidence: {
+          100: '#e0f2fe',
+          500: '#1e88a0', // Teal variant
+          900: '#0c4a6e',
+        },
+        innovation: {
+          100: '#f1f5f9',
+          500: '#5c6d70', // Slate
+          900: '#334155',
+        },
+        integration: {
+          100: '#fef2f2',
+          500: '#6b4c35', // Copper/brown
+          900: '#7f1d1d',
         },
       },
       fontFamily: {

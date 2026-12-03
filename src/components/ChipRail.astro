@@ -1,0 +1,85 @@
+---
+/*
+ * GOAL Category Rail — the equivalent of GoRASA's ivory icon-chip rail above
+ * the package carousels. Selecting a chip switches which editorial sections are
+ * emphasised on the page (see home page for the switching behaviour).
+ */
+
+export interface Chip {
+  label: string;
+  value: string;
+  icon?: string;
+  hint?: string;
+}
+
+interface Props {
+  chips: Chip[];
+  /** Element that receives the active value, for the page script to act on. */
+  targetId?: string;
+}
+
+const { chips, targetId = 'chip-rail' } = Astro.props;
+---
+
+<div
+  id={targetId}
+  class="flex snap-x gap-2 overflow-x-auto rounded-3xl bg-cream p-2 shadow-[0_-8px_28px_rgba(18,60,52,0.12)] dark:bg-neutral-800 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  role="tablist"
+  aria-label="Filter library highlights by theme"
+>
+  {chips.map((chip, i) => (
+    <button
+      type="button"
+      role="tab"
+      data-chip-value={chip.value}
+      aria-selected={i === 0 ? 'true' : 'false'}
+      class={`group flex min-h-[64px] min-w-[72px] snap-start flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition-colors ${
+        i === 0
+          ? 'border-teal-800 bg-teal-800 text-white shadow-md'
+          : 'border-neutral-300 bg-white text-neutral-700 hover:border-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
+      }`}
+    >
+      <span class="text-[11px] font-bold uppercase leading-tight">{chip.label}</span>
+      {chip.hint && <span class="text-[10px] opacity-70">{chip.hint}</span>}
+    </button>
+  ))}
+</div>
+
+<script>
+  // Switching behaviour: chips reorder/limit the sections below them.
+  function initChips() {
+    const rail = document.getElementById('chip-rail');
+    if (!rail) return;
+    const buttons = Array.from(rail.querySelectorAll('[data-chip-value]')) as HTMLElement[];
+
+    const apply = (value: string) => {
+      document.querySelectorAll('[data-section-pillar]').forEach((section) => {
+        const owns = section.getAttribute('data-section-pillar');
+        const show = value === 'all' || owns === value || owns === 'cross';
+        (section as HTMLElement).classList.toggle('hidden', !show);
+      });
+      // Keep the rail's own state in sync.
+      buttons.forEach((b) => {
+        const on = b.getAttribute('data-chip-value') === value;
+        b.setAttribute('aria-selected', String(on));
+        b.classList.toggle('border-teal-800', on);
+        b.classList.toggle('bg-teal-800', on);
+        b.classList.toggle('text-white', on);
+        b.classList.toggle('shadow-md', on);
+        b.classList.toggle('border-neutral-300', !on);
+        b.classList.toggle('bg-white', !on);
+        b.classList.toggle('dark:bg-neutral-800', !on);
+      });
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => apply(b.getAttribute('data-chip-value') || 'all'))
+    );
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initChips);
+  } else {
+    initChips();
+  }
+</script>

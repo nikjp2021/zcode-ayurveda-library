@@ -236,22 +236,43 @@ async function syncZotero() {
   }
 
   const baseUrl = process.env.ZOTERO_BASE_URL || 'https://api.zotero.org';
-  const libraryPath = libraryType === 'group' ? `/groups/${libraryId}` : `/users/${process.env.ZOTERO_USER_ID}`;
+  // If a group library ID is present, treat it as a group library even when the
+  // type variable is missing or overridden by the build environment.
+  const effectiveType = libraryId ? 'group' : libraryType;
+  const libraryPath = effectiveType === 'group' && libraryId ? `/groups/${libraryId}` : `/users/${process.env.ZOTERO_USER_ID}`;
   const lastSync = await fs.readFile(LAST_SYNC_FILE, 'utf-8').then((s) => s.trim()).catch(() => null);
 
   console.log(`Library: ${libraryPath}`);
   console.log(`Incremental sync since: ${lastSync || '(full sync)'}\n`);
 
   const collected = [];
-  for (const theme of THEME_COLLECTIONS) {
-    console.log(`  ${theme.name}`);
-    const raws = await fetchCollection(baseUrl, libraryPath, theme.key, limitPerTheme);
-    for (const raw of raws) collected.push(toItem(raw, theme.pillar));
-    console.log(`    → ${raws.length} items\n`);
+  try {
+    for (const theme of THEME_COLLECTIONS) {
+      console.log(`  ${theme.name}`);
+      const raws = await fetchCollection(baseUrl, libraryPath, theme.key, limitPerTheme);
+      for (const raw of raws) collected.push(toItem(raw, theme.pillar));
+      console.log(`    → ${raws.length} items\n`);
+    }
+  } catch (err) {
+    console.error(`\nZotero sync error: ${err.message}`);
+    // Prefer the last good dataset over sample data: a build serving stale real
+    // content beats a build serving placeholder content.
+    try {
+      const cached = JSON.parse(await fs.readFile(path.join(CONTENT_DIR, 'all-items.json'), 'utf-8'));
+      if (Array.isArray(cached) && cached.length > 0) {
+        console.log(`Using cached dataset (${cached.length} items).`);
+        await saveItems(cached);
+        return;
+      }
+    } catch { /* no cache available */ }
+
+    console.error('No cache available — falling back to sample data.');
+    await useSampleData();
+    return;
   }
 
   if (collected.length === 0) {
-    console.error('No items fetched — falling back to sample data so the build can proceed.');
+    console.error('No items fetched — falling back to sample data.');
     await useSampleData();
     return;
   }

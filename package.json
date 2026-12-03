@@ -12,7 +12,8 @@
     "sync:zotero": "node scripts/sync-zotero.js",
     "build:embeddings": "node scripts/build-embeddings.js",
     "build:search": "node scripts/build-search-index.js",
-    "build:all": "npm run sync:zotero && npm run build:embeddings && npm run build:search && npm run build",
+    "copy:pins": "node scripts/copy-pins.js",
+    "build:all": "npm run sync:zotero && npm run build:embeddings && npm run build:search && npm run copy:pins && npm run build",
     "deploy": "npm run build:all && npx wrangler pages deploy dist"
   },
   "dependencies": {

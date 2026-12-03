@@ -1,1 +1,16 @@
-{"projectId":"prj_qY0bDuDZLCvZEUQVaqGGSX2n5Rpr","orgId":"team_FejhRbDBXlq5hzGejWmzn1Oz","projectName":"zcode-library"}
+{
+  "projectId": "prj_qY0bDuDZLCvZEUQVaqGGSX2n5Rpr",
+  "orgId": "team_FejhRbDBXlq5hzGejWmzn1Oz",
+  "projectName": "zcode-library",
+  "settings": {
+    "createdAt": 1796318741069,
+    "framework": "astro",
+    "devCommand": null,
+    "installCommand": "npm install --include-scripts",
+    "buildCommand": "npm run build:all",
+    "outputDirectory": "dist",
+    "rootDirectory": null,
+    "directoryListing": false,
+    "nodeVersion": "26.x"
+  }
+}

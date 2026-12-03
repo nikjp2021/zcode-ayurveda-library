@@ -1,0 +1,515 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PILLARS } from '../data/articles';
+import { curation } from '../data/pins';
+---
+
+<BaseLayout
+  title="Admin — Global Online Ayurveda Library"
+  description="Editorial administration: search the Zotero collection, pin items, edit one-by-one, mass-edit as text, or upload edits as CSV."
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8">
+      <h1 class="serif text-3xl font-bold text-ink dark:text-white">Editorial Admin</h1>
+      <p class="mt-2 text-neutral-600 dark:text-neutral-300">
+        Search the synced Zotero collection, pin items to the home carousel, edit records one-by-one, mass-edit as
+        text, or upload edits as CSV. Changes are committed to the repository and published on rebuild.
+      </p>
+    </div>
+
+    <!-- Auth gate -->
+    <div id="auth" class="mb-8 rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+      <h2 class="text-lg font-bold text-ink dark:text-white mb-3">Sign in to edit</h2>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input
+          id="token"
+          type="password"
+          placeholder="Admin token"
+          class="flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
+        />
+        <button id="unlock" type="button" class="rounded-lg bg-teal-800 px-6 py-2.5 font-bold text-white transition-colors hover:bg-teal-700">
+          Unlock
+        </button>
+      </div>
+      <p id="auth-msg" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400"></p>
+    </div>
+
+    <!-- Workspace (hidden until unlocked) -->
+    <div id="workspace" class="hidden space-y-6">
+      <!-- Search -->
+      <div class="rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+        <div class="flex flex-wrap items-center gap-3">
+          <input
+            id="q"
+            type="search"
+            placeholder="Search Zotero items by title, author, tag or abstract…"
+            class="min-w-0 flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
+          />
+          <select id="f-pillar" class="rounded-lg border border-teal-200 bg-white px-3 py-2.5 text-sm text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+            <option value="">All pillars</option>
+            {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
+          </select>
+          <span id="count" class="text-sm text-neutral-500 dark:text-neutral-400"></span>
+        </div>
+      </div>
+
+      <!-- Action bar: bulk, mass-edit, CSV -->
+      <div class="sticky top-20 z-10 space-y-3 rounded-xl border border-teal-100 bg-white/95 p-4 backdrop-blur shadow-sm dark:border-neutral-700 dark:bg-neutral-800/95">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="sel-count" class="text-sm font-medium text-ink dark:text-white">0 selected</span>
+          <div class="h-5 w-px bg-neutral-300 dark:bg-neutral-600"></div>
+          <button data-bulk="pin" class="rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">Pin selected</button>
+          <button data-bulk="unpin" class="rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">Unpin selected</button>
+          <select id="bulk-pillar" class="rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+            <option value="">Set pillar…</option>
+            {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
+          </select>
+          <button data-bulk="clear" class="rounded-lg border border-neutral-300 px-4 py-2 text-sm text-neutral-600 hover:border-neutral-400 dark:border-neutral-600 dark:text-neutral-300">Clear</button>
+          <div class="ml-auto flex items-center gap-2">
+            <button data-panel="text" class="rounded-lg border border-copper-300 px-4 py-2 text-sm font-bold text-copper-700 hover:bg-copper-50 dark:text-copper-300 dark:hover:bg-neutral-700">Mass text edit</button>
+            <label class="cursor-pointer rounded-lg border border-copper-300 px-4 py-2 text-sm font-bold text-copper-700 hover:bg-copper-50 dark:text-copper-300 dark:hover:bg-neutral-700">
+              Upload CSV
+              <input id="csv" type="file" accept=".csv,text/csv" class="hidden" />
+            </label>
+            <button id="save" class="rounded-lg bg-copper-500 px-5 py-2 text-sm font-bold text-white hover:bg-copper-600">Save & publish</button>
+          </div>
+          <span id="save-msg" class="w-full text-sm text-neutral-500 dark:text-neutral-400"></span>
+        </div>
+
+        <!-- Mass text edit panel -->
+        <div id="panel-text" class="hidden rounded-lg border border-copper-200 bg-cream p-4 dark:border-neutral-600 dark:bg-neutral-900">
+          <p class="mb-2 text-sm text-neutral-600 dark:text-neutral-300">
+            One record per line: <code class="font-mono text-xs">zoteroKey | headline | impact | pillar | addedBy</code>.
+            Edit and apply, or edit the export and re-apply.
+          </p>
+          <textarea id="mass-text" rows="8" class="w-full rounded-lg border border-teal-200 bg-white p-3 font-mono text-xs text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"></textarea>
+          <div class="mt-2 flex gap-2">
+            <button id="mass-apply" class="rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">Apply text</button>
+            <button id="mass-export" class="rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300">Reload current</button>
+          </div>
+        </div>
+
+        <!-- One-by-one editor -->
+        <div id="panel-edit" class="hidden rounded-lg border border-teal-200 bg-cream p-4 dark:border-neutral-700 dark:bg-neutral-900">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-ink dark:text-white">Edit record — <span id="edit-key" class="font-mono text-xs"></span></h3>
+            <button id="edit-close" class="text-sm text-neutral-500 hover:text-ink dark:hover:text-white">Close</button>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="text-sm">Headline
+              <input id="edit-headline" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+            </label>
+            <label class="text-sm">Pillar
+              <select id="edit-pillar" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+                <option value="">—</option>
+                {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
+              </select>
+            </label>
+            <label class="text-sm sm:col-span-2">Impact statement
+              <textarea id="edit-impact" rows="3" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"></textarea>
+            </label>
+            <label class="text-sm sm:col-span-2">Curator note
+              <input id="edit-note" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+            </label>
+          </div>
+          <button id="edit-apply" class="mt-3 rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">Apply to record</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="results" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  interface Pin {
+    key: string;
+    headline?: string;
+    impact?: string;
+    pillar?: string;
+    note?: string;
+    addedBy?: string;
+    addedAt?: string;
+  }
+
+  const state = {
+    token: localStorage.getItem('goal-admin-token') || '',
+    index: null as any,
+    pins: new Map<string, Pin>(),
+    selected: new Set<string>(),
+    editing: null as string | null,
+  };
+
+  const $ = (id: string) => document.getElementById(id);
+  const els = {
+    auth: $('auth'), workspace: $('workspace'), token: $('token') as HTMLInputElement,
+    unlock: $('unlock'), authMsg: $('auth-msg'), q: $('q') as HTMLInputElement,
+    pillar: $('f-pillar') as HTMLSelectElement, count: $('count'), results: $('results'),
+    selCount: $('sel-count'), save: $('save'), saveMsg: $('save-msg'),
+    bulkPillar: $('bulk-pillar') as HTMLSelectElement,
+    panelText: $('panel-text'), panelEdit: $('panel-edit'),
+    massText: $('mass-text') as HTMLTextAreaElement, csv: $('csv') as HTMLInputElement,
+    editKey: $('edit-key'), editHeadline: $('edit-headline') as HTMLInputElement,
+    editImpact: $('edit-impact') as HTMLTextAreaElement,
+    editPillar: $('edit-pillar') as HTMLSelectElement,
+    editNote: $('edit-note') as HTMLInputElement,
+  };
+
+  const escapeHtml = (s: unknown) =>
+    String(s == null ? '' : s)
+      .replace(/\x26/g, '\x26amp;')
+      .replace(/\x3C/g, '\x26lt;')
+      .replace(/\x3E/g, '\x26gt;')
+      .replace(/\x22/g, '\x26quot;')
+      .replace(/\x27/g, '\x26\x2339;');
+
+  // ── load / save ─────────────────────────────────────────────────
+  async function loadCuration() {
+    try {
+      const res = await fetch('/data/pins.json');
+      if (res.ok) {
+        const data = await res.json();
+        (data.pins || []).forEach((p: Pin) => state.pins.set(p.key, p));
+      }
+    } catch { /* start empty */ }
+  }
+
+  async function saveCuration() {
+    const payload = {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      carousel: Array.from(state.pins.values()).slice(0, 12),
+      collections: [],
+      pins: Array.from(state.pins.values()),
+    };
+    els.saveMsg!.textContent = 'Saving…';
+    try {
+      const res = await fetch('/api/curation/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: state.token, pins: payload }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      els.saveMsg!.textContent = 'Published — rebuild started.';
+    } catch (err) {
+      els.saveMsg!.textContent = `Save failed: ${(err as Error).message}`;
+    }
+  }
+
+  // ── search ──────────────────────────────────────────────────────
+  function tokenize(text: string) {
+    if (!text) return [];
+    return text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/[\s-]+/).filter((t) => t.length >= 2);
+  }
+
+  function search(query: string, pillar: string) {
+    const docs = state.index.docs as any[];
+    const terms = tokenize(query);
+    let scored: { doc: any; score: number }[];
+
+    if (!terms.length) {
+      scored = docs.map((doc) => ({ doc, score: 0 }));
+    } else {
+      const scores = new Map<number, number>();
+      for (const term of terms) {
+        const hits = state.index.inverted[term];
+        if (!hits) continue;
+        for (const idx of hits) {
+          const d = docs[idx];
+          let w = 1;
+          if (d.t && d.t.toLowerCase().includes(term)) w += 6;
+          if (d.a && d.a.join(' ').toLowerCase().includes(term)) w += 3;
+          if (d.g && d.g.join(' ').toLowerCase().includes(term)) w += 3;
+          if (d.b && d.b.toLowerCase().includes(term)) w += 1;
+          scores.set(idx, (scores.get(idx) || 0) + w);
+        }
+      }
+      scored = Array.from(scores.entries())
+        .map(([idx, score]) => ({ doc: docs[idx], score }))
+        .sort((a, b) => b.score - a.score);
+    }
+
+    if (pillar) scored = scored.filter((s) => s.doc.p === pillar);
+    return scored.slice(0, 60);
+  }
+
+  function render(results: { doc: any; score: number }[]) {
+    els.count!.textContent = `${results.length} item${results.length === 1 ? '' : 's'}`;
+    els.results!.innerHTML = results
+      .map(({ doc }) => {
+        const pinned = state.pins.has(doc.i);
+        const chosen = state.selected.has(doc.i);
+        const link = doc.d ? `https://doi.org/${escapeHtml(doc.d)}` : escapeHtml(doc.u || '');
+        const pin = state.pins.get(doc.i);
+        return `
+        <article class="flex flex-col rounded-xl border ${chosen ? 'border-teal-800 ring-2 ring-teal-800/30' : 'border-teal-100'} bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800" data-card="${escapeHtml(doc.i)}">
+          <label class="mb-2 flex items-center gap-2 text-sm">
+            <input type="checkbox" data-select="${escapeHtml(doc.i)}" ${chosen ? 'checked' : ''} class="h-4 w-4 accent-teal-800" />
+            <span class="text-neutral-500 dark:text-neutral-400">Select for bulk edit</span>
+          </label>
+          <h3 class="serif text-base font-bold leading-snug text-ink dark:text-white">
+            ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="hover:text-teal-800 dark:hover:text-teal-300">${escapeHtml(doc.t)}</a>` : escapeHtml(doc.t)}
+          </h3>
+          <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            ${escapeHtml((doc.a || []).slice(0, 3).join(', '))}${(doc.a || []).length > 3 ? ' et al.' : ''}
+            ${doc.y ? ' \u2022 ' + escapeHtml(String(doc.y)) : ''}
+            ${doc.j ? ' \u2022 ' + escapeHtml(doc.j) : ''}
+          </p>
+          ${doc.b ? `<p class="mt-2 line-clamp-2 text-sm text-neutral-600 dark:text-neutral-300">${escapeHtml(doc.b)}</p>` : ''}
+          ${pin?.headline ? `<p class="mt-2 rounded bg-copper-100 px-2 py-1 text-xs font-bold text-copper-700 dark:bg-copper-900 dark:text-copper-300">${escapeHtml(pin.headline)}</p>` : ''}
+          <div class="mt-auto grid grid-cols-2 gap-2 pt-3">
+            <button data-pin="${escapeHtml(doc.i)}" data-pillar="${escapeHtml(doc.p || '')}"
+              class="rounded-lg ${pinned ? 'border border-teal-800 text-teal-800' : 'bg-teal-800 text-white'} px-3 py-2 text-sm font-bold transition-colors hover:bg-teal-700 hover:text-white">
+              ${pinned ? 'Unpin' : 'Pin'}
+            </button>
+            <button data-edit="${escapeHtml(doc.i)}" class="rounded-lg border border-neutral-300 px-3 py-2 text-sm font-bold text-neutral-700 hover:border-teal-800 dark:border-neutral-600 dark:text-neutral-300">
+              Edit
+            </button>
+          </div>
+        </article>`;
+      })
+      .join('');
+
+    wireRows();
+  }
+
+  function wireRows() {
+    els.results!.querySelectorAll('[data-select]').forEach((cb) =>
+      cb.addEventListener('change', (e) => {
+        const key = (e.target as HTMLInputElement).getAttribute('data-select')!;
+        (e.target as HTMLInputElement).checked ? state.selected.add(key) : state.selected.delete(key);
+        syncSelection();
+      })
+    );
+    els.results!.querySelectorAll('[data-pin]').forEach((btn) =>
+      btn.addEventListener('click', (e) => togglePin(e.currentTarget as HTMLElement))
+    );
+    els.results!.querySelectorAll('[data-edit]').forEach((btn) =>
+      btn.addEventListener('click', (e) => openEditor((e.currentTarget as HTMLElement).getAttribute('data-edit')!))
+    );
+  }
+
+  function togglePin(btn: HTMLElement) {
+    const key = btn.getAttribute('data-pin')!;
+    const pillar = btn.getAttribute('data-pillar') || undefined;
+    if (state.pins.has(key)) state.pins.delete(key);
+    else state.pins.set(key, { key, pillar, addedAt: new Date().toISOString() });
+    syncSelection();
+    run();
+  }
+
+  function syncSelection() {
+    els.selCount!.textContent = `${state.selected.size} selected`;
+  }
+
+  // ── one-by-one editor ───────────────────────────────────────────
+  function openEditor(key: string) {
+    const pin = state.pins.get(key) || { key, addedAt: new Date().toISOString() };
+    state.editing = key;
+    els.editKey!.textContent = key;
+    els.editHeadline!.value = pin.headline || '';
+    els.editImpact!.value = pin.impact || '';
+    els.editPillar!.value = pin.pillar || '';
+    els.editNote!.value = pin.note || '';
+    els.panelEdit!.classList.remove('hidden');
+  }
+
+  function applyEditor() {
+    const key = state.editing;
+    if (!key) return;
+    const pin = state.pins.get(key) || { key, addedAt: new Date().toISOString() };
+    state.pins.set(key, {
+      ...pin,
+      headline: els.editHeadline!.value || undefined,
+      impact: els.editImpact!.value || undefined,
+      pillar: els.editPillar!.value || undefined,
+      note: els.editNote!.value || undefined,
+    });
+    els.panelEdit!.classList.add('hidden');
+    els.saveMsg!.textContent = `Record ${key} updated (unsaved — click Save & publish).`;
+    syncSelection();
+    run();
+  }
+
+  // ── mass text edit ──────────────────────────────────────────────
+  function exportText() {
+    return Array.from(state.pins.values())
+      .map((p) => [p.key, p.headline || '', p.impact || '', p.pillar || '', p.addedBy || ''].join(' | '))
+      .join('\n');
+  }
+
+  function applyText() {
+    const lines = els.massText!.value.split('\n');
+    let applied = 0;
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const [key, headline, impact, pillar, addedBy] = trimmed.split('|').map((s) => (s || '').trim());
+      if (!key) continue;
+      const existing = state.pins.get(key) || { key, addedAt: new Date().toISOString() };
+      state.pins.set(key, {
+        ...existing,
+        headline: headline || undefined,
+        impact: impact || undefined,
+        pillar: pillar || undefined,
+        addedBy: addedBy || undefined,
+      });
+      applied++;
+    }
+    els.saveMsg!.textContent = `Applied ${applied} record(s) from text (unsaved — click Save & publish).`;
+    syncSelection();
+    run();
+  }
+
+  // ── CSV upload ──────────────────────────────────────────────────
+  function parseCsv(text: string): string[][] {
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let field = '';
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else field += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c !== '\r') field += c;
+    }
+    row.push(field);
+    rows.push(row);
+    return rows.filter((r) => r.some((f) => f.trim() !== ''));
+  }
+
+  function applyCsv(text: string) {
+    const rows = parseCsv(text);
+    if (!rows.length) {
+      els.saveMsg!.textContent = 'CSV contained no rows.';
+      return;
+    }
+    const header = rows[0].map((h) => h.toLowerCase().trim());
+    const hasHeader = header.includes('key') || header.includes('zoterokey');
+    const idx = (name: string) => header.indexOf(name);
+    const body = hasHeader ? rows.slice(1) : rows;
+
+    let applied = 0;
+    for (const r of body) {
+      const key = hasHeader
+        ? (r[idx('key')] !== undefined ? r[idx('key')] : r[idx('zoterokey')]) || ''
+        : r[0] || '';
+      const k = key.trim();
+      if (!k) continue;
+      const pick = (name: string, fallbackCol?: number) =>
+        hasHeader && idx(name) >= 0 ? (r[idx(name)] || '').trim() : fallbackCol !== undefined ? (r[fallbackCol] || '').trim() : '';
+
+      const existing = state.pins.get(k) || { key: k, addedAt: new Date().toISOString() };
+      state.pins.set(k, {
+        ...existing,
+        headline: pick('headline', 1) || undefined,
+        impact: pick('impact', 2) || undefined,
+        pillar: pick('pillar', 3) || undefined,
+        addedBy: pick('addedby', 4) || pick('curator', 4) || undefined,
+      });
+      applied++;
+    }
+    els.saveMsg!.textContent = `Applied ${applied} record(s) from CSV (unsaved — click Save & publish).`;
+    syncSelection();
+    run();
+  }
+
+  // ── bulk actions ────────────────────────────────────────────────
+  function bulkAction(action: string) {
+    const keys = Array.from(state.selected);
+
+    if (action === 'pin') {
+      if (!keys.length) return say('Select at least one item first.');
+      keys.forEach((k) => { if (!state.pins.has(k)) state.pins.set(k, { key: k, addedAt: new Date().toISOString() }); });
+      say(`${keys.length} pinned (unsaved).`);
+    } else if (action === 'unpin') {
+      if (!keys.length) return say('Select at least one item first.');
+      keys.forEach((k) => state.pins.delete(k));
+      say(`${keys.length} unpinned (unsaved).`);
+    } else if (action === 'pillar') {
+      const pillar = els.bulkPillar!.value;
+      if (!pillar) return say('Choose a pillar first.');
+      if (!keys.length) return say('Select at least one item first.');
+      keys.forEach((k) => {
+        const pin = state.pins.get(k) || { key: k, addedAt: new Date().toISOString() };
+        state.pins.set(k, { ...pin, pillar });
+      });
+      say(`${keys.length} set to ${pillar} (unsaved).`);
+    } else if (action === 'clear') {
+      state.selected.clear();
+      document.querySelectorAll('[data-select]').forEach((cb) => ((cb as HTMLInputElement).checked = false));
+    }
+
+    syncSelection();
+    run();
+  }
+
+  const say = (msg: string) => { els.saveMsg!.textContent = msg; };
+
+  function run() {
+    render(search(els.q!.value, els.pillar!.value));
+  }
+
+  let debounce: number;
+  // ── init ────────────────────────────────────────────────────────
+  async function init() {
+    state.index = await (await fetch('/data/search-index.json')).json();
+    await loadCuration();
+
+    els.unlock!.addEventListener('click', () => {
+      const value = els.token!.value.trim();
+      if (!value) { els.authMsg!.textContent = 'Enter the admin token.'; return; }
+      state.token = value;
+      localStorage.setItem('goal-admin-token', value);
+      els.auth!.classList.add('hidden');
+      els.workspace!.classList.remove('hidden');
+      run();
+    });
+    if (state.token) {
+      els.auth!.classList.add('hidden');
+      els.workspace!.classList.remove('hidden');
+      run();
+    }
+
+    els.q!.addEventListener('input', () => { clearTimeout(debounce); debounce = window.setTimeout(run, 180); });
+    els.pillar!.addEventListener('change', run);
+    els.save!.addEventListener('click', saveCuration);
+    document.querySelectorAll('[data-bulk]').forEach((b) =>
+      b.addEventListener('click', () => bulkAction(b.getAttribute('data-bulk')!))
+    );
+
+    // Panels
+    document.querySelectorAll('[data-panel]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const target = b.getAttribute('data-panel');
+        els.panelText!.classList.toggle('hidden', target !== 'text');
+        if (target === 'text' && !els.panelText!.classList.contains('hidden')) els.massText!.value = exportText();
+      })
+    );
+    $('edit-close')!.addEventListener('click', () => els.panelEdit!.classList.add('hidden'));
+    $('edit-apply')!.addEventListener('click', applyEditor);
+    $('mass-apply')!.addEventListener('click', applyText);
+    $('mass-export')!.addEventListener('click', () => { els.massText!.value = exportText(); });
+
+    els.csv!.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => applyCsv(String(reader.result));
+      reader.readAsText(file);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>

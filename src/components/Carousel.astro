@@ -1,0 +1,202 @@
+---
+/*
+ * GOAL Carousel — modelled on the GoRASA home-page package carousels:
+ * scroll-snap track, chevron scroll buttons, dot pagination, rounded-[1.5rem]
+ * cards. Colours are mapped to the GOAL brand (deep teal #00737a, cream,
+ * copper). Content is editorial data — nothing here is auto-generated.
+ */
+
+export interface Card {
+  key: string;
+  title: string;
+  image?: string;
+  /** Primary badge, e.g. "Classical Text" or "Monthly Highlight". */
+  badge: string;
+  /** Meta chips, e.g. ["2022", "Frontiers in Pharmacology"]. */
+  meta?: string[];
+  /** Provenance line, e.g. "Curated by G.O.A.L. Editorial Team". */
+  provenance?: string;
+  /** Curator-written impact line. */
+  impact?: string;
+  href: string;
+  cta?: string;
+}
+
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+  cards: Card[];
+  /** Show the dot pagination row (GoRASA does). */
+  dots?: boolean;
+}
+
+const { id, title, subtitle, cards, dots = true } = Astro.props;
+---
+
+<section class="py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative">
+      <!-- Section header + chevrons -->
+      <div class="pr-24">
+        <h2 class="serif text-2xl md:text-3xl font-bold text-ink dark:text-white">{title}</h2>
+        {subtitle && (
+          <p class="mt-2 max-w-xl text-sm text-neutral-600 dark:text-neutral-300">{subtitle}</p>
+        )}
+      </div>
+
+      <div class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 gap-3">
+        <button
+          type="button"
+          data-carousel-prev={id}
+          aria-label={`Scroll ${title} left`}
+          class="flex h-11 w-11 items-center justify-center rounded-full border border-copper-200 bg-white text-neutral-600 transition-colors hover:text-teal-800 hover:shadow-md cursor-pointer"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button
+          type="button"
+          data-carousel-next={id}
+          aria-label={`Scroll ${title} right`}
+          class="flex h-11 w-11 items-center justify-center rounded-full border border-copper-200 bg-white text-neutral-600 transition-colors hover:text-teal-800 hover:shadow-md cursor-pointer"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Track -->
+    <div
+      data-carousel-track={id}
+      class="mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 pt-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {cards.map((card, i) => (
+        <article
+          class="group flex w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-teal-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800"
+          data-carousel-item={id}
+        >
+          {card.image && (
+            <div class="relative h-28 shrink-0 overflow-hidden sm:h-32 bg-cream">
+              <img
+                src={card.image}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+            </div>
+          )}
+
+          <div class="flex flex-1 flex-col p-5">
+            <!-- Badge + meta chips -->
+            <div class="mb-3 flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-teal-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                {card.badge}
+              </span>
+              {(card.meta || []).slice(0, 2).map((m) => (
+                <span class="rounded-full border border-neutral-300 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:border-neutral-600 dark:text-neutral-300">
+                  {m}
+                </span>
+              ))}
+            </div>
+
+            <h3 class="serif text-lg font-bold leading-snug text-ink dark:text-white">
+              <a href={card.href} target="_blank" rel="noopener noreferrer" class="hover:text-teal-800 dark:hover:text-teal-300 transition-colors">
+                {card.title}
+              </a>
+            </h3>
+
+            {(card.impact || card.provenance) && (
+              <div class="mt-3 border-l-2 border-copper-300 pl-3">
+                {card.impact && (
+                  <p class="line-clamp-3 text-sm text-neutral-600 dark:text-neutral-300">{card.impact}</p>
+                )}
+                {card.provenance && (
+                  <p class="mt-2 text-[11px] uppercase tracking-wide text-copper-500 dark:text-copper-300">{card.provenance}</p>
+                )}
+              </div>
+            )}
+
+            <div class="mt-auto pt-4">
+              <a
+                href={card.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex w-full items-center justify-center rounded-xl bg-teal-800 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-700"
+              >
+                {card.cta || 'View source'}
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Dot pagination -->
+    {dots && cards.length > 1 && (
+      <div class="mt-2 flex justify-center gap-2" data-carousel-dots={id}>
+        {cards.map((_, i) => (
+          <button
+            type="button"
+            data-carousel-dot={id}
+            data-index={i}
+            aria-label={`Go to item ${i + 1} of ${cards.length}`}
+            class="h-2 w-2 rounded-full bg-neutral-300 transition-colors dark:bg-neutral-600"
+          />
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  // Initialise all carousels on the page.
+  function initCarousels() {
+    document.querySelectorAll('[data-carousel-track]').forEach((track) => {
+      const id = track.getAttribute('data-carousel-track');
+      const items = Array.from(track.querySelectorAll('[data-carousel-item]'));
+      const dots = Array.from(document.querySelectorAll(`[data-carousel-dot="${id}"]`));
+      const prev = document.querySelector(`[data-carousel-prev="${id}"]`);
+      const next = document.querySelector(`[data-carousel-next="${id}"]`);
+      if (!items.length) return;
+
+      const step = () => (items[0] as HTMLElement).offsetWidth + 24;
+
+      const paint = () => {
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let active = 0;
+        items.forEach((el, i) => {
+          const mid = (el as HTMLElement).offsetLeft + (el as HTMLElement).offsetWidth / 2;
+          if (mid <= center) active = i;
+        });
+        dots.forEach((d, i) => {
+          (d as HTMLElement).classList.toggle('bg-teal-800', i === active);
+          (d as HTMLElement).classList.toggle('dark:bg-teal-400', i === active);
+          (d as HTMLElement).classList.toggle('bg-neutral-300', i !== active);
+        });
+      };
+
+      prev?.addEventListener('click', () => {
+        track.scrollBy({ left: -step(), behavior: 'smooth' });
+      });
+      next?.addEventListener('click', () => {
+        track.scrollBy({ left: step(), behavior: 'smooth' });
+      });
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          const el = items[i] as HTMLElement;
+          track.scrollTo({ left: el.offsetLeft - 24, behavior: 'smooth' });
+        });
+      });
+
+      track.addEventListener('scroll', () => window.requestAnimationFrame(paint), { passive: true });
+      paint();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCarousels);
+  } else {
+    initCarousels();
+  }
+</script>

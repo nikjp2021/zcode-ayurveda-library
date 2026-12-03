@@ -1,16 +1,59 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ARTICLES, PILLARS, byPillar, type PillarKey } from '../data/articles';
+import { curation, pinsByKey } from '../data/pins';
+import Carousel from '../components/Carousel.astro';
+import ChipRail from '../components/ChipRail.astro';
 
 const pillarKeys: PillarKey[] = ['explore', 'evidence', 'innovation', 'integration'];
 
-// Cross-vocabulary concept map — from the GOAL "Semantic Discovery" panels:
+// Cross-vocabulary concept map from the GOAL "Semantic Discovery" panels:
 // one everyday phrase, the Sanskrit-scientific terms it also surfaces.
 const CONCEPT_MAP = [
   { query: 'digestive fire', terms: ['Agni', 'Jātraragni', 'metabolic function', 'gut strength'] },
   { query: 'inflammation', terms: ['Pitta imbalance', 'Āma', 'Rakta Dushti', 'oxidative stress'] },
   { query: 'obesity', terms: ['Medoroga', 'Agni slowdown', 'lipid metabolism', 'weight management'] },
 ];
+
+/** Build carousel cards from curated article records. */
+const cardsFor = (keys: PillarKey[], limit: number) =>
+  byPillarKeys(keys).slice(0, limit).map((a) => ({
+    key: a.id,
+    title: a.title,
+    image: PILLARS[a.pillar].image,
+    badge: a.institution ? 'Curated' : (a.year >= 2024 ? 'Recent' : 'Indexed'),
+    meta: [String(a.year), a.journal],
+    provenance: a.institution || 'G.O.A.L. Editorial Team',
+    impact: a.impact,
+    href: a.doi ? `https://doi.org/${a.doi}` : a.url,
+    cta: a.doi ? 'View DOI' : 'View source',
+  }));
+
+function byPillarKeys(keys: PillarKey[]) {
+  return keys.flatMap((k) => byPillar(k));
+}
+
+// Monthly Highlights: exactly 8 items, 2 per pillar (GOAL Editorial 5.3).
+const monthlyHighlights = pillarKeys.flatMap((k) => byPillar(k).slice(0, 2));
+
+// Curated picks: items pinned by an editor through the admin.
+const pinnedCards = Array.from(pinsByKey.values())
+  .map((pin) => {
+    const article = ARTICLES.find((a) => a.id === pin.key || a.zoteroKey === pin.key);
+    if (!article) return null;
+    return {
+      key: article.id,
+      title: pin.headline || article.title,
+      image: PILLARS[article.pillar].image,
+      badge: 'Editor pick',
+      meta: [String(article.year), article.journal],
+      provenance: pin.addedBy || 'G.O.A.L. Editorial Team',
+      impact: pin.impact || article.impact,
+      href: article.doi ? `https://doi.org/${article.doi}` : article.url,
+      cta: article.doi ? 'View DOI' : 'View source',
+    };
+  })
+  .filter((c): c is NonNullable<typeof c> => c !== null);
 ---
 
 <BaseLayout
@@ -66,6 +109,63 @@ const CONCEPT_MAP = [
     </div>
   </section>
 
+  <!-- Category rail: switches which editorial sections are shown -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+    <ChipRail
+      chips={[
+        { label: 'All', value: 'all' },
+        { label: 'Classical', value: 'explore', hint: 'Texts' },
+        { label: 'Clinical', value: 'evidence', hint: 'Trials' },
+        { label: 'Research', value: 'innovation', hint: 'Computational' },
+        { label: 'Integration', value: 'integration', hint: 'Policy' },
+      ]}
+    />
+  </section>
+
+  <!-- Monthly Highlights — exactly 8 items, 2 per pillar -->
+  <div data-section-pillar="cross">
+    <Carousel
+      id="monthly-highlights"
+      title="Monthly Highlights"
+      subtitle="Eight standout articles selected each month by the editorial board — two from each theme. Curated by humans; the technology only makes the selection discoverable."
+      cards={monthlyHighlights.map((a) => ({
+        key: a.id,
+        title: a.title,
+        image: PILLARS[a.pillar].image,
+        badge: PILLARS[a.pillar].short,
+        meta: [String(a.year), a.journal],
+        provenance: a.institution || 'G.O.A.L. Editorial Team',
+        impact: a.impact,
+        href: a.doi ? `https://doi.org/${a.doi}` : a.url,
+        cta: a.doi ? 'View DOI' : 'View source',
+      }))}
+    />
+  </div>
+
+  <!-- Editorial picks: items an editor pinned through the admin -->
+  {pinnedCards.length > 0 && (
+    <div data-section-pillar="cross">
+      <Carousel
+        id="editorial-picks"
+        title="Editorial Picks"
+        subtitle="Articles pinned by the curation team from the synced Zotero collection."
+        cards={pinnedCards}
+      />
+    </div>
+  )}
+
+  <!-- Per-pillar curated collections -->
+  {pillarKeys.map((key) => (
+    <div data-section-pillar={key}>
+      <Carousel
+        id={`pillar-${key}`}
+        title={PILLARS[key].name}
+        subtitle={PILLARS[key].role}
+        cards={cardsFor([key], 8)}
+      />
+    </div>
+  ))}
+
   <!-- Sees ideas, not letters -->
   <section class="bg-white dark:bg-neutral-800 border-y border-teal-100 dark:border-neutral-700">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -105,7 +205,7 @@ const CONCEPT_MAP = [
     </div>
   </section>
 
-  <!-- Four Pillars: real images, real descriptions -->
+  <!-- Four Pillars -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <div class="mb-12">
       <h2 class="serif text-2xl md:text-3xl font-bold text-ink dark:text-white mb-3">
@@ -118,34 +218,31 @@ const CONCEPT_MAP = [
     </div>
 
     <div class="grid gap-8 md:grid-cols-2">
-      {pillarKeys.map((key) => {
-        const p = PILLARS[key];
-        return (
-          <a
-            href={p.route}
-            class="group block rounded-xl overflow-hidden border border-teal-100 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:shadow-lg transition-shadow"
-          >
-            <div class="aspect-[16/9] overflow-hidden bg-cream">
-              <img
-                src={p.image}
-                alt={p.name}
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                loading="lazy"
-              />
-            </div>
-            <div class="p-6">
-              <h3 class="serif text-xl font-bold text-ink dark:text-white mb-1 group-hover:text-teal-800 dark:group-hover:text-teal-300 transition-colors">
-                {p.name}
-              </h3>
-              <p class="text-sm text-teal-800 dark:text-teal-300 mb-3">{p.role}</p>
-              <p class="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed mb-4">{p.description}</p>
-              <span class="text-sm font-medium text-teal-800 dark:text-teal-300">
-                {byPillar(key).length} curated items in this collection &#8594;
-              </span>
-            </div>
-          </a>
-        );
-      })}
+      {pillarKeys.map((key) => (
+        <a
+          href={PILLARS[key].route}
+          class="group block rounded-xl overflow-hidden border border-teal-100 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:shadow-lg transition-shadow"
+        >
+          <div class="aspect-[16/9] overflow-hidden bg-cream">
+            <img
+              src={PILLARS[key].image}
+              alt={PILLARS[key].name}
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              loading="lazy"
+            />
+          </div>
+          <div class="p-6">
+            <h3 class="serif text-xl font-bold text-ink dark:text-white mb-1 group-hover:text-teal-800 dark:group-hover:text-teal-300 transition-colors">
+              {PILLARS[key].name}
+            </h3>
+            <p class="text-sm text-teal-800 dark:text-teal-300 mb-3">{PILLARS[key].role}</p>
+            <p class="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed mb-4">{PILLARS[key].description}</p>
+            <span class="text-sm font-medium text-teal-800 dark:text-teal-300">
+              {byPillar(key).length} curated items in this collection &#8594;
+            </span>
+          </div>
+        </a>
+      ))}
     </div>
 
     <div class="mt-8 flex flex-wrap gap-4">
@@ -161,39 +258,12 @@ const CONCEPT_MAP = [
       >
         Editorial Process
       </a>
-    </div>
-  </section>
-
-  <!-- Curated sample: five articles per theme -->
-  <section class="bg-cream dark:bg-neutral-900 border-t border-teal-100 dark:border-neutral-700">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <h2 class="serif text-2xl md:text-3xl font-bold text-ink dark:text-white mb-3">Curated selections</h2>
-      <p class="text-neutral-600 dark:text-neutral-300 mb-10">
-        A curated sample of five articles per theme highlights notable scholarship and research across the library.
-      </p>
-
-      <div class="grid gap-10 md:grid-cols-2">
-        {pillarKeys.map((key) => (
-          <div>
-            <h3 class="serif text-lg font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-teal-800 dark:bg-teal-400"></span>
-              {PILLARS[key].name}
-            </h3>
-            <ul class="space-y-4">
-              {byPillar(key).slice(0, 5).map((a) => (
-                <li class="border-l-2 border-teal-200 dark:border-neutral-600 pl-4">
-                  <a href={a.url} target="_blank" rel="noopener noreferrer" class="text-ink dark:text-white hover:text-teal-800 dark:hover:text-teal-300 font-medium">
-                    {a.title}
-                  </a>
-                  <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-                    {a.authors} ({a.year}) &#8226; {a.journal}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <a
+        href="/admin/"
+        class="inline-flex items-center px-6 py-3 rounded-lg border border-copper-300 text-copper-700 dark:text-copper-300 font-medium hover:bg-copper-50 dark:hover:bg-neutral-700 transition-colors"
+      >
+        Editorial admin
+      </a>
     </div>
   </section>
 
@@ -202,9 +272,9 @@ const CONCEPT_MAP = [
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
       <h2 class="serif text-2xl font-bold mb-4">Non-commercial & open access</h2>
       <p class="text-teal-50 leading-relaxed mb-6">
-        G.O.A.L. is a non-commercial, open-access educational and research repository supported by Santhigram Foundation.
-        It is free to the public, carries no advertising, and does not sell commercial products, supplements, or clinical
-        medical services.
+        G.O.A.L. is a non-commercial, open-access educational and research repository supported by Santhigram
+        Foundation. It is free to the public, carries no advertising, and does not sell commercial products,
+        supplements, or clinical medical services.
       </p>
       <div class="flex flex-wrap justify-center gap-3 text-sm">
         <span class="px-4 py-2 rounded-full bg-white/10">Free to the public</span>

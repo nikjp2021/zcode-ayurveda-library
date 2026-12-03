@@ -15,196 +15,142 @@
     <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
     </svg>
-    <div id="search-loading" class="hidden absolute right-4 top-1/2 -translate-y-1/2">
-      <svg class="animate-spin w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-      </svg>
-    </div>
-  </div>
-  
-  <!-- Filters -->
-  <div class="flex flex-wrap gap-4" id="filters">
-    <select id="filter-year" class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-primary-500">
-      <option value="">All Years</option>
-    </select>
-    <select id="filter-type" class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-primary-500">
-      <option value="">All Types</option>
-    </select>
-    <select id="sort-by" class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-primary-500">
-      <option value="relevance">Relevance</option>
-      <option value="date-desc">Newest First</option>
-      <option value="date-asc">Oldest First</option>
-      <option value="title">Title A-Z</option>
-    </select>
-  </div>
-  
-  <!-- Results Count -->
-  <div class="flex items-center justify-between">
-    <span id="results-count" class="text-sm text-gray-600 dark:text-gray-400">
-      Start typing to search
-    </span>
-    <span id="search-time" class="hidden text-xs text-gray-500 dark:text-gray-500"></span>
   </div>
   
   <!-- Results -->
-  <div id="search-results" class="space-y-4 min-h-[200px]">
-    <div class="text-center text-gray-500 dark:text-gray-400 py-12">
-      <svg class="mx-auto w-12 h-12 text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-      </svg>
-      <p>Enter a search query to find papers in your library</p>
-    </div>
+  <div id="search-results" class="space-y-4">
+    <p class="text-gray-500 text-center py-8">Enter a search term to find articles</p>
   </div>
-  
-  <!-- Pagination -->
-  <div id="pagination" class="hidden flex justify-center gap-2 pt-4"></div>
 </div>
 
 <script>
-  class SearchEngine {
-    constructor() {
-      this.documents = [];
-      this.index = null;
-      this.loaded = false;
-    }
-    
-    async init() {
-      if (this.loaded) return;
-      
-      const [searchData, itemsData] = await Promise.all([
-        fetch('/data/search-index.json').then(r => r.json()),
-        fetch('/data/items.json').then(r => r.json()),
-      ]);
-      
-      this.documents = searchData.documents;
-      this.index = searchData;
-      this.loaded = true;
-      
-      // Populate filters
-      this.populateFilters(searchData.facets);
-    }
-    
-    populateFilters(facets) {
-      const yearSelect = document.getElementById('filter-year');
-      if (yearSelect) {
-        facets.years.forEach(year => {
-          const option = document.createElement('option');
-          option.value = year;
-          option.textContent = year;
-          yearSelect.appendChild(option);
-        });
+// Simple client-side search
+let searchIndex = null;
+let documents = [];
+
+// Load search data
+async function loadSearchData() {
+  try {
+    const response = await fetch('/data/search-index.json');
+    const data = await response.json();
+    searchIndex = data.inverted;
+    documents = data.documents;
+    return true;
+  } catch (e) {
+    console.error('Failed to load search data:', e);
+    return false;
+  }
+}
+
+// Search function
+function performSearch(query) {
+  if (!query || !searchIndex) return [];
+  
+  const terms = query.toLowerCase().split(/\s+/).filter(t => t.length >= 2);
+  const scores = new Map();
+  
+  // Score documents for each term
+  for (const term of terms) {
+    const matches = searchIndex[term];
+    if (matches) {
+      for (const match of matches) {
+        const docId = match.doc;
+        const currentScore = scores.get(docId) || 0;
+        scores.set(docId, currentScore + match.fields.length);
       }
-      
-      const typeSelect = document.getElementById('filter-type');
-      if (typeSelect) {
-        const typeLabels = {
-          journalArticle: 'Journal Article',
-          book: 'Book',
-          bookSection: 'Book Chapter',
-          conferencePaper: 'Conference Paper',
-          report: 'Report',
-          thesis: 'Thesis',
-          webpage: 'Webpage',
-          document: 'Document',
-        };
-        facets.itemTypes.forEach(type => {
-          const option = document.createElement('option');
-          option.value = type;
-          option.textContent = typeLabels[type] || type;
-          typeSelect.appendChild(option);
-        });
-      }
-    }
-    
-    tokenize(text) {
-      return text.toLowerCase().split(/\W+/).filter(w => w.length > 2);
-    }
-    
-    calculateScore(query, doc) {
-      const queryTerms = this.tokenize(query);
-      if (queryTerms.length === 0) return 0;
-      
-      let score = 0;
-      const fields = ['title', 'authors', 'tags', 'abstract'];
-      
-      queryTerms.forEach(term => {
-        // Title matches (highest weight)
-        if (doc.title?.toLowerCase().includes(term)) score += 3;
-        // Author matches
-        if (doc.authors?.toLowerCase().includes(term)) score += 2;
-        // Tag matches
-        if (doc.tags?.toLowerCase().includes(term)) score += 2;
-        // Abstract matches
-        if (doc.abstract?.toLowerCase().includes(term)) score += 1.5;
-        // Content matches
-        if (doc.content?.toLowerCase().includes(term)) score += 0.5;
-        
-        // Boost for exact phrase match in title
-        if (doc.title?.toLowerCase() === query.toLowerCase()) score += 5;
-      });
-      
-      // Normalize
-      return score / (queryTerms.length * 3);
-    }
-    
-    search(query, options = {}) {
-      const startTime = performance.now();
-      
-      let results = this.documents.map(doc => ({
-        doc,
-        score: this.calculateScore(query, doc),
-      }));
-      
-      // Filter by year
-      if (options.year) {
-        results = results.filter(r => r.doc.year === options.year);
-      }
-      
-      // Filter by type
-      if (options.type) {
-        results = results.filter(r => r.doc.itemType === options.type);
-      }
-      
-      // Sort
-      if (options.sort === 'date-desc') {
-        results.sort((a, b) => (b.doc.year || 0) - (a.doc.year || 0));
-      } else if (options.sort === 'date-asc') {
-        results.sort((a, b) => (a.doc.year || 0) - (b.doc.year || 0));
-      } else if (options.sort === 'title') {
-        results.sort((a, b) => a.doc.title.localeCompare(b.doc.title));
-      } else {
-        results.sort((a, b) => b.score - a.score);
-      }
-      
-      // Filter by minimum score (only if not sorting by date/title)
-      if (options.sort === 'relevance' && query) {
-        results = results.filter(r => r.score > 0.1);
-      }
-      
-      const endTime = performance.now();
-      
-      return {
-        results,
-        time: endTime - startTime,
-      };
     }
   }
   
-  const searchEngine = new SearchEngine();
+  // Sort by score
+  const results = [];
+  for (const [docId, score] of scores) {
+    const doc = documents[docId];
+    if (doc) {
+      results.push({ doc, score });
+    }
+  }
+  
+  results.sort((a, b) => b.score - a.score);
+  return results.slice(0, 20);
+}
+
+// Render results
+function renderResults(results) {
+  const container = document.getElementById('search-results');
+  
+  if (results.length === 0) {
+    container.innerHTML = '<p class="text-gray-500 text-center py-8">No results found</p>';
+    return;
+  }
+  
+  container.innerHTML = results.map(({ doc }) => `
+    <article class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h3 class="text-xl font-semibold mb-2">
+        <a href="/items/${doc.id}" class="text-primary-600 dark:text-primary-400 hover:underline">
+          ${escapeHtml(doc.title)}
+        </a>
+      </h3>
+      ${doc.authors?.length ? `<p class="text-gray-600 dark:text-gray-400 text-sm mb-2">${doc.authors.join(', ')}</p>` : ''}
+      ${doc.year ? `<p class="text-gray-500 text-sm mb-2">${doc.year}</p>` : ''}
+      ${doc.abstract ? `<p class="text-gray-700 dark:text-gray-300 line-clamp-3">${escapeHtml(doc.abstract)}</p>` : ''}
+    </article>
+  `).join('');
+}
+
+// Escape HTML
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// Initialize
+async function init() {
   const input = document.getElementById('search-input');
-  const resultsContainer = document.getElementById('search-results');
-  const countElement = document.getElementById('results-count');
-  const timeElement = document.getElementById('search-time');
-  const loadingElement = document.getElementById('search-loading');
+  const loaded = await loadSearchData();
   
-  // Initialize
-  searchEngine.init();
+  if (!loaded) {
+    document.getElementById('search-results').innerHTML = 
+      '<p class="text-red-500 text-center py-8">Failed to load search data</p>';
+    return;
+  }
   
-  // Debounced search
+  // Check for URL params
+  const urlParams = new URLSearchParams(window.location.search);
+  const queryParam = urlParams.get('q');
+  if (queryParam) {
+    input.value = queryParam;
+    const results = performSearch(queryParam);
+    renderResults(results);
+  }
+  
+  // Search on input
   let debounceTimer;
-  function performSearch() {
-    const query = input.value.trim();
-    const year = document.getElementById('filter-year')?.value;
-    const type = document.getElementById('filter-type')?.value;
-    const sort = document.getElem
+  input.addEventListener('input', (e) => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const query = e.target.value.trim();
+      if (query) {
+        const results = performSearch(query);
+        renderResults(results);
+        // Update URL
+        const url = new URL(window.location);
+        url.searchParams.set('q', query);
+        window.history.replaceState({}, '', url);
+      } else {
+        document.getElementById('search-results').innerHTML = 
+          '<p class="text-gray-500 text-center py-8">Enter a search term to find articles</p>';
+      }
+    }, 150);
+  });
+  
+  input.focus();
+}
+
+// Start when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>

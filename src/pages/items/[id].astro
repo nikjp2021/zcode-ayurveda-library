@@ -1,171 +1,219 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import fs from 'fs';
+import path from 'path';
 
+// Get all items for static paths
 export async function getStaticPaths() {
-  const itemsResponse = await fetch(new URL('/data/items.json', 'http://localhost'));
-  const items = await itemsResponse.json().catch(() => []);
+  const itemsPath = path.join(process.cwd(), 'src', 'content', 'items', 'all-items.json');
+  let items = [];
   
-  return items.map((item) => ({
-    params: { id: item.zoteroKey },
-    props: { item },
+  try {
+    const data = fs.readFileSync(itemsPath, 'utf-8');
+    items = JSON.parse(data);
+  } catch (e) {
+    console.error('Failed to load items:', e);
+    return [];
+  }
+  
+  return items.map(item => ({
+    params: { id: item.zoteroKey || item.id },
+    props: { item }
   }));
 }
 
+// Get item from props
 const { item } = Astro.props;
 
-// Get related items (by tags or authors)
-const itemsResponse = await fetch(new URL('/data/items.json', 'http://localhost'));
-const allItems = await itemsResponse.json().catch(() => []);
+// Load all items for related items
+const itemsPath = path.join(process.cwd(), 'src', 'content', 'items', 'all-items.json');
+let allItems = [];
+try {
+  const data = fs.readFileSync(itemsPath, 'utf-8');
+  allItems = JSON.parse(data);
+} catch (e) {
+  console.error('Failed to load items:', e);
+}
+
+const id = item?.zoteroKey || item?.id || '';
+
+// Get related items (same tags or recent)
 const relatedItems = allItems
-  .filter(i => i.zoteroKey !== item.zoteroKey)
+  .filter(i => (i.zoteroKey || i.id) !== id)
   .filter(i => {
-    const sharedTags = i.metadata.tags.filter(t => item.metadata.tags.includes(t));
-    const sharedAuthors = i.metadata.authors.filter(a => item.metadata.authors.includes(a));
-    return sharedTags.length > 0 || sharedAuthors.length > 0;
+    const itemTags = new Set(item?.metadata?.tags || []);
+    const relatedTags = i.metadata?.tags || [];
+    return relatedTags.some(tag => itemTags.has(tag));
   })
-  .slice(0, 6);
+  .slice(0, 3);
+
+// 404 if item not found
+if (!item) {
+  return Astro.redirect('/');
+}
 ---
 
 <BaseLayout 
-  title={`${item.title} - Zcode Library`}
-  description={item.abstract || `Research paper by ${item.metadata.authors.join(', ')}`}
+  title={`${item.title} - Ayurveda Library`}
+  description={item.abstract?.slice(0, 160) || 'Research article from the Ayurveda Library'}
 >
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Breadcrumb -->
-    <nav class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-6">
-      <a href="/" class="hover:text-primary-600 dark:hover:text-primary-400">Home</a>
-      <span class="mx-2">/</span>
-      <a href="/search" class="hover:text-primary-600 dark:hover:text-primary-400">Search</a>
-      <span class="mx-2">/</span>
-      <span class="text-gray-700 dark:text-gray-300 truncate max-w-md">{item.title}</span>
-    </nav>
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <header class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+        {item.title}
+      </h1>
+      
+      {item.metadata?.authors?.length > 0 && (
+        <p class="text-lg text-gray-600 dark:text-gray-400 mb-2">
+          {item.metadata.authors.join(', ')}
+        </p>
+      )}
+      
+      <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-500">
+        {item.metadata?.year && (
+          <span>{item.metadata.year}</span>
+        )}
+        {item.metadata?.publication && (
+          <span class="text-gray-400">|</span>
+        )}
+        {item.metadata?.publication && (
+          <span>{item.metadata.publication}</span>
+        )}
+      </div>
+    </header>
     
-    <article class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="p-6 lg:p-8">
-        <!-- Header -->
-        <header class="mb-6">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200">
-              {item.metadata.itemType}
-            </span>
-            {item.metadata.year && (
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
-                {item.metadata.year}
-              </span>
-            )}
-          </div>
-          
-          <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white leading-tight">
-            {item.title}
-          </h1>
-          
-          {item.metadata.authors.length > 0 && (
-            <div class="mt-4 text-lg">
-              <span class="text-gray-600 dark:text-gray-400">By </span>
-              <span class="text-gray-800 dark:text-gray-200">
-                {item.metadata.authors.join(', ')}
-              </span>
-            </div>
-          )}
-          
-          {item.metadata.publication && (
-            <p class="mt-2 text-gray-600 dark:text-gray-400 italic">
-              {item.metadata.publication}
-              {item.metadata.volume && `, vol. ${item.metadata.volume}`}
-              {item.metadata.issue && `, no. ${item.metadata.issue}`}
-              {item.metadata.pages && `, pp. ${item.metadata.pages}`}
-            </p>
-          )}
-        </header>
+    <!-- Abstract -->
+    {item.abstract && (
+      <section class="mb-8">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Abstract</h2>
+        <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+          {item.abstract}
+        </p>
+      </section>
+    )}
+    
+    <!-- Metadata -->
+    <section class="mb-8">
+      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Details</h2>
+      <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {item.metadata?.itemType && (
+          <>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Type</dt>
+            <dd class="text-sm text-gray-900 dark:text-white">{item.metadata.itemType}</dd>
+          </>
+        )}
         
-        <!-- Actions -->
-        <div class="flex flex-wrap gap-3 mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
-          {item.metadata.url && (
+        {item.metadata?.year && (
+          <>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Year</dt>
+            <dd class="text-sm text-gray-900 dark:text-white">{item.metadata.year}</dd>
+          </>
+        )}
+        
+        {item.metadata?.volume && (
+          <>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Volume</dt>
+            <dd class="text-sm text-gray-900 dark:text-white">{item.metadata.volume}</dd>
+          </>
+        )}
+        
+        {item.metadata?.issue && (
+          <>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Issue</dt>
+            <dd class="text-sm text-gray-900 dark:text-white">{item.metadata.issue}</dd>
+          </>
+        )}
+        
+        {item.metadata?.pages && (
+          <>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Pages</dt>
+            <dd class="text-sm text-gray-900 dark:text-white">{item.metadata.pages}</dd>
+          </>
+        )}
+        
+        {item.metadata?.doi && (
+          <>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">DOI</dt>
+            <dd class="text-sm text-primary-600 dark:text-primary-400">
+              <a href={`https://doi.org/${item.metadata.doi}`} target="_blank" rel="noopener noreferrer" class="hover:underline">
+                {item.metadata.doi}
+              </a>
+            </dd>
+          </>
+        )}
+        
+        {item.metadata?.url && (
+          <>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">URL</dt>
+            <dd class="text-sm text-primary-600 dark:text-primary-400">
+              <a href={item.metadata.url} target="_blank" rel="noopener noreferrer" class="hover:underline break-all">
+                {item.metadata.url}
+              </a>
+            </dd>
+          </>
+        )}
+      </dl>
+    </section>
+    
+    <!-- Tags -->
+    {item.metadata?.tags?.length > 0 && (
+      <section class="mb-8">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Tags</h2>
+        <div class="flex flex-wrap gap-2">
+          {item.metadata.tags.map(tag => (
             <a 
-              href={item.metadata.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+              href={`/search?tag=${encodeURIComponent(tag)}`}
+              class="inline-flex items-center px-3 py-1.5 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full text-sm hover:bg-primary-200 dark:hover:bg-primary-800 transition-colors"
             >
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-              </svg>
-              View Source
+              {tag}
             </a>
-          )}
-          
-          {item.metadata.doi && (
-            <a 
-              href={`https://doi.org/${item.metadata.doi}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-            >
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-              </svg>
-              DOI: {item.metadata.doi}
-            </a>
-          )}
-          
-          <button 
-            onclick={`navigator.clipboard.writeText(window.location.href); alert('Link copied!');`}
-            class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-          >
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-            </svg>
-            Share
-          </button>
+          ))}
         </div>
-        
-        <!-- Abstract -->
-        {item.abstract && (
-          <div class="mb-8">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Abstract</h2>
-            <p class="text-gray-700 dark:text-gray-300 leading-relaxed prose-custom">
-              {item.abstract}
-            </p>
-          </div>
-        )}
-        
-        <!-- Full Content -->
-        {item.content && item.content !== item.abstract && (
-          <div class="mb-8">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Content</h2>
-            <div class="text-gray-700 dark:text-gray-300 leading-relaxed prose-custom whitespace-pre-wrap">
-              {item.content}
-            </div>
-          </div>
-        )}
-        
-        <!-- Metadata -->
-        <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Metadata</h2>
-          <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {item.metadata.authors.length > 0 && (
-              <>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Authors</dt>
-                <dd class="text-sm text-gray-900 dark:text-white">
-                  {item.metadata.authors.join(', ')}
-                </dd>
-              </>
-            )}
-            {item.metadata.publicationDate && (
-              <>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Published</dt>
-                <dd class="text-sm text-gray-900 dark:text-white">{item.metadata.publicationDate}</dd>
-              </>
-            )}
-            {item.metadata.doi && (
-              <>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">DOI</dt>
-                <dd class="text-sm text-primary-600 dark:text-primary-400">
-                  <a href={`https://doi.org/${item.metadata.doi}`} target="_blank" rel="noopener noreferrer" class="hover:underline">
-                    {item.metadata.doi}
-                  </a>
-                </dd>
-              </>
-            )}
-            {item.metadata.url && (
-           
+      </section>
+    )}
+    
+    <!-- Actions -->
+    <section class="flex flex-wrap gap-4 mb-12">
+      {item.metadata?.url && (
+        <a 
+          href={item.metadata.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center px-6 py-3 text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors"
+        >
+          View Source
+        </a>
+      )}
+      <a 
+        href="/search"
+        class="inline-flex items-center px-6 py-3 text-primary-700 dark:text-primary-400 bg-white dark:bg-gray-800 border-2 border-primary-600 dark:border-primary-400 hover:bg-primary-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+      >
+        Back to Search
+      </a>
+    </section>
+    
+    <!-- Related Items -->
+    {relatedItems.length > 0 && (
+      <section>
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Related Items</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {relatedItems.map(related => (
+            <article class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-md transition-shadow">
+              <h3 class="font-medium text-gray-900 dark:text-white mb-2 line-clamp-2">
+                <a href={`/items/${related.zoteroKey}`} class="hover:text-primary-600 dark:hover:text-primary-400">
+                  {related.title}
+                </a>
+              </h3>
+              {related.metadata?.authors?.length > 0 && (
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                  {related.metadata.authors.slice(0, 2).join(', ')}
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>

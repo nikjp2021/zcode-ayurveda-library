@@ -1,5 +1,5 @@
 // Curated article data extracted verbatim from
-// D:\Kimi\Zcode-SSG-library\Project-Docs\Existing-Docs\01-GOAL_Editorial_Governance_V2.md
+// Project-Docs/Existing-Docs/01-GOAL_Editorial_Governance_V2.md
 // Each record carries the full citation, impact statement and (where given) institution,
 // exactly as documented. These are the real curated selections — not generated samples.
 

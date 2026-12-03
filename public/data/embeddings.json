@@ -2,7 +2,7 @@
   "metadata": {
     "model": "Xenova/all-MiniLM-L6-v2",
     "dimension": 384,
-    "generatedAt": "2026-12-03T16:59:27.628Z",
+    "generatedAt": "2026-12-03T17:29:57.900Z",
     "totalItems": 2489
   },
   "embeddings": [

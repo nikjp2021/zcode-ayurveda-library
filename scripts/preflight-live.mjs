@@ -13,6 +13,7 @@
  */
 
 import { existsSync } from 'node:fs';
+import { checkGovernance } from './check-governance.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,16 +65,22 @@ function checkDistAndGenerated() {
 }
 
 function checkKnowledgeBase() {
-  const files = [
+  // The two root governance files sit at the repo root; the long-form companion
+  // lives in docs/knowledge. Checking both in one place hides which moved.
+  const rootFiles = ['AGENTS.md', 'GOVERNANCE.md'];
+  const knowledgeFiles = [
     '00-README.md', '01-architecture.md', '02-services.md',
     '03-deploy-runbook.md', '04-traps.md', '05-credentials.md', '06-governance.md',
   ];
-  const missing = files.filter((f) => !existsSync(path.join(ROOT, 'docs/knowledge', f)));
+  const missing = [
+    ...rootFiles.filter((f) => !existsSync(path.join(ROOT, f))).map((f) => f + ' (repo root)'),
+    ...knowledgeFiles.filter((f) => !existsSync(path.join(ROOT, 'docs/knowledge', f))),
+  ];
   if (missing.length) {
     record('knowledge base', FAIL, `missing: ${missing.join(', ')}`,
       'These files are the record of what runs where. Restore them from git history.');
   } else {
-    record('knowledge base', PASS, `${files.length} files present`);
+    record('knowledge base', PASS, `${rootFiles.length + knowledgeFiles.length} files present`);
   }
 }
 
@@ -184,6 +191,9 @@ async function checkD1() {
   record('live: D1', PASS, `goal-editorial reachable, ${n} pins`);
 }
 
+  await attempt('governance: LIVE STATE', () => checkGovernance(record, process.env.CLOUDFLARE_API_TOKEN),
+    'The governance file disagreed with the services. Fix the file, or the service.');
+
 // ── Report ───────────────────────────────────────────────────────────────
 
 function report() {
@@ -224,6 +234,7 @@ async function main() {
   // The two site endpoints prove the pages site, R2, and the vector path end to end.
   await attempt('live: keyword index (R2)', () =>
     checkLiveEndpoint('keyword index (R2)', `${SITE}/api/search-index`, 'index', 'R2 is unreachable'), 'R2 unreachable');
+
   await attempt('live: semantic search', () =>
     checkLiveEndpoint('semantic search', `${SITE}/api/semantic?q=ayurveda&limit=3`, 'json',
       'The Zilliz path is failing. Check the ZILLIZ_* Pages secrets.'), '');

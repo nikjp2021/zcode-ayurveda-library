@@ -19,3 +19,7 @@ src/content/items/
 public/data/search-index.json
 public/data/search-docs.json
 public/data/embeddings.json
+
+# Temp files from secret-setting
+cf-account.tmp
+zs-secrets.tmp

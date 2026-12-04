@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchComponent from '../components/SearchComponent.astro';
+import AskPanel from '../components/AskPanel.astro';
 ---
 
 <BaseLayout
@@ -17,6 +18,11 @@ import SearchComponent from '../components/SearchComponent.astro';
     </div>
 
     <SearchComponent />
+
+    <!-- GOAL-Chat — grounded answers over the same collection. -->
+    <div class="mt-10 border-t border-teal-100 pt-10 dark:border-neutral-700">
+      <AskPanel />
+    </div>
 
     <p class="mt-10 text-sm text-neutral-500 dark:text-neutral-400 border-t border-neutral-200 dark:border-neutral-700 pt-6">
       Search and semantic discovery tools assist cross-terminology navigation. They do not generate personalized

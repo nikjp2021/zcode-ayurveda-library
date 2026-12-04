@@ -86,13 +86,22 @@ async function main() {
     process.stdout.write(`  ${written}/${items.length}\r`);
   }
 
+  // Seed the cursor to the library's CURRENT version, not to 1. `since=1` means
+  // "everything", which makes the first nightly run re-fetch all 12,505 records —
+  // that does not fit one Worker invocation and it is not what a delta is for.
+  const cursorHeader = await fetch('https://api.zotero.org/groups/4545912/collections?limit=1', {
+    headers: { 'Zotero-API-Version': '3', 'Zotero-API-Key': process.env.ZOTERO_API_KEY },
+  });
+  const libraryVersion = Number(cursorHeader.headers.get('Last-Modified-Version') || 0);
+
   await d1(
     `INSERT INTO sync_cursor (id, last_library_version, last_run_at, last_status)
      VALUES (1, ?, datetime('now'), 'backfilled')
      ON CONFLICT(id) DO UPDATE SET last_library_version=excluded.last_library_version,
        last_run_at=datetime('now'), last_status=excluded.last_status`,
-    [1],
+    [libraryVersion],
   );
+  console.log(`sync cursor set to library version ${libraryVersion}`);
 
   const rows = await d1('SELECT COUNT(*) AS n FROM zotero_items', []);
   console.log(`\nzotero_items now holds ${rows[0].n} record(s).`);

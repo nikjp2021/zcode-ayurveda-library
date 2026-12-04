@@ -1,0 +1,162 @@
+---
+/*
+ * GOAL-Chat — a grounded research desk over the collection.
+ *
+ * Ask a question, get an answer drawn only from the records that match it, with
+ * every claim carrying the citation of the record it came from.
+ *
+ * Governance 5.4 is the reason this component exists in this shape: "Any website
+ * search, semantic discovery, or retrieval tools assist cross-terminology
+ * navigation and help visitors locate curated records—they do not generate
+ * personalized medical advice, diagnosis, or treatment recommendations."
+ *
+ * That disclaimer is visible HERE, not only in the model's system prompt where a
+ * reader cannot see it. It was previously a governance gap: the rule reached the
+ * model but never reached the person.
+ */
+
+const SUGGESTIONS = [
+  'how does Agni relate to digestive fire?',
+  'what does the evidence say about herbal oils for knee osteoarthritis?',
+  'what is Prakriti stratified by, and how is it validated?',
+  'how do UK practitioners position themselves in NCD care?',
+];
+---
+
+<section class="rounded-2xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+  <div class="mb-4">
+    <h2 class="serif text-2xl font-bold text-ink dark:text-white">Ask the library</h2>
+    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+      A grounded answer, drawn only from the records below it. Every claim carries the citation of the
+      record it came from — if the collection cannot answer the question, it says so.
+    </p>
+  </div>
+
+  <!-- Governance 5.4 — visible, not buried in a prompt the reader cannot see. -->
+  <p class="mb-4 rounded-lg border border-copper-200 bg-copper-50 px-4 py-3 text-xs text-copper-800 dark:border-copper-800 dark:bg-neutral-900 dark:text-copper-300">
+    <strong>This is a research tool, not a clinical one.</strong> It locates curated records and helps you
+    navigate between Sanskrit, practitioner and scientific terms. It does not give personalised medical
+    advice, diagnosis, or treatment recommendations — those belong with a qualified practitioner.
+  </p>
+
+  <form id="ask-form" class="flex flex-col gap-3 sm:flex-row">
+    <label for="ask-input" class="sr-only">Ask the library</label>
+    <input
+      id="ask-input"
+      type="search"
+      placeholder='Try "how does Agni relate to digestive fire?"'
+      autocomplete="off"
+      class="min-w-0 flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
+    />
+    <button
+      id="ask-submit"
+      type="submit"
+      class="rounded-lg bg-teal-800 px-6 py-2.5 font-bold text-white transition-colors hover:bg-teal-700 disabled:opacity-50"
+    >
+      Ask
+    </button>
+  </form>
+
+  <div class="mt-3 flex flex-wrap gap-2">
+    {SUGGESTIONS.map((s) => <button type="button" data-suggestion={s} class="rounded-full border border-teal-200 px-3 py-1 text-xs text-teal-800 hover:bg-teal-50 dark:border-neutral-600 dark:text-teal-300">{s}</button>)}
+  </div>
+
+  <div id="ask-status" class="mt-4 text-sm text-neutral-500 dark:text-neutral-400" role="status" aria-live="polite"></div>
+
+  <div id="ask-answer" class="mt-4 space-y-4" aria-live="polite"></div>
+
+  <div id="ask-sources" class="mt-5 space-y-2"></div>
+</section>
+
+<script is:inline>
+  const form = document.getElementById('ask-form');
+  const input = document.getElementById('ask-input');
+  const submit = document.getElementById('ask-submit');
+  const status = document.getElementById('ask-status');
+  const answer = document.getElementById('ask-answer');
+  const sources = document.getElementById('ask-sources');
+  const history = [];
+
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/\x26/g, '\x26amp;').replace(/\x3C/g, '\x26lt;')
+    .replace(/\x3E/g, '\x26gt;').replace(/\x22/g, '\x26quot;')
+    .replace(/\x27/g, '\x26\x2339;');
+
+  // Citations render as [n] in the answer and as a numbered list below, so a
+  // claim can always be traced to the record that supports it.
+  function linkify(text) {
+    return esc(text).replace(/\[(\d+)\]/g, (m, n) => {
+      const el = document.getElementById('ask-source-' + n);
+      const href = el && el.getAttribute('href');
+      return href
+        ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-800 hover:underline dark:text-teal-300">[${n}]</a>`
+        : `<span class="font-bold text-teal-800 dark:text-teal-300">[${n}]</span>`;
+    });
+  }
+
+  document.querySelectorAll('[data-suggestion]').forEach((b) =>
+    b.addEventListener('click', () => {
+      input.value = b.getAttribute('data-suggestion');
+      form.dispatchEvent(new Event('submit'));
+    }),
+  );
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+
+    submit.disabled = true;
+    status.textContent = 'Searching the collection…';
+    answer.innerHTML = '';
+    sources.innerHTML = '';
+
+    try {
+      const res = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q, history }),
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        status.textContent = '';
+        answer.innerHTML = `<p class="whitespace-pre-wrap rounded-lg bg-cream p-4 text-ink dark:bg-neutral-900 dark:text-white">${linkify(data.answer)}</p>`;
+        renderSources(data.sources || []);
+        history.push({ question: q, answer: data.answer });
+        if (history.length > 4) history.shift();
+      } else {
+        // A generation failure still returns the matched records, so say what
+        // happened and show them rather than leaving a blank panel.
+        status.textContent = data.error || 'Something went wrong.';
+        renderSources(data.sources || []);
+      }
+    } catch (err) {
+      status.textContent = 'Could not reach the answer service: ' + err.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  function renderSources(list) {
+    if (!list.length) {
+      sources.innerHTML = '<p class="text-sm text-neutral-500 dark:text-neutral-400">No records in the collection match this question.</p>';
+      return;
+    }
+    sources.innerHTML =
+      `<h3 class="text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Records used (${list.length})</h3>` +
+      list.map((s) => {
+        const m = s.metadata || {};
+        const meta = [m.y, m.j].filter(Boolean).join(' · ');
+        return `<div class="flex gap-2 text-sm">
+          <span id="ask-ref-${s.cited}" class="font-bold text-teal-800 dark:text-teal-300">[${s.cited}]</span>
+          <div>
+            <a id="ask-source-${s.cited}" href="${esc(s.href || '#')}" target="_blank" rel="noopener noreferrer"
+               class="font-medium text-ink hover:text-teal-800 dark:text-white dark:hover:text-teal-300">${esc(s.title)}</a>
+            ${meta ? `<p class="text-xs text-neutral-500 dark:text-neutral-400">${esc(meta)}</p>` : ''}
+            ${typeof s.score === 'number' ? `<p class="text-xs text-neutral-400">relevance ${s.score.toFixed(2)}</p>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+  }
+</script>

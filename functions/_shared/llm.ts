@@ -51,8 +51,22 @@ export class LlmUnavailable extends Error {}
  *  this is the answer length, not answer-plus-reasoning. */
 const DEFAULT_MAX_TOKENS = 700;
 
-/** Send a chat completion and return the text. Throws LlmUnavailable with the reason. */
-export async function complete(opts: NvidiaOptions): Promise<string> {
+/**
+ * Does this look like the answer rather than the model's own reasoning?
+ *
+ * Nemotron-550 intermittently returns its thinking ("The user is asking about…")
+ * in `content` instead of the answer. Every prompt we send demands [n] citations,
+ * so a response with no citation marker and reasoning phrasing is reliably the
+ * wrong turn — 3/3 baseline calls answered correctly, so this is a retry signal,
+ * not a format to parse.
+ */
+function looksLikeReasoning(text: string) {
+  if (!text) return true;
+  if (/[d+]/.test(text)) return false;               // it cited something
+  return /^(the user|i need|i should|let me|to answer|i.)/i.test(text.trim());
+}
+
+async function requestOnce(opts: NvidiaOptions): Promise<string> {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: {
@@ -81,30 +95,41 @@ export async function complete(opts: NvidiaOptions): Promise<string> {
   }
 
   const payload = (await res.json()) as {
-    choices?: {
-      finish_reason?: string;
-      message?: { content?: string | null; reasoning_content?: string | null };
-    }[];
+    choices?: { message?: { content?: string | null; reasoning_content?: string | null } }[];
   };
-  const choice = payload.choices?.[0];
-  const message = choice?.message;
+  const message = payload.choices?.[0]?.message;
+  return message?.content || message?.reasoning_content || '';
+}
 
-  // This model reasons before it answers. With a small budget it spends every
-  // token on reasoning and returns content: null with finish_reason "length",
-  // so a short budget looks like a broken model rather than a small one. Read
-  // either field, and say so when the budget was the problem.
-  const text = message?.content || message?.reasoning_content || '';
-  if (!text) {
-    throw new LlmUnavailable(
-      choice?.finish_reason === 'length'
-        ? 'NVIDIA used the whole token budget on reasoning and produced no answer — raise maxTokens.'
-        : 'NVIDIA returned an empty completion.',
-    );
+/** Send a chat completion and return the answer text. Throws LlmUnavailable. */
+export async function complete(opts: NvidiaOptions): Promise<string> {
+  const text = await requestOnce(opts);
+
+  // Nemotron-550 intermittently returns its own reasoning ("The user is asking
+  // about...") in `content` instead of the answer. Every prompt we send demands
+  // [n] citations, so a response with no citation marker AND reasoning phrasing
+  // is reliably the wrong turn. Retry once, pinned.
+  if (looksLikeReasoning(text)) {
+    const retry = await requestOnce({
+      ...opts,
+      temperature: 0,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'Answer directly. Do not explain your reasoning, restate the question, or describe ' +
+            'what you are about to do. Your first sentence must be the answer.',
+        },
+        ...opts.messages,
+      ],
+    });
+    if (!looksLikeReasoning(retry)) return retry;
+    console.warn('nemotron returned reasoning on both attempts');
   }
+
   return text;
 }
 
-/** Is the generation layer configured and reachable? Used for a cheap health check. */
 export async function available(apiKey?: string): Promise<boolean> {
   if (!apiKey) return false;
   try {

@@ -97,8 +97,14 @@ const PILLAR_IMAGE: Record<string, string> = {
         </div>` : (c.impact ? `<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">${esc(c.impact)}</p>` : '')}
         <p class="mt-2 text-xs italic text-copper-700 dark:text-copper-300">${esc(c.provenance)}</p>
         ${c.reviewedByLabel ? `<p class="mt-1 text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">Editor reviewed</p>` : ''}
-        <a href="${esc(c.href)}" target="_blank" rel="noopener noreferrer"
-           class="mt-auto pt-3 text-sm font-bold text-teal-800 hover:underline dark:text-teal-300">${esc(c.cta)}</a>
+        <div class="mt-auto pt-3 flex flex-col gap-2">
+          <a href="${esc(c.href)}" target="_blank" rel="noopener noreferrer"
+             class="text-sm font-bold text-teal-800 hover:underline dark:text-teal-300">${esc(c.cta)}</a>
+          <button type="button" data-ask-card="${esc(c.title)}"
+                  class="rounded-lg border border-teal-800 px-4 py-2 text-xs font-bold text-teal-800 transition-colors hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300 dark:hover:bg-neutral-700">
+            ASK AI
+          </button>
+        </div>
       </article>`).join('');
     status.textContent = `${cards.length} editor pick${cards.length === 1 ? '' : 's'}`;
   }
@@ -147,7 +153,25 @@ const PILLAR_IMAGE: Record<string, string> = {
     render(cards);
   }
 
+  // Wire ASK AI buttons after hydration
+  function wireAskAi() {
+    document.querySelectorAll('[data-ask-card]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const title = btn.getAttribute('data-ask-card');
+        const askPanel = document.getElementById('ask-form');
+        const askInput = document.getElementById('ask-input');
+        if (askPanel && askInput) {
+          askInput.value = `Tell me about "${title}"`;
+          askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          askInput.focus();
+        }
+      });
+    });
+  }
+
   hydrate();
+  // Wire buttons after render
+  setTimeout(wireAskAi, 100);
 
   const prev = document.querySelector('[data-live-prev]');
   const next = document.querySelector('[data-live-next]');

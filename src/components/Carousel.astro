@@ -131,14 +131,23 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
                 <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">Editor reviewed</p>
               )}
 
-              <a
-                href={card.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex w-full items-center justify-center rounded-xl bg-teal-800 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-700"
-              >
-                {card.cta || 'View source'}
-              </a>
+              <div class="flex flex-col gap-2">
+                <a
+                  href={card.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex w-full items-center justify-center rounded-xl bg-teal-800 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-700"
+                >
+                  {card.cta || 'View source'}
+                </a>
+                <button
+                  type="button"
+                  data-ask-card={card.title}
+                  class="inline-flex w-full items-center justify-center rounded-xl border border-teal-800 px-4 py-2.5 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700"
+                >
+                  ASK AI
+                </button>
+              </div>
             </div>
           </div>
         </article>
@@ -163,6 +172,20 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
 </section>
 
 <script>
+  // ASK AI buttons on cards - scroll to AskPanel and pre-fill with article context
+  document.querySelectorAll('[data-ask-card]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const title = btn.getAttribute('data-ask-card');
+      const askPanel = document.getElementById('ask-form');
+      const askInput = document.getElementById('ask-input');
+      if (askPanel && askInput) {
+        askInput.value = `Tell me about "${title}"`;
+        askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        askInput.focus();
+      }
+    });
+  });
+
   // Initialise all carousels on the page.
   function initCarousels() {
     document.querySelectorAll('[data-carousel-track]').forEach((track) => {

@@ -151,6 +151,7 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
                 <button
                   type="button"
                   data-ask-card={card.title}
+                  data-ask-key={card.key}
                   class="inline-flex w-full items-center justify-center rounded-xl border border-teal-800 px-4 py-2.5 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700"
                 >
                   ASK AI
@@ -188,6 +189,9 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
       const askInput = document.getElementById('ask-input');
       if (askPanel && askInput) {
         askInput.value = `Tell me about "${title}"`;
+        // Record the clicked card's Zotero key so the answer can pin that exact
+        // record instead of answering from its semantic neighbours.
+        askInput.dataset.askKey = btn.getAttribute('data-ask-key') || '';
         askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
         askInput.focus();
       }

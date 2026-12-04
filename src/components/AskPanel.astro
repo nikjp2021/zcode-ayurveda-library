@@ -128,6 +128,11 @@ const SUGGESTIONS = [
     const q = input.value.trim();
     if (!q) return;
 
+    // Clear the pinned record: the key belongs to the question just asked, and
+    // keeping it would silently anchor every follow-up to the same paper.
+    const pinnedKey = input.dataset.askKey || '';
+    delete input.dataset.askKey;
+
     submit.disabled = true;
     submit.setAttribute('aria-busy', 'true');
     status.textContent = '';
@@ -139,7 +144,7 @@ const SUGGESTIONS = [
       const res = await fetch('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q, history }),
+        body: JSON.stringify({ question: q, history, key: pinnedKey }),
       });
       const data = await res.json();
 

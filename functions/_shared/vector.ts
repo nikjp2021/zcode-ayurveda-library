@@ -41,8 +41,22 @@ export interface VectorStore {
   readonly provider: 'zilliz' | 'vectorize';
   /** Highest topK a single query may request. */
   readonly maxTopK: number;
+  /** Most keys one getByKey call may fetch — Vectorize caps it at 20. */
+  readonly maxByIds: number;
   upsert(records: VectorRecord[]): Promise<void>;
   query(vector: number[], topK: number, filter?: Record<string, string>): Promise<VectorMatch[]>;
+  /**
+   * Fetch records by exact Zotero key, with no embedding involved.
+   *
+   * This exists because a card's ASK AI button must answer about *that* card:
+   * semantic search on a title retrieves papers about the same subject — a query
+   * for "A glimpse of Ayurveda – The forgotten history…" returns six other
+   * history-of-Ayurveda papers and not that paper itself. The clicked record has
+   * to be fetched by key and pinned as the first source.
+   *
+   * Scores are 1: these are exact matches, not similarity estimates.
+   */
+  getByKey(keys: string[]): Promise<VectorMatch[]>;
 }
 
 export class VectorStoreUnavailable extends Error {}
@@ -92,11 +106,17 @@ function zillizRequest(env: ZillizEnv, path: string, body: unknown) {
   });
 }
 
+/** A Zotero key is always [A-Za-z0-9]{8}; anything else is a malformed request. */
+export function isValidZoteroKey(key: string): boolean {
+  return /^[A-Za-z0-9]{8}$/.test(key);
+}
+
 function zillizStore(env: ZillizEnv): VectorStore {
   const collection = env.ZILLIZ_COLLECTION || 'goal_semantic';
   return {
     provider: 'zilliz',
     maxTopK: 16384,
+    maxByIds: 16384,
     async upsert(records) {
       // Milvus accepts up to 1000 rows per upsert call.
       for (let i = 0; i < records.length; i += 1000) {
@@ -121,20 +141,38 @@ function zillizStore(env: ZillizEnv): VectorStore {
       };
       if (filter) body.filter = filter;
       const payload = await zillizRequest(env, '/v2/vectordb/entities/search', body);
-      const rows = payload.data || [];
-      return rows.map((row: Record<string, unknown>) => {
-        const { id, distance, vector, ...meta } = row || {};
-        return {
-          id: String(meta.zkey ?? id ?? ''),
-          // Zilliz's COSINE `distance` is the similarity itself, not 1 minus it:
-          // verified by upserting a vector and searching for it, which returns
-          // distance 1.0. Pass it through unchanged.
-          score: typeof distance === 'number' ? distance : 0,
-          metadata: meta,
-        };
+      return zillizRowsToMatches(payload.data || []);
+    },
+    async getByKey(keys) {
+      // Only well-formed keys reach the filter: a Zotero key is [A-Za-z0-9]{8},
+      // so the filter expression cannot be broken out of.
+      const safe = keys.filter(isValidZoteroKey);
+      if (!safe.length) return [];
+      const payload = await zillizRequest(env, '/v2/vectordb/entities/query', {
+        collectionName: collection,
+        filter: `zkey in [${safe.map((k) => `"${k}"`).join(', ')}]`,
+        outputFields: ['*'],
+        limit: safe.length,
       });
+      return zillizRowsToMatches(payload.data || []);
     },
   };
+}
+
+/** Map a Zilliz row (search hit or query hit) to the shared VectorMatch shape. */
+function zillizRowsToMatches(rows: Record<string, unknown>[]) {
+  return rows.map((row) => {
+    const { id, distance, vector, ...meta } = row || {};
+    return {
+      id: String(meta.zkey ?? id ?? ''),
+      // Zilliz's COSINE `distance` is the similarity itself, not 1 minus it:
+      // verified by upserting a vector and searching for it, which returns
+      // distance 1.0. Pass it through unchanged. An exact key lookup has no
+      // distance at all, so those are pinned at 1 by the caller.
+      score: typeof distance === 'number' ? distance : 1,
+      metadata: meta,
+    };
+  });
 }
 
 function vectorizeStore(env: { VECTOR_INDEX?: VectorizeIndex }): VectorStore {
@@ -142,6 +180,7 @@ function vectorizeStore(env: { VECTOR_INDEX?: VectorizeIndex }): VectorStore {
   return {
     provider: 'vectorize',
     maxTopK: MAX_TOP_K_VECTORIZE,
+    maxByIds: MAX_TOP_K_VECTORIZE,
     async upsert(records) {
       await env.VECTOR_INDEX!.upsert(records as { id: string; values: number[] }[]);
     },
@@ -157,6 +196,23 @@ function vectorizeStore(env: { VECTOR_INDEX?: VectorizeIndex }): VectorStore {
         score: m.score,
         metadata: (m.metadata as Record<string, unknown>) || undefined,
       }));
+    },
+    async getByKey(keys) {
+      // getByIds is the binding's exact-fetch path; it caps at 20 ids, so chunk.
+      const safe = keys.filter(isValidZoteroKey);
+      const out: VectorMatch[] = [];
+      for (let i = 0; i < safe.length; i += MAX_TOP_K_VECTORIZE) {
+        const batch = safe.slice(i, i + MAX_TOP_K_VECTORIZE);
+        const rows = (await env.VECTOR_INDEX!.getByIds(batch)) || [];
+        out.push(
+          ...rows.map((m) => ({
+            id: m.id,
+            score: 1,
+            metadata: (m.metadata as Record<string, unknown>) || undefined,
+          })),
+        );
+      }
+      return out;
     },
   };
 }

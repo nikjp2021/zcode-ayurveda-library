@@ -100,13 +100,17 @@ const PILLAR_IMAGE: Record<string, string> = {
         <div class="mt-auto pt-3 flex flex-col gap-2">
           <a href="${esc(c.href)}" target="_blank" rel="noopener noreferrer"
              class="text-sm font-bold text-teal-800 hover:underline dark:text-teal-300">${esc(c.cta)}</a>
-          <button type="button" data-ask-card="${esc(c.title)}"
-                  class="rounded-lg border border-teal-800 px-4 py-2 text-xs font-bold text-teal-800 transition-colors hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300 dark:hover:bg-neutral-700">
+          <button type="button" data-ask-card="${esc(c.title)}" data-ask-key="${esc(c.key || '')}"
+                  class="inline-flex w-full items-center justify-center rounded-xl border border-teal-800 px-4 py-2.5 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300 dark:hover:bg-neutral-700">
             ASK AI
           </button>
         </div>
       </article>`).join('');
     status.textContent = `${cards.length} editor pick${cards.length === 1 ? '' : 's'}`;
+    // The cards above replaced the track's contents, so the ASK AI wiring has to
+    // be redone for them — not left to the one-shot call after load, which runs
+    // before the fetch resolves and left every hydrated card's button dead.
+    wireAskAi();
   }
 
   async function hydrate() {
@@ -153,15 +157,19 @@ const PILLAR_IMAGE: Record<string, string> = {
     render(cards);
   }
 
-  // Wire ASK AI buttons after hydration
+  // Wire ASK AI buttons. Called after the initial markup AND after every
+  // hydrate/render, because render() replaces the track's contents.
   function wireAskAi() {
     document.querySelectorAll('[data-ask-card]').forEach((btn) => {
+      if (btn.dataset.askWired) return;   // one listener per button, not per call
+      btn.dataset.askWired = '1';
       btn.addEventListener('click', () => {
         const title = btn.getAttribute('data-ask-card');
         const askPanel = document.getElementById('ask-form');
         const askInput = document.getElementById('ask-input');
         if (askPanel && askInput) {
           askInput.value = `Tell me about "${title}"`;
+          askInput.dataset.askKey = btn.getAttribute('data-ask-key') || '';
           askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
           askInput.focus();
         }
@@ -170,8 +178,7 @@ const PILLAR_IMAGE: Record<string, string> = {
   }
 
   hydrate();
-  // Wire buttons after render
-  setTimeout(wireAskAi, 100);
+  wireAskAi();
 
   const prev = document.querySelector('[data-live-prev]');
   const next = document.querySelector('[data-live-next]');

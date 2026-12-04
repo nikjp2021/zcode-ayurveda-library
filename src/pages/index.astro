@@ -21,7 +21,9 @@ const CONCEPT_MAP = [
 /** Build carousel cards from curated article records. */
 const cardsFor = (keys: PillarKey[], limit: number) =>
   byPillarKeys(keys).slice(0, limit).map((a) => ({
-    key: a.id,
+    // The Zotero key, so a card's ASK AI can pin this exact record; the slug is
+    // only a fallback for a record that has no synced counterpart yet.
+    key: a.zoteroKey || a.id,
     title: a.title,
     image: PILLARS[a.pillar].image,
     badge: a.institution ? 'Curated' : (a.year >= 2024 ? 'Recent' : 'Indexed'),
@@ -49,7 +51,7 @@ const pinnedCards = Array.from(pinsByKey.values())
     const article = ARTICLES.find((a) => a.id === pin.key || a.zoteroKey === pin.key);
     if (!article) return null;
     return {
-      key: article.id,
+      key: article.zoteroKey || article.id,
       title: pin.headline || article.title,
       image: PILLARS[article.pillar].image,
       badge: 'Editor pick',
@@ -118,7 +120,7 @@ const pinnedCards = Array.from(pinsByKey.values())
       title="Monthly Highlights"
       subtitle="Eight standout articles selected each month by the editorial board — two from each theme. Curated by humans; the technology only makes the selection discoverable."
       cards={monthlyHighlights.map((a) => ({
-        key: a.id,
+        key: a.zoteroKey || a.id,
         title: a.title,
         image: PILLARS[a.pillar].image,
         badge: PILLARS[a.pillar].short,

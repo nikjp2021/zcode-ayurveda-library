@@ -23,7 +23,7 @@
 import type { Env } from '../_shared/json';
 import { embed } from '../_shared/embed';
 import { json, preflight } from '../_shared/json';
-import { vectorStore } from '../_shared/vector';
+import { vectorStore, isValidZoteroKey } from '../_shared/vector';
 import { complete } from '../_shared/llm';
 
 const RETRIEVE_TOP_K = 6;
@@ -35,6 +35,18 @@ interface AskBody {
   question?: string;
   /** Follow-up turns. Each is { question, answer } from a previous call. */
   history?: { question: string; answer: string }[];
+  /**
+   * The Zotero key of the record a card's ASK AI button was clicked on.
+   *
+   * Without it the question is embedded and the top neighbours are used — which,
+   * for "Tell me about <title>", returns papers *about the same subject* rather
+   * than that paper: semantic search puts no premium on an exact title match
+   * (verified — a query for "A glimpse of Ayurveda – The forgotten history…"
+   * returns six other history-of-Ayurveda papers at 0.78–0.79 and not that
+   * paper itself). The pin makes the clicked record [1] and fills the remaining
+   * slots with neighbours, so a card's ASK AI answers about the card.
+   */
+  key?: string;
 }
 
 const SYSTEM = `You are the research desk for the Global Online Ayurveda Library, an open-access scholarly repository of Santhigram Foundation.
@@ -77,13 +89,25 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   try {
+    // The clicked record, when a card's ASK AI button sent its key. Validated
+    // here so the store's filter expression can never be handed a breakout.
+    const pinnedKey = typeof body?.key === 'string' && isValidZoteroKey(body.key) ? body.key : null;
+
     // 1. Embed — the same model that seeded the index.
     const { vectors } = await embed(env, [question]);
     const vector = vectors[0];
 
-    // 2. Retrieve.
+    // 2. Retrieve, with the pinned record first.
     const store = vectorStore(env);
-    const matches = await store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK));
+    const [pinned, neighbours] = await Promise.all([
+      pinnedKey ? store.getByKey([pinnedKey]) : Promise.resolve([]),
+      store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK)),
+    ]);
+    // The pinned record is de-duplicated out of the neighbours rather than
+    // filtered server-side: the filter field name differs per store (`zkey` on
+    // Zilliz, the bare id on Vectorize), and one duplicate row is cheaper than
+    // getting that wrong.
+    const matches = [...pinned, ...neighbours.filter((m) => m.id !== pinnedKey)].slice(0, RETRIEVE_TOP_K + 1);
     if (!matches.length) {
       return json({ ok: false, error: 'No records in the collection match this question.', sources: [] });
     }

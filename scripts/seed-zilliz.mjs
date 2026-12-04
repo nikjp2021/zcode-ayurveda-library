@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { zillizConfig as readZillizCredentials } from './zilliz-credentials.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -38,14 +39,9 @@ function cloudflareText() {
 }
 
 function zillizConfig() {
-  const text = readFileSync(path.resolve(ROOT, '../../Zlliz-Vector.env'), 'utf8');
-  const apiKey = /API\s*--\s*([0-9a-f]+)/.exec(text)?.[1] || process.env.ZILLIZ_API_KEY;
-  const host = /Public Endpoint\s*([^\s]+)/.exec(text)?.[1]?.replace(/:\d+$/, '') || process.env.ZILLIZ_HOST;
-  if (!apiKey || !host) {
-    console.error('Zilliz credentials not found in Zlliz-Vector.env (API / Public Endpoint).');
-    process.exit(1);
-  }
-  return { apiKey, host: host.replace(/\/$/, '') };
+  // Delegated to the shared parser so this and check-zilliz.mjs cannot drift on
+  // how the credential file is laid out.
+  return readZillizCredentials();
 }
 
 const argv = process.argv.slice(2);

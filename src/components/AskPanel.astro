@@ -63,6 +63,20 @@ const SUGGESTIONS = [
 
   <div id="ask-status" class="mt-4 text-sm text-neutral-500 dark:text-neutral-400" role="status" aria-live="polite"></div>
 
+  <!-- Loading state. An answer takes several seconds, and a reader deserves to
+       see that work is happening rather than a frozen panel. -->
+  <div id="ask-loading" class="mt-4 hidden" aria-hidden="true">
+    <div class="flex items-center gap-3">
+      <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-teal-200 border-t-teal-800"></span>
+      <span id="ask-stage" class="text-sm font-medium text-teal-800 dark:text-teal-300">Searching the collection…</span>
+    </div>
+    <div class="mt-3 space-y-2">
+      <div class="h-3 w-11/12 animate-pulse rounded bg-teal-100 dark:bg-neutral-700"></div>
+      <div class="h-3 w-full animate-pulse rounded bg-teal-100 dark:bg-neutral-700"></div>
+      <div class="h-3 w-4/5 animate-pulse rounded bg-teal-100 dark:bg-neutral-700"></div>
+    </div>
+  </div>
+
   <div id="ask-answer" class="mt-4 space-y-4" aria-live="polite"></div>
 
   <div id="ask-sources" class="mt-5 space-y-2"></div>
@@ -107,9 +121,11 @@ const SUGGESTIONS = [
     if (!q) return;
 
     submit.disabled = true;
-    status.textContent = 'Searching the collection…';
+    submit.setAttribute('aria-busy', 'true');
+    status.textContent = '';
     answer.innerHTML = '';
     sources.innerHTML = '';
+    showLoading('Searching the collection…');
 
     try {
       const res = await fetch('/api/ask', {
@@ -135,8 +151,38 @@ const SUGGESTIONS = [
       status.textContent = 'Could not reach the answer service: ' + err.message;
     } finally {
       submit.disabled = false;
+      submit.removeAttribute('aria-busy');
+      hideLoading();
     }
   });
+
+  const loading = document.getElementById('ask-loading');
+  const stage = document.getElementById('ask-stage');
+  let stageTimer = null;
+
+  /**
+   * The call is one round trip, so the stages are indicative rather than
+   * measured: embedding (~0.3s) and retrieval (~0.3s) are fast, generation is
+   * the 6-15s. Staging them keeps the panel alive during the long part without
+   * claiming a precision the endpoint does not have.
+   */
+  function showLoading(label) {
+    if (!loading) return;
+    loading.classList.remove('hidden');
+    if (stage) stage.textContent = label;
+    if (stageTimer) clearTimeout(stageTimer);
+    stageTimer = setTimeout(function () {
+      if (stage) stage.textContent = 'Reading the matching records…';
+    }, 1200);
+    setTimeout(function () {
+      if (stage) stage.textContent = 'Composing an answer with citations…';
+    }, 2400);
+  }
+
+  function hideLoading() {
+    if (loading) loading.classList.add('hidden');
+    if (stageTimer) clearTimeout(stageTimer);
+  }
 
   function renderSources(list) {
     if (!list.length) {

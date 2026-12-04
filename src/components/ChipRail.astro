@@ -1,8 +1,11 @@
 ---
 /*
- * GOAL Category Rail — the equivalent of GoRASA's ivory icon-chip rail above
- * the package carousels. Selecting a chip switches which editorial sections are
- * emphasised on the page (see home page for the switching behaviour).
+ * GOAL Category Rail — the switching layer above the home-page carousels.
+ *
+ * Pick a theme and the matching section comes forward. The rail is the "chips and
+ * cards, switching to explain" engagement the home page was asked for: it moves,
+ * it scrolls to what you picked, and it never deletes the other sections.
+ * "All" puts every pillar back on screen in order.
  */
 
 export interface Chip {
@@ -33,48 +36,133 @@ const { chips, targetId = 'chip-rail' } = Astro.props;
       role="tab"
       data-chip-value={chip.value}
       aria-selected={i === 0 ? 'true' : 'false'}
-      class={`group flex min-h-[64px] min-w-[72px] snap-start flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition-colors ${
+      class={`chip group relative flex min-h-[64px] min-w-[72px] snap-start flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition-colors duration-200 ${
         i === 0
-          ? 'border-teal-800 bg-teal-800 text-white shadow-md'
+          ? 'border-transparent bg-transparent text-white'
           : 'border-neutral-300 bg-white text-neutral-700 hover:border-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
       }`}
     >
-      <span class="text-[11px] font-bold uppercase leading-tight">{chip.label}</span>
-      {chip.hint && <span class="text-[10px] opacity-70">{chip.hint}</span>}
+      <span class="relative z-10 text-[11px] font-bold uppercase leading-tight">{chip.label}</span>
+      {chip.hint && <span class="relative z-10 text-[10px] opacity-70">{chip.hint}</span>}
     </button>
   ))}
 </div>
 
 <script>
-  // Switching behaviour: chips reorder/limit the sections below them.
+  /**
+   * The switching layer.
+   *
+   * It used to be an instant `hidden` toggle, which reads as "the chips don't
+   * work" — the content just blinked. Now the chosen section fades and lifts in,
+   * and a pill slides across the rail behind the active label, so the selection
+   * is felt rather than only seen. The rail also scrolls the chosen carousel into
+   * view instead of making the reader hunt for it.
+   *
+   * Nothing is deleted: every section stays in the DOM, and "All" restores them
+   * all in pillar order.
+   */
   function initChips() {
     const rail = document.getElementById('chip-rail');
     if (!rail) return;
     const buttons = Array.from(rail.querySelectorAll('[data-chip-value]')) as HTMLElement[];
+    const sections = Array.from(document.querySelectorAll('[data-section-pillar]')) as HTMLElement[];
+    if (!buttons.length) return;
 
-    const apply = (value: string) => {
-      document.querySelectorAll('[data-section-pillar]').forEach((section) => {
-        const owns = section.getAttribute('data-section-pillar');
-        const show = value === 'all' || owns === value || owns === 'cross';
-        (section as HTMLElement).classList.toggle('hidden', !show);
-      });
-      // Keep the rail's own state in sync.
+    const PILL_OFFSET = 4; // matches the rail's p-2
+    const pill = document.createElement('span');
+    pill.setAttribute('aria-hidden', 'true');
+    pill.style.position = 'absolute';
+    pill.style.top = PILL_OFFSET + 'px';
+    pill.style.bottom = PILL_OFFSET + 'px';
+    pill.style.left = '0';
+    pill.style.width = '0';
+    pill.style.borderRadius = '0.75rem';
+    pill.style.background = '#00737a';
+    pill.style.transition =
+      'transform 380ms cubic-bezier(0.4, 0, 0.2, 1), width 380ms cubic-bezier(0.4, 0, 0.2, 1)';
+    pill.style.zIndex = '0';
+    pill.style.pointerEvents = 'none';
+    rail.appendChild(pill);
+
+    function movePill(btn: HTMLElement) {
+      const r = btn.getBoundingClientRect();
+      const rr = rail.getBoundingClientRect();
+      pill.style.width = r.width + 'px';
+      pill.style.transform = 'translateX(' + (r.left - rr.left + rail.scrollLeft - PILL_OFFSET) + 'px)';
+    }
+
+    function paint(active: HTMLElement) {
       buttons.forEach((b) => {
-        const on = b.getAttribute('data-chip-value') === value;
+        const on = b === active;
         b.setAttribute('aria-selected', String(on));
-        b.classList.toggle('border-teal-800', on);
-        b.classList.toggle('bg-teal-800', on);
+        b.classList.toggle('border-transparent', on);
+        b.classList.toggle('bg-transparent', on);
         b.classList.toggle('text-white', on);
         b.classList.toggle('shadow-md', on);
         b.classList.toggle('border-neutral-300', !on);
         b.classList.toggle('bg-white', !on);
         b.classList.toggle('dark:bg-neutral-800', !on);
       });
-    };
+      movePill(active);
+    }
+
+    const FADE = 220;
+
+    /** Sections share their wrapper, so a pillar and its cross cards fade as one. */
+    function wrappersOf(list: HTMLElement[]): HTMLElement[] {
+      const seen = new Set<HTMLElement>();
+      const out: HTMLElement[] = [];
+      for (const s of list) {
+        const w = s.parentElement;
+        if (!w || seen.has(w)) continue;
+        seen.add(w);
+        out.push(w);
+      }
+      return out;
+    }
+
+    function apply(value: string) {
+      const wanted = sections.filter((s) => {
+        const owns = s.getAttribute('data-section-pillar');
+        return value === 'all' || owns === value || owns === 'cross';
+      });
+
+      sections.forEach((s) => s.classList.toggle('hidden', wanted.indexOf(s) < 0));
+
+      wrappersOf(wanted).forEach((w, i) => {
+        const delay = i * 60;
+        w.style.transition = 'opacity ' + FADE + 'ms ease ' + delay + 'ms, transform ' + FADE + 'ms ease ' + delay + 'ms';
+        w.style.opacity = '0';
+        w.style.transform = 'translateY(10px)';
+        window.setTimeout(() => {
+          w.style.opacity = '1';
+          w.style.transform = 'translateY(0)';
+        }, 40 + delay);
+      });
+
+      // Bring the chosen theme into view rather than leaving the reader to hunt.
+      if (value !== 'all') {
+        const target = sections.find((s) => s.getAttribute('data-section-pillar') === value);
+        if (target) {
+          const top = target.getBoundingClientRect().top + window.scrollY - 120;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      }
+    }
 
     buttons.forEach((b) =>
-      b.addEventListener('click', () => apply(b.getAttribute('data-chip-value') || 'all'))
+      b.addEventListener('click', () => {
+        paint(b);
+        apply(b.getAttribute('data-chip-value') || 'all');
+      }),
     );
+
+    // Settle the pill once layout is known, and keep it honest on resize.
+    window.setTimeout(() => paint(buttons[0]), 60);
+    window.addEventListener('resize', () => {
+      const active = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      movePill(active);
+    });
   }
 
   if (document.readyState === 'loading') {

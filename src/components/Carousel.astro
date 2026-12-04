@@ -18,6 +18,10 @@ export interface Card {
   provenance?: string;
   /** Curator-written impact line. */
   impact?: string;
+  /** AI-drafted "what this record found" block. */
+  findings?: string;
+  /** Label of the editor who reviewed it; absent means still a draft. */
+  reviewedByLabel?: string;
   href: string;
   cta?: string;
 }
@@ -72,7 +76,7 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
     >
       {cards.map((card, i) => (
         <article
-          class="group flex w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-teal-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800"
+          class="group flex h-[22rem] w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-teal-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800"
           data-carousel-item={id}
         >
           {card.image && (
@@ -100,21 +104,29 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
               ))}
             </div>
 
-            <h3 class="serif text-lg font-bold leading-snug text-ink dark:text-white">
+            <h3 class="serif line-clamp-2 text-lg font-bold leading-snug text-ink dark:text-white">
               <a href={card.href} target="_blank" rel="noopener noreferrer" class="hover:text-teal-800 dark:hover:text-teal-300 transition-colors">
                 {card.title}
               </a>
             </h3>
 
-            {(card.impact || card.provenance) && (
+            {card.impact && (
+              <p class="mt-3 line-clamp-3 text-sm text-neutral-600 dark:text-neutral-300">{card.impact}</p>
+            )}
+
+            {card.provenance && (
+              <p class="mt-2 text-[11px] uppercase tracking-wide text-copper-500 dark:text-copper-300">{card.provenance}</p>
+            )}
+
+            {card.findings && (
               <div class="mt-3 border-l-2 border-copper-300 pl-3">
-                {card.impact && (
-                  <p class="line-clamp-3 text-sm text-neutral-600 dark:text-neutral-300">{card.impact}</p>
-                )}
-                {card.provenance && (
-                  <p class="mt-2 text-[11px] uppercase tracking-wide text-copper-500 dark:text-copper-300">{card.provenance}</p>
-                )}
+                <p data-clamp class="line-clamp-2 text-xs text-neutral-600 dark:text-neutral-300">{card.findings}</p>
+                <button type="button" data-more class="mt-0.5 text-xs font-bold text-teal-800 hover:underline dark:text-teal-300">More</button>
               </div>
+            )}
+
+            {card.reviewedByLabel && (
+              <p class="mt-2 text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">Editor reviewed</p>
             )}
 
             <div class="mt-auto pt-4">
@@ -152,9 +164,20 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
 <script>
   // Initialise all carousels on the page.
   function initCarousels() {
+    // More/Less is per-card, not per-track: bind it once for the whole page.
+    document.querySelectorAll('[data-more]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const body = btn.parentElement.querySelector('[data-clamp]');
+        if (!body) return;
+        const open = body.classList.toggle('line-clamp-2');
+        btn.textContent = open ? 'More' : 'Less';
+      });
+    });
+
     document.querySelectorAll('[data-carousel-track]').forEach((track) => {
       const id = track.getAttribute('data-carousel-track');
       const items = Array.from(track.querySelectorAll('[data-carousel-item]'));
+
       const dots = Array.from(document.querySelectorAll(`[data-carousel-dot="${id}"]`));
       const prev = document.querySelector(`[data-carousel-prev="${id}"]`);
       const next = document.querySelector(`[data-carousel-next="${id}"]`);

@@ -50,35 +50,44 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!key) return json({ error: 'A Zotero item key is required.' }, 400);
 
   try {
-    const store = vectorStore(env);
-
-    // Retrieve with the title rather than the key: the embedding space is over
-    // titles and abstracts, and a bare key says nothing about subject matter.
-    const keyDoc = await env.DB.prepare(`SELECT title FROM zotero_items WHERE zotero_key = ?`)
+    // Fetch the target record itself. It embeds its own title and takes the top
+    // match, which is whatever ELSE is similar — so a draft could be written from
+    // the wrong paper, and the failure message named the requested key.
+    const target = await env.DB.prepare(
+      `SELECT title, authors, year, publication, abstract
+         FROM zotero_items WHERE zotero_key = ?`,
+    )
       .bind(key)
-      .first<{ title: string | null }>();
-    const query = keyDoc?.title || key;
+      .first<{
+        title: string | null;
+        authors: string | null;
+        year: number | null;
+        publication: string | null;
+        abstract: string | null;
+      }>();
 
-    const { vectors: byTitle } = await embed(env, [query]);
-    const matches = await store.query(byTitle[0], Math.min(4, store.maxTopK));
-
-    if (!matches.length) {
-      return json({ error: `No records match ${key}.`, key });
+    if (!target || !target.title) {
+      return json({ error: `No record ${key} in the collection.`, key });
     }
-
-    const anchor = matches.find((m) => m.id === key) || matches[0];
-    const meta = anchor.metadata || {};
-
-    const full = String((meta.abstract as string) || '');
-    const fragment = String((meta.b as string) || '');
-    const abstract = (full.length > 400 ? full : fragment).slice(0, MAX_ABSTRACT_CHARS);
-
-    if (!abstract.trim()) {
+    if (!target.abstract || !target.abstract.trim()) {
       return json({
         error: `${key} has no abstract in the collection, so there is nothing to draft from.`,
         key,
       });
     }
+
+    const abstract = target.abstract.slice(0, MAX_ABSTRACT_CHARS);
+
+    // Neighbouring records are supporting context, never the subject: the draft
+    // describes THIS record, and the sources list shows what was nearby so the
+    // editor can check the retrieval was sane.
+    const store = vectorStore(env);
+    const { vectors } = await embed(env, [target.title]);
+    const matches = await store.query(vectors[0], Math.min(4, store.maxTopK));
+    const others = matches.filter((m) => m.id !== key);
+
+    const title = target.title;
+    const authors = (target.authors || '').split(', ').filter(Boolean).slice(0, 6).join(', ');
 
     const draft = await complete({
       apiKey: env.NVIDIA_API_KEY,
@@ -87,9 +96,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         {
           role: 'user',
           content:
-            `Title: ${String(meta.t || '')}\n` +
-            `Authors: ${String(meta.a || '')}\n` +
-            `Journal: ${String(meta.j || '')} ${meta.y ? `(${meta.y})` : ''}\n\n` +
+            `Title: ${title}\n` +
+            `Authors: ${authors}\n` +
+            `Journal: ${target.publication || ''} ${target.year ? `(${target.year})` : ''}\n\n` +
             `Abstract:\n${abstract}`,
         },
       ],
@@ -100,10 +109,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({
       key,
       draft,
-      title: String(meta.t || ''),
-      grounded: full.length > 400 ? 'full' : 'fragment',
-      // The citations the draft rests on, so the editor can check it.
-      sources: matches.map((m) => ({ id: m.id, title: m.metadata?.t, score: m.score })),
+      title,
+      grounded: target.abstract.length > 400 ? 'full' : 'fragment',
+      // What the retrieval found nearby, so the editor can see the draft sits in
+      // the right neighbourhood — these are not what it was written from.
+      sources: [key, ...others.map((m) => m.id)].map((id) => ({
+        id,
+        title: id === key ? title : matches.find((m) => m.id === id)?.metadata?.t,
+        score: id === key ? 1 : matches.find((m) => m.id === id)?.score,
+      })),
       draftedFor: session.email,
     });
   } catch (err) {

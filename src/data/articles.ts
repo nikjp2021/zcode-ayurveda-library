@@ -3,6 +3,12 @@
 // Each record carries the full citation, impact statement and (where given) institution,
 // exactly as documented. These are the real curated selections — not generated samples.
 
+// The drafted "what this record found" blocks, keyed by article id.
+// Written by scripts/goal-draft.mjs; reviewed by an editor in /admin.
+type Findings = Record<string, { text: string; grounded?: string; key?: string; reviewed?: boolean }>;
+import findingsRaw from "./findings.json";
+const findingsData = findingsRaw as Findings;
+
 export interface Article {
   id: string;
   pillar: PillarKey;
@@ -16,6 +22,10 @@ export interface Article {
   summary: string;
   impact: string;
   institution: string | null;
+  /** AI-drafted "what this record found" block, until an editor reviews it. */
+  findings?: string;
+  /** True once an editor has reviewed the draft, by editing or by ticking. */
+  reviewed?: boolean;
   // Governance 5.3 — searchable concepts, in all three registers so that
   // semantic discovery can bridge them.
   seoKeywords: string[];
@@ -79,7 +89,7 @@ export const SOURCE_CATEGORIES = [
   { key: 'media', name: 'Media, Books & Reference Resources', pillar: 'Across collections' },
 ] as const;
 
-export const ARTICLES: Article[] = [
+const CURATED: Article[] = [
   // ── Explore Ayurveda ──────────────────────────────────────────────
   {
     id: 'jaiswal-2017',
@@ -557,6 +567,19 @@ export const ARTICLES: Article[] = [
     seoKeywords: ['psychotropic metabolic syndrome', 'severe mental disorders', 'prospective pilot study', 'yoga intervention', 'metabolic outcomes', 'psychiatry integration'],
   },
 ];
+
+/**
+ * The drafted blocks, merged on by id.
+ *
+ * A drafted block is not a reviewed one: it carries no `reviewed` flag, so the card
+ * shows the text without the "Editor reviewed" tag until an editor ticks it. Both live
+ * in findings.json so a review is a one-line diff rather than a source edit.
+ */
+export const ARTICLES: Article[] = CURATED.map((a) => {
+  const draft = findingsData[a.id];
+  if (!draft) return a;
+  return { ...a, findings: draft.text, reviewed: draft.reviewed === true ? true : a.reviewed };
+});
 
 export const byPillar = (p: PillarKey) => ARTICLES.filter((a) => a.pillar === p);
 export const byId = (id: string) => ARTICLES.find((a) => a.id === id);

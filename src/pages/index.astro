@@ -28,6 +28,10 @@ const cardsFor = (keys: PillarKey[], limit: number) =>
     meta: [String(a.year), a.journal],
     provenance: a.institution || 'G.O.A.L. Editorial Team',
     impact: a.impact,
+        // Drafted from the record, unless an editor has reviewed it.
+        findings: a.findings,
+        // The tag is earned, so it is absent until an editor ticks it.
+        reviewedByLabel: a.reviewed ? 'Editor' : undefined,
     href: a.doi ? `https://doi.org/${a.doi}` : a.url,
     cta: a.doi ? 'View DOI' : 'View source',
   }));
@@ -121,6 +125,10 @@ const pinnedCards = Array.from(pinsByKey.values())
         meta: [String(a.year), a.journal],
         provenance: a.institution || 'G.O.A.L. Editorial Team',
         impact: a.impact,
+        // Drafted from the record, unless an editor has reviewed it.
+        findings: a.findings,
+        // The tag is earned, so it is absent until an editor ticks it.
+        reviewedByLabel: a.reviewed ? 'Editor' : undefined,
         href: a.doi ? `https://doi.org/${a.doi}` : a.url,
         cta: a.doi ? 'View DOI' : 'View source',
       }))}

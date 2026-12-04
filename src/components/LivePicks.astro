@@ -51,11 +51,11 @@ const PILLAR_IMAGE: Record<string, string> = {
       class="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scroll-smooth"
       role="region" aria-label="Editorial picks">
       {cards.map((c) => (
-        <article class="group flex w-[240px] shrink-0 snap-start flex-col rounded-[1.5rem] border border-teal-100 bg-white p-5 transition-shadow hover:shadow-lg sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800">
+        <article class="group flex h-[22rem] w-[240px] shrink-0 snap-start flex-col rounded-[1.5rem] border border-teal-100 bg-white p-5 transition-shadow hover:shadow-lg sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800">
           <a href={c.href} target="_blank" rel="noopener noreferrer" class="block">
             <img src={c.image || PILLAR_IMAGE.explore} alt="" loading="lazy" class="h-32 w-full rounded-[1rem] object-cover" />
           </a>
-          <h3 class="serif mt-4 text-base font-bold leading-snug text-ink dark:text-white">{c.title}</h3>
+          <h3 class="serif mt-4 line-clamp-2 text-base font-bold leading-snug text-ink dark:text-white">{c.title}</h3>
         </article>
       ))}
     </div>
@@ -74,13 +74,26 @@ const PILLAR_IMAGE: Record<string, string> = {
   const track = document.getElementById('live-picks-track');
   const status = document.getElementById('live-picks-status');
 
+  /** Clamp keeps every card the same height; More expands just that one card. */
+  function wireMore(root) {
+    root.querySelectorAll('[data-more]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const body = btn.parentElement.querySelector('[data-clamp]');
+        if (!body) return;
+        const open = body.classList.toggle('line-clamp-3');
+        btn.textContent = open ? 'More' : 'Less';
+        btn.setAttribute('aria-expanded', String(!open));
+      });
+    });
+  }
+
   function render(cards) {
     if (!cards.length) {
       status.textContent = 'Nothing curated yet — an editor can pin items in /admin.';
       return;
     }
     track.innerHTML = cards.map((c) => `
-      <article class="group flex w-[240px] shrink-0 snap-start flex-col rounded-[1.5rem] border border-teal-100 bg-white p-5 transition-shadow hover:shadow-lg sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800">
+      <article class="group flex h-[22rem] w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-teal-100 bg-white p-5 transition-shadow hover:shadow-lg sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800">
         <a href="${esc(c.href)}" target="_blank" rel="noopener noreferrer" class="block" aria-label="${esc(c.title)}">
           <img src="${esc(c.image)}" alt="" loading="lazy" class="h-32 w-full rounded-[1rem] object-cover" />
         </a>
@@ -93,12 +106,17 @@ const PILLAR_IMAGE: Record<string, string> = {
         <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">${esc((c.meta || []).join(' \u2022 '))}</p>
         <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">${esc(c.impact)}</p>
         <p class="mt-2 text-xs italic text-copper-700 dark:text-copper-300">${esc(c.provenance)}</p>
-        ${c.findings ? `<p class="mt-2 border-l-2 border-teal-200 pl-3 text-sm text-neutral-600 dark:border-neutral-600 dark:text-neutral-300">${esc(c.findings)}</p>` : ''}
-        ${c.reviewedByLabel ? `<p class="mt-1 text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">Editor reviewed · ${esc(c.reviewedByLabel)}</p>` : ''}
+        ${c.findings ? `
+        <div class="mt-2 border-l-2 border-teal-200 pl-3 dark:border-neutral-600">
+          <p data-clamp class="line-clamp-3 text-sm text-neutral-600 dark:text-neutral-300">${esc(c.findings)}</p>
+          <button type="button" data-more class="mt-1 text-xs font-bold text-teal-800 hover:underline dark:text-teal-300">More</button>
+        </div>` : ''}
+        ${c.reviewedByLabel ? `<p class="mt-1 text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">Editor reviewed</p>` : ''}
         <a href="${esc(c.href)}" target="_blank" rel="noopener noreferrer"
            class="mt-auto pt-3 text-sm font-bold text-teal-800 hover:underline dark:text-teal-300">${esc(c.cta)}</a>
       </article>`).join('');
     status.textContent = `${cards.length} editor pick${cards.length === 1 ? '' : 's'}`;
+    wireMore(track);
   }
 
   async function hydrate() {
@@ -118,6 +136,7 @@ const PILLAR_IMAGE: Record<string, string> = {
       docs = (await res.json()).docs || [];
     } catch {
       status.textContent = `${pins.length} pinned item(s) — the record index is unavailable, so previews are limited.`;
+    wireMore(track);
       return;
     }
 

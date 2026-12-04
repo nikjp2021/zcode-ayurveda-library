@@ -1,0 +1,112 @@
+{
+  "jaiswal-2017": {
+    "text": "The review outlines the historical development and fundamental principles of Ayurveda to promote deeper understanding among scholars, researchers, and practitioners [1]. It describes the theoretical doctrines of Ayurveda as a traditional system of medicine and identifies the lack of understanding of differences and similarities between systems as a major hurdle to convergence [1]. The authors suggest that integrating knowledge from different traditional systems could open new avenues for herbal drug discovery [1].",
+    "grounded": "full",
+    "key": "UU9LIXAL"
+  },
+  "dave-2024": {
+    "text": "Sushruta, a 600 BCE surgeon from Kashi, India, established foundational surgical principles in the Sushruta Samhita that predate Hippocrates and Galen. This review article documents his contributions to plastic and reconstructive procedures, pathology, anatomy, and surgical management. The text highlights Sushruta’s emphasis on cleanliness, cadaver dissection, and early anesthetic practices. The authors conclude that his work maintains an enduring impact on modern surgical science. [1]",
+    "grounded": "full",
+    "key": "HTSTBYCT"
+  },
+  "zysk-2026": {
+    "text": "The study finds that a unique gentle dissection method described in twelfth-century Salernitan Latin medical treatises likely originates from the Suśrutasaṃhitā, an ancient Indian medical text, rather than from Galen as traditionally attributed in European literature [1]. Through critical comparison of Sanskrit manuscript lineages — including older Nepalese manuscripts, the Aṣṭāṅgasaṃgraha, and later vulgate editions — the analysis traces linguistic and content changes in the dissection passage over time [1]. The paper proposes a transmission route from South Asia to Europe via Arabic translations of ayurvedic texts in Baghdad, linking the South Asian and Salernitan dissection techniques [1].",
+    "grounded": "full",
+    "key": "LJQ43YY8"
+  },
+  "vasseur-2025": {
+    "text": "The paper conducts a comparative philosophical analysis of Āyurvedic ethics and the four-principle framework of Western biomedical ethics (Beauchamp and Childress) [1]. It finds that both traditions share the principles of beneficence and non-maleficence, but diverge significantly in their conceptions of autonomy and justice. The authors argue that autonomy and justice are not culturally neutral principles, challenging assumptions of a universal bioethical framework. The analysis draws on classical Āyurvedic texts and contemporary bioethical literature. No empirical population or clinical outcomes are reported.",
+    "grounded": "full",
+    "key": "CNMGGZVA"
+  },
+  "chattopadhyay-2022": {
+    "text": "The systematic review of 199 randomized controlled",
+    "grounded": "full",
+    "key": "45AGRNJM"
+  },
+  "tiemtad-2026": {
+    "text": "High-dose Bacopa monnieri (≥600 mg/day) significantly improved working memory compared to low-dose Bacopa, high- and low-dose Ginkgo biloba, and placebo in a network meta-analysis of 29 randomized controlled trials involving 2107 healthy adults [1]. The surface under the cumulative ranking curve (SUCRA) of 100% supported high-dose Bacopa as the top-ranked intervention for working memory. High-dose Bacopa also demonstrated significantly greater benefits for short-term memory, while low-dose Bacopa outperformed low-dose Ginkgo and placebo for delayed memory. No significant differences were observed across interventions for sustained attention, selective attention, or processing speed. The authors note that the absence of direct head-to-head comparisons limits the strength of the evidence.",
+    "grounded": "full",
+    "key": "S6228Z2F"
+  },
+  "jeitler-2021": {
+    "text": "Ayurvedic nutritional therapy produced a significantly greater reduction in IBS symptom severity (IBS‑SSS) after 3 months compared with conventional nutritional therapy that included a low‑FODMAP diet. In this randomized controlled trial, 69 patients with IBS were allocated to Ayurvedic (n = 35) or conventional (n = 34) nutritional therapy and assessed at baseline, 1, 3, and 6 months. The estimated marginal mean IBS‑SSS reduction was 123.8 (95 % CI 92.8–154.9) for the Ayurvedic group versus 72.7 (95 % CI 38.8–106.7) for the conventional group, with a between‑group difference of 51.1 (95 % CI 3.8–98.5, p = 0.035). No significant group differences were observed for secondary outcomes including stress (CPSS), anxiety and depression (HADS), well‑being (WHO‑5), or IBS‑specific quality of life (IBS‑QOL). No serious adverse events occurred in either group [1].",
+    "grounded": "full",
+    "key": "9JJFRU95"
+  },
+  "kessler-2022": {
+    "text": "The user wants an editorial note for a research library, 3-5 sentences, citing as [1]. Must only report what the record contains: design, population, finding. No medical advice, no prescription, no dosage. No preamble, no \"this record examines\". Start with the finding. Plain language but keep technical terms: \"Rasna Saptaka Kashaya\", \"PAC-QOL\", \"double-dummy\". However, the abstract does not mention those terms. The abstract mentions \"Ayurveda\", \"conventional care\", \"WOMAC Index\", \"RBF network\", \"CHAID\", \"CART\", \"C5.0\", \"adaptive boosting\". The user says keep technical term where it matters: \"Rasna Saptaka Kashaya\", \"PAC-QOL\", \"double-dummy\". But those are not in the abstract. Should I include them? The instruction: \"Plain language, but keep the technical term where it matters: 'Rasna Saptaka Kashaya', 'PAC-QOL', 'double-dummy'.\" This seems like a generic instruction for other records. For this record, those terms are not present. So I should not invent them. I should only use terms from the record. The record mentions \"Ayurveda\", \"conventional care\", \"WOMAC Index\", \"RBF network\", \"CHAID\", \"CART\", \"C5.0\", \"adaptive boosting\". I'll use those.\n\nWe need 3-5 sentences. Start with the finding. The finding: The RBF network implicated therapy arm and baseline WOMAC subscales as most important variables for significant between-group differences in WOMAC Index from baseline to 12 weeks in favor of Ayurveda. Also, Ayurveda patients with functional limitations >60 and pain >25 at baseline showed greatest improvements (mean 107.8 ± 27.4). C5.0 model with nine predictors had predictive accuracy 89.4% for change >10, rising to 98% with adaptive boosting. Also, nutritional supplements not significant.\n\nDesign: randomized controlled trial, secondary analyses, 151 patients (Ayurveda n=77, conventional n=74), intention-to-treat, multiple statistical approaches.\n\nPopulation: knee OA patients.\n\nWe need to cite as [1].\n\nWrite 3-5 sentences. Let's craft:\n\nSentence 1: In a secondary analysis of a randomized controlled trial of 151 knee osteoarthritis patients (77 Ayurveda, 74 conventional care), the therapy arm and baseline WOMAC Index subscales emerged as the most important predictors of significant between-group differences in WOMAC improvement at 12 weeks favoring Ayurveda. (That's finding and design/population)\n\nSentence 2: Patients in the Ayurveda group with baseline functional limitations above 60 points and pain above 25 points showed the largest mean improvement (107.8 ± 27.4). (Finding)\n\nSentence 3: A C5.0 model with nine predictors achieved 89.4% accuracy in predicting a WOMAC change greater than 10 points, which increased to 98% with adaptive boosting. (Finding)\n\nSentence 4: Nutritional supplement intake in the Ayurveda group did not significantly influence WOMAC changes. (Finding)\n\nSentence 5: The analyses used generalized linear models, radial basis function networks, exhausted CHAID, classification and regression trees, and C5.0 with adaptive boosting under intention-to-treat. (Design)\n\nThat's 5 sentences. Good.\n\nCheck rules: Only what record contains. No medical advice. No preamble. Start with finding. Plain language but keep technical terms: \"WOMAC Index\", \"RBF network\", \"CHAID\", \"CART\", \"C5.0\", \"adaptive boosting\". The user also said keep \"Rasna Saptaka Kashaya\", \"PAC-QOL\", \"double-dummy\" where it matters. Not in record, so omit.\n\nCite as [1] at end? The instruction: \"Cite the record as [1].\" Usually at end of note. Could put [1] at end of note",
+    "grounded": "full",
+    "key": "DPR85SJS"
+  },
+  "furst-2011": {
+    "text": "This double-blind, randomized, double-dummy, placebo-controlled pilot trial compared classic Ayurvedic medicine, methotrexate, and their combination in 43 seropositive rheumatoid arthritis patients over 36 weeks. All three treatment groups showed approximately equivalent efficacy on Disease Activity Score (DAS28-CRP) and ACR20/50/70 response rates, with no statistically significant differences among groups. ACR20 response rates were 86% for methotrexate alone, 100% for Ayurveda alone, and 82% for the combination, while DAS28-CRP improvements were -2.4, -1.7, and -2.4 respectively. Adverse events were numerically fewer in the Ayurveda-only group (112) compared to methotrexate (174) and combination (176) groups, though differences were not statistically significant. The study demonstrated feasibility of double-blind, placebo-controlled designs for individualized classic Ayurvedic versus allopathic treatment comparisons. [1]",
+    "grounded": "full",
+    "key": "BIXGKBNM"
+  },
+  "fauzi-2013": {
+    "text": "An in silico target prediction algorithm applied to chemical constituents of Traditional Chinese Medicine and Ayurvedic formulations linked the “tonifying and replenishing medicinal” class to hypoglycemic activity via Sodium-Glucose Transporters 1 and 2 and Protein Tyrosine Phosphatase, and Ayurvedic anticancer drugs to steroid-5-alpha-reductase 1 and 2 as primary targets and P-glycoprotein as a synergistic target [1]. GPBAR1 emerged as a shared predicted target for both medicinal classes, suggesting a metabolic influence [1]. The approach established multiple connections between predicted modes-of-action and existing experimental evidence [1].",
+    "grounded": "full",
+    "key": "94H4QCDL"
+  },
+  "yalamanchili-2017": {
+    "text": "Nine phytochemicals identified through ensemble docking of 570 compounds from 14 Ayurvedic plants — including acoric acid 1, three flavonoids, three coumarin derivatives, and one kava lactone — showed 50–60% inhibition of botulinum neurotoxin A light chain in an HPLC-based protease assay, versus 80–95% for positive controls NSC 84094 and CB7967495 [1]. The 14 plants were selected from a classical Ayurvedic text based on their frequency in formulations for six neuromuscular conditions resembling botulism [1]. Structures were docked into six BoNT/A light chain crystal structures using Maestro’s ensemble docking module before in vitro testing [1]. The record does not report clinical outcomes or human data [1].",
+    "grounded": "full",
+    "key": "RY3T6BNX"
+  },
+  "gilca-2015": {
+    "text": "The analysis of 183 Ayurvedic medicinal plants revealed a statistically significant global correspondence between predominant taste (rasa) and ethnopharmacological activities (karman) (Chi‑square p<0.05) [1]. Individual taste‑activity associations identified by Fisher exact test (p<0.05) showed bitter with 11 positive (lnOR 0.94–3.54) and 8 negative associations, sweet with 14 positive (lnOR 0.84–3.13) and 20 negative, pungent with 23 positive (lnOR 0.84–4.13) and 11 negative, astringent with 7 positive (lnOR 1.1",
+    "grounded": "full",
+    "key": "5TTJTAYE"
+  },
+  "tiwari-2017": {
+    "text": "Unsupervised clustering of phenotypic trait data from 147 healthy individuals of three extreme Prakriti types in a genetically homogeneous Western Indian population revealed three natural clusters corresponding to the three Prakriti classes [1]. Supervised machine learning models built on these traits classified individuals by Prakriti type in both the training set and an independent North Indian validation cohort [1]. The study demonstrates that Prakriti types form distinct, verifiable clusters within a multidimensional space of interrelated phenotypic attributes [1]. It provides a computational framework for predicting Prakriti classes from phenotypic data [1].",
+    "grounded": "full",
+    "key": "GE8UGSRJ"
+  },
+  "lankasena-2024": {
+    "text": "A convolutional neural network using the EfficientNet-B0 architecture achieved 96.16% validation accuracy in distinguishing five morphologically similar Bauhinia species when trained on an augmented dataset with a white background [1]. The study first compiled a list of 1,358 flowering medicinal plants used in Sri Lanka and identified 53 medicinal species commonly confused with 63 other plant species through literature review and questionnaire survey [1]. Researchers then developed and tested four CNN models to address misidentification risks among these confusing species [1]. The results demonstrate that CNN-based approaches can effectively reduce identification errors in medicinal plants with high morphological similarity [1].",
+    "grounded": "full",
+    "key": "UDW3SRUV"
+  },
+  "chattopadhyay-2023": {
+    "text": "A clinical guideline for Ayurvedic practitioners to manage type 2 diabetes in adults was systematically developed using the NICE manual, the GRADE approach, and the AGREE II instrument [1]. The process included a systematic review of Ayurvedic medicines’ effectiveness and safety, construction of an Evidence-to-Decision framework focused on glycemic control and adverse events, and consensus recommendations from a 17-member international Guideline Development Group [1]. The resulting guideline covers diagnosis, lifestyle modification, Ayurvedic medicine use, detection and referral for acute and chronic complications, and practical advice on driving, work, and fasting during religious or socio-cultural festivals [1].",
+    "grounded": "full",
+    "key": "DIWANLPY"
+  },
+  "sindhu-2026": {
+    "text": "Analysis of retrospective electronic medical records from two Ayurvedic centers covering 293 patients across five chronic conditions — cancer (n=36), oral mucositis (n=89), psoriasis (n=38), diabetes mellitus (n=65), and infertility (n=65) — found improvements in standardized outcome measures for all clinical areas [1]. In oncology, global quality of life increased 17%, functional scores rose 10%, and symptom burden dropped 48% [1]. For oral mucositis, 57.3% of patients receiving AGR achieved complete Grade 0 resolution at three weeks compared with 0% for PBMT [1]. Psoriasis patients showed 76.3% PASI improvement and 92.1% reported better quality of life, while 85",
+    "grounded": "full",
+    "key": "3RJJCRIG"
+  },
+  "shere-wolfe-2023": {
+    "text": "The user wants an editorial note for a research library, 3-5 sentences, citing the record as [1]. Must only report what the record contains: design, population, finding. No medical advice, no prescription, no dosage. No preamble, no \"this record examines\". Start with the finding. Plain language but keep technical terms where they matter: \"Rasna Saptaka Kashaya\", \"PAC-QOL\", \"double-dummy\". However, this record does not mention those terms. The record mentions \"Ayurveda-based dietary intervention and breath-coordinated mind-body practice\", \"PROMIS Global Health v1.2 (GH)\", \"PROMIS 29 v2.0\", \"Perceived Stress Scale (PSS)\". The user says keep technical term where it matters: \"Rasna Saptaka Kashaya\", \"PAC-QOL\", \"double-dummy\". But those are not in this record. So we should not include them. We must only use what the record contains. So we will mention the intervention as described: Ayurveda-based dietary intervention and breath-coordinated mind-body practice. Use the outcome measures: PROMIS GH, PROMIS 29, PSS. Report findings: improvements in GPH, GMH, fatigue, pain interference, social roles, etc. Also note feasibility: 19 enrolled, 84% completion. Design: prospective longitudinal single-center pilot study. Population: persons presenting for Lyme evaluation for symptoms attributed to Lyme disease. Findings: improvements over 12 months. Also note employment status effects, postinfectious state associated with improvement in anxiety and PSS. But keep to 3-5 sentences.\n\nWe must start with the finding. So first sentence: \"Over 12 months, participants showed significant improvements in general physical health (6.09 points, 95% CI 2.71–9.46) and general mental health (4.65 points, 95% CI 1.50–7.80) on the PROMIS Global Health scale.\" That's a finding. Then mention fatigue, pain interference, social roles improvements. Then mention design and population. Then mention feasibility. That's 4 sentences.\n\nWe must cite as [1] at the end of the note? The instruction: \"Cite the record as [1].\" Usually we put [1] at the end of the note. We'll include [1] at the end.\n\nNo preamble. No \"this record examines\". Start with finding.\n\nLet's craft:\n\n\"Over 12 months, participants showed significant improvements in general physical health (6.09 points, 95% CI 2.71–9.46) and general mental health (4.65 points, 95% CI 1.50–7.80) on the PROMIS Global Health scale. PROMIS-29 scores indicated the greatest gains in fatigue (−7.91, 95% CI −12.34 to −3.48), pain interference (−5.08, 95% CI −9.20 to −0.96), and ability to participate in social roles (7.48, 95% CI 3.21–11.75). The prospective single-center pilot study enrolled 19 adults presenting for Lyme evaluation with chronic postinfectious symptoms, of whom 84% completed the 12-month follow-up. The intervention consisted of two individual instructional sessions covering an Ayurveda-based dietary plan and breath-coordinated mind-body practice for home use. Employment status significantly influenced most outcome scores, while postinfectious state was associated with improvements in anxiety and perceived stress. [1]\"\n\nThat's 5 sentences. Good.\n\nCheck rules: Only what record contains. Yes. No medical advice. No prescription. No dosage. No preamble. Start with finding. Plain language but keep technical terms: \"PROMIS Global Health\", \"PROMIS-29\", \"Ayurveda-based dietary plan\", \"breath-coordinated mind-body practice\". The user said keep technical term where it matters: \"Rasna Saptaka Kashaya\", \"PAC-QOL\", \"double-d",
+    "grounded": "full",
+    "key": "LP6HNG2R"
+  },
+  "thottapillil-2021": {
+    "text": "The narrative review identifies a convergence between Ayurveda and modern biomedicine at a gut-centered view of diabetes management, proposing gastrointestinal-mediated glucose disposal as a unifying node for integrative strategies [1]. The authors correlate classical Ayurvedic principles with molecular pathophysiology using textual analysis and database searches across PubMed, Google Scholar, and ScienceDirect [1]. The article argues that an \"Ayurveda-Biology\" knowledge framework integrating patient-centered holistic principles with molecular approaches could yield multi-targeted, cost-effective management strategies for whole-body glucose homeostasis [1]. No clinical trial data or patient outcomes are reported.",
+    "grounded": "full",
+    "key": "XZLG4ECX"
+  },
+  "egwumba-2026": {
+    "text": "The study identified three key themes from semi-structured qualitative interviews with 17 UK-based Ayurvedic practitioners analysed thematically [1]. Practitioners viewed their role as complementary to Western medicine, providing holistic, individualised, and patient-centred care for non-communicable disease (NCD) management [1]. They reported structural barriers including limited integration, poor institutional support, and restricted patient access, alongside financial constraints such as high treatment costs, lack of NHS coverage, and import regulations [1]. Professional associations were described as vital for legal and regulatory guidance, continuous professional development, and supporting research to strengthen evidence and legitimacy [1].",
+    "grounded": "full",
+    "key": "QNEXV5J4"
+  },
+  "desai-2026": {
+    "text": "The virtual, group-based Ayurveda-Yoga education program was feasible to implement and highly acceptable to cancer patients, with 80.6% of 36 enrollees attending at least three of six weekly Zoom sessions [1]. In Zoom polls, 89% of respondents reported extreme satisfaction, 85% found the program extremely valuable, and 81% were extremely likely to recommend it [1]. Most participants strongly agreed the program helped them gain knowledge for healthy diet and lifestyle choices (88%), reduce stress (73%), manage symptoms (69%), and improve overall well-being (77%) [1]. Qualitative interviews with 20 participants highlighted increased daily mindfulness, healthier lifestyle behaviors, and use of self-care tools for stress and symptom management [1]. The authors conclude that the program model shows potential for",
+    "grounded": "full",
+    "key": "H4J63G6H"
+  },
+  "rao-2025": {
+    "text": "A Delphi study convened experts to develop consensus recommendations for key components of a combined Ayurvedic diet and yoga therapy (AY) program targeting weight management in women with polycystic ovary syndrome (PCOS) [1]. The study addressed heterogeneity in existing clinical trial designs by establishing a standardized framework for future AY program development [1]. The record reports the study aim and design; the abstract provided does not list the specific recommendations or consensus outcomes reached [1].",
+    "grounded": "full",
+    "key": "X4NU4Y2X"
+  },
+  "santhosh-2025": {
+    "text": "In a prospective single-arm pre-post pilot study of 29 outpatients with severe mental disorders and psychotropic-associated metabolic syndrome (NCEP‑ATP III criteria), a 45‑day Integrated Yoga and Ayurveda (IYA) regimen — Triphala choorna 6 g twice daily with warm water plus a 10‑minute yoga program — produced statistically significant reductions in body weight (p < 0.001), BMI (p < 0.001), total cholesterol (p < 0.05), and triglycerides (p < 0.05) among the 17 completers [1]. No adverse effects were reported and clinical assessment showed no worsening of psychotic symptoms over the intervention period [1]. The exploratory design and substantial attrition preclude definitive efficacy conclusions, but the data indicate IYA may be a safe adjuvant for metabolic syndrome in this population [",
+    "grounded": "full",
+    "key": "9XN2KL37"
+  }
+}

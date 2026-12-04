@@ -54,6 +54,17 @@ export interface ArchiveItem {
   year: number | null;
   /** 1-12 when the record's date carries a month, else null. */
   month: number | null;
+  /**
+   * When the item entered the library — Zotero's dateAdded. This is the WordPress
+   * "post date" axis: it reflects the curation timeline (2021-2026, 61 months)
+   * rather than when the literature was published, so an archive organised by it
+   * is browsable in a way the publication axis — which spans 1843-2027 across
+   * ~1,050 year-months — is not.
+   */
+  addedYear: number | null;
+  addedMonth: number | null;
+  /** True when an editor set this date by hand rather than Zotero. */
+  postDateOverridden?: boolean;
   pillar: PillarKey | null;
   journal: string;
   doi: string;
@@ -82,12 +93,18 @@ function toArchiveItem(raw: Record<string, unknown>): ArchiveItem | null {
 
   const pillar = PILLARS[raw.pillar as PillarKey] ? (raw.pillar as PillarKey) : null;
 
+  // dateAdded is ISO ("2022-09-06T04:43:01Z"); fall back to a bare date.
+  const added = String(raw.createdAt || raw.updatedAt || '');
+  const am = /^(\d{4})-(\d{2})/.exec(added);
+
   return {
     key,
     title: String(raw.title || 'Untitled record'),
     authors: Array.isArray(md.authors) ? (md.authors as string[]) : [],
     year,
     month,
+    addedYear: am ? Number(am[1]) : null,
+    addedMonth: am ? Number(am[2]) : null,
     pillar,
     journal: String(md.publication || ''),
     doi: String(md.doi || ''),
@@ -193,3 +210,56 @@ export const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
+// ── The post-date axis (Zotero dateAdded, admin-overridable) ──────────────
+//
+// Separate from the publication axis above on purpose: the two answer different
+// questions. "What was published in 2026" is research; "what entered the library
+// in March 2026" is curation, and is the WordPress-style archive.
+
+/** Admin-set overrides, applied at build time. Pulled from D1 by scripts/sync-dates.mjs. */
+const OVERRIDES_FILE = path.resolve(process.cwd(), 'src/data/archive-dates.json');
+let OVERRIDES: Record<string, string> = {};
+try {
+  if (existsSync(OVERRIDES_FILE)) OVERRIDES = JSON.parse(readFileSync(OVERRIDES_FILE, 'utf8'));
+} catch { /* no overrides yet — Zotero's dates stand */ }
+
+/** The post date an item is archived under: the override if one exists. */
+function postDateOf(item: ArchiveItem): { year: number | null; month: number | null; overridden: boolean } {
+  const override = OVERRIDES[item.key];
+  if (override) {
+    const m = /^(\d{4})-(\d{2})/.exec(override);
+    if (m) return { year: Number(m[1]), month: Number(m[2]), overridden: true };
+  }
+  return { year: item.addedYear, month: item.addedMonth, overridden: false };
+}
+
+export interface PostedItem extends ArchiveItem {
+  postYear: number | null;
+  postMonth: number | null;
+  postDateOverridden: boolean;
+}
+
+export const POSTED_ITEMS: PostedItem[] = ARCHIVE_ITEMS.map((item) => {
+  const d = postDateOf(item);
+  return { ...item, postYear: d.year, postMonth: d.month, postDateOverridden: d.overridden };
+});
+
+export const BY_POST_YEAR = new Map<number, PostedItem[]>();
+for (const item of POSTED_ITEMS) {
+  if (item.postYear == null) continue;
+  const list = BY_POST_YEAR.get(item.postYear);
+  if (list) list.push(item);
+  else BY_POST_YEAR.set(item.postYear, [item]);
+}
+
+/** Every year with items added, newest first — 2026 back to 2021 today. */
+export const POST_YEARS = [...BY_POST_YEAR.keys()].sort((a, b) => b - a);
+
+/** Months present in a post year, as 1-12, ascending. */
+export function monthsInPostYear(year: number): number[] {
+  const set = new Set<number>();
+  for (const item of BY_POST_YEAR.get(year) || []) if (item.postMonth != null) set.add(item.postMonth);
+  return [...set].sort((a, b) => a - b);
+}
+
+export const POSTED_COUNT = POSTED_ITEMS.filter((i) => i.postYear != null).length;

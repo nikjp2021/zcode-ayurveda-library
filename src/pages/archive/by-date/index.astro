@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  POSTED_COUNT, POST_YEARS, BY_POST_YEAR, POSTED_ITEMS,
+} from '../../../data/archive';
+
+/**
+ * The archive's other axis: by post date — when each record entered the library.
+ *
+ * Zotero's dateAdded, which is the record's creation date. This is the
+ * WordPress-style archive: it reflects the curation timeline (2021-2026, 61
+ * months) rather than when the literature was published, so a month always holds
+ * a meaningful number of items.
+ *
+ * The publication-year archive — /archive/2026/ and its months — is unchanged and
+ * remains the way to find literature; this is the way to see what was added when.
+ */
+
+const latest = POSTED_ITEMS.filter((i) => i.postMonth != null).slice(-12).reverse();
+const newest = POST_YEARS[0];
+const oldest = POST_YEARS[POST_YEARS.length - 1];
+const totalMonths = POST_YEARS.reduce((n, y) => n + (BY_POST_YEAR.get(y) || []).filter((i) => i.postMonth != null).length, 0);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+---
+
+<BaseLayout
+  title="Added to the library — Archive — G.O.A.L."
+  description={`Every record by the date it entered the collection. ${POSTED_COUNT.toLocaleString('en-US')} items, ${oldest} to ${newest}.`}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+      <a href="/archive/" class="hover:text-teal-800 dark:hover:text-teal-300">Archive</a>
+      <span class="mx-2">/</span>
+      <span class="text-ink dark:text-white">By date added</span>
+    </nav>
+
+    <header class="mb-10">
+      <h1 class="serif text-3xl md:text-4xl font-bold text-ink dark:text-white mb-4">Added to the library</h1>
+      <p class="max-w-3xl text-neutral-600 dark:text-neutral-300 leading-relaxed">
+        The same records, ordered by <strong>when they entered the collection</strong> rather than when they
+        were published — Zotero's own date for each record.
+        {POSTED_COUNT.toLocaleString('en-US')} items across {totalMonths} months, {oldest} to {newest}.
+        A curator can set a record's date by hand, so an item can be backdated to the month it belongs in.
+      </p>
+      <p class="mt-4 text-sm">
+        <a href="/archive/" class="font-bold text-teal-800 hover:underline dark:text-teal-300">
+          Browse by publication year instead →
+        </a>
+      </p>
+    </header>
+
+    <section class="mb-12">
+      <h2 class="serif text-2xl font-bold text-ink dark:text-white mb-5">By year added</h2>
+      <div class="space-y-6">
+        {POST_YEARS.map((year) => (
+          <div>
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">{year}</h3>
+            <div class="flex flex-wrap gap-2">
+              {MONTHS.map((name, i) => {
+                const m = i + 1;
+                const n = (BY_POST_YEAR.get(year) || []).filter((it) => it.postMonth === m).length;
+                if (!n) return null;
+                return (
+                  <a href={`/archive/by-date/${year}/${String(m).padStart(2, '0')}/`}
+                    class="rounded-full border border-teal-800 px-3 py-1 text-sm font-medium text-teal-800 hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300">
+                    {name}<span class="ml-1 text-xs text-neutral-400">{n}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2 class="serif text-2xl font-bold text-ink dark:text-white mb-5">Most recently added</h2>
+      <ul class="divide-y divide-teal-100 dark:divide-neutral-700">
+        {latest.map((it) => (
+          <li class="py-3">
+            <a href={it.doi ? `https://doi.org/${it.doi}` : (it.url || '#')} target="_blank" rel="noopener noreferrer"
+              class="group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <span class="serif font-bold text-ink group-hover:text-teal-800 dark:text-white dark:group-hover:text-teal-300">{it.title}</span>
+              <span class="shrink-0 text-sm text-neutral-500 dark:text-neutral-400">
+                added {it.postYear}-{String(it.postMonth).padStart(2, '0')}{it.postDateOverridden ? ' (set by an editor)' : ''}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

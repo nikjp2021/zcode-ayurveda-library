@@ -53,6 +53,16 @@ const EXCLUDED_TYPES = new Set(['attachment', 'note']);
 interface ZoteroItem {
   key: string;
   version: number;
+  /**
+   * The theme collection this item was fetched from, as a pillar slug.
+   *
+   * This used to be lost: fetchDelta collected items into a Map keyed by item
+   * key, discarding the collection it arrived from, so the mirror write hardcoded
+   * `null` on the claim that the pillar "is derived at build time". Nothing
+   * derives it — and the R2 index is rebuilt from this mirror, so a null pillar
+   * reaches the search index and the site. See docs/knowledge/04-traps.md.
+   */
+  pillar?: string;
   data: {
     itemType: string;
     title?: string;
@@ -110,10 +120,12 @@ async function zoteroRequest(env: Env, path: string) {
  * sync_cursor records — so a run only pulls what actually changed.
  */
 async function fetchDelta(env: Env, since: number): Promise<ZoteroItem[]> {
+  // Keyed by item key so an item in two collections is mirrored once, but each
+  // entry keeps the pillar of the collection it came from.
   const out = new Map<string, ZoteroItem>();
   let highVersion = since;
 
-  for (const { key } of THEME_COLLECTIONS) {
+  for (const { key, pillar } of THEME_COLLECTIONS) {
     let start = 0;
     for (;;) {
       const res = await zoteroRequest(
@@ -127,7 +139,10 @@ async function fetchDelta(env: Env, since: number): Promise<ZoteroItem[]> {
       const batch = (await res.json()) as ZoteroItem[];
       if (!Array.isArray(batch) || !batch.length) break;
       for (const item of batch) {
-        out.set(item.key, item); // an item in two collections arrives twice
+        // Later collections win an item that appears in more than one, matching
+        // scripts/sync-zotero.js, which writes one record per collection hit and
+        // lets the last conflict win.
+        out.set(item.key, { ...item, pillar });
       }
       if (batch.length < 100) break;
       start += 100;
@@ -261,7 +276,7 @@ async function run(env: Env): Promise<Record<string, unknown>> {
         yearOf(d),
         d.publicationTitle || '',
         (d.tags || []).map((t) => t.tag).join(', '),
-        null, // pillar is derived at build time from the source collection
+        item.pillar ?? null, // the theme collection it was fetched from
         d.DOI || '',
         d.url || '',
         d.abstractNote || '',
@@ -273,7 +288,9 @@ async function run(env: Env): Promise<Record<string, unknown>> {
        ON CONFLICT(zotero_key) DO UPDATE SET
          title=excluded.title, authors=excluded.authors, year=excluded.year,
          publication=excluded.publication, tags=excluded.tags, doi=excluded.doi,
-         url=excluded.url, abstract=excluded.abstract, updated_at=datetime('now')`,
+         url=excluded.url, abstract=excluded.abstract, updated_at=datetime('now'),
+         pillar=CASE WHEN excluded.pillar IS NOT NULL THEN excluded.pillar
+                     ELSE zotero_items.pillar END`,
     ).bind(...params).run();
     for (const item of batch) if (item.version > highVersion) highVersion = item.version;
   }

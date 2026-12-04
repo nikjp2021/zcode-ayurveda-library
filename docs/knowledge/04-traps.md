@@ -131,3 +131,94 @@ in place.
 
 **Catch:** `npm run preflight` reports `dist/` contents; a 6 MB `search-docs.json`
 in `dist/` means the upload step was skipped.
+
+## 11. The nightly sync dropped the pillar — armed, not yet fired
+
+**Symptom:** a record appears on the site but is missing from its theme, or
+`/api/semantic?pillar=explore` stops returning it. New items also stop being
+findable by theme entirely.
+
+**Cause:** `goal-zotero-sync` fetches each theme collection but collected the
+results into a `Map` keyed by item key, so the pillar it arrived with was
+discarded. The mirror write then hardcoded:
+
+```ts
+null, // pillar is derived at build time from the source collection
+```
+
+Nothing derives it. Step 3 of that worker rebuilds the R2 index **from the D1
+mirror**, so a null pillar flows straight into the index the site serves.
+
+The upsert made it worse: `ON CONFLICT(zotero_key) DO UPDATE SET` omitted
+`pillar`, so rows updated by a later run kept whatever pillar they had while
+freshly inserted rows got null — a mirror that is null for some records and not
+others, which is far harder to notice than one that is uniformly null.
+
+**State at 2026-12-04:** D1 has **zero** null pillars (evidence 5,934 / explore
+2,820 / integration 1,570 / innovation 1,075), so no new item has been inserted
+since the bug was deployed. `zotero.sync` has never written an audit-log entry,
+and `sync_cursor.last_run_at` is still the 00:49 manual setup — the 03:30 UTC cron
+has not completed a run that touched the mirror.
+
+**Catch:** the fix is in the repo but **not yet deployed**. Once deployed, verify
+with:
+
+```sql
+SELECT COUNT(*) FROM zotero_items WHERE pillar IS NULL;
+```
+
+**expected: 0.** A non-zero count means the worker is inserting without a pillar.
+
+## 12. The nightly cron order contradicts its own stated intent
+
+**Symptom:** a Zotero change re-embeds into Zilliz against the *previous* index.
+
+**Cause:** `workers/zotero-sync/wrangler.toml` says, correctly, "the re-indexer
+reads the index the sync worker writes, so sync must run first" — but the
+schedules are inverted: `goal-vector-sync` fires at **03:00 UTC** and
+`goal-zotero-sync` at **03:30**. So the re-indexer runs *before* the sync writes
+the index it is meant to read.
+
+Verified live: both crons exist (`vector-sync` `0 3 * * *`, `zotero-sync`
+`30 3 * * *`), and `vector.sync` **has** run — 16 audit entries, latest
+03:00:57 UTC — while `zotero.sync` has run zero times.
+
+**Catch:** either move zotero-sync to 03:00 and vector-sync to 03:30, or accept
+that the re-indexer lags one night. Do not leave the comment and the schedule
+disagreeing.
+
+## 13. The dashboard build command would fail, and your deploys bypass it
+
+**Symptom:** a Pages build started from the dashboard fails immediately, even
+though every direct `wrangler pages deploy` works.
+
+**Cause:** the project's build command is `npm run build:all`, which ends in
+`check:index` — and that check exits 1 when `public/data/search-docs.json` is
+absent. That file is **gitignored** (it is 6.6 MB of derived data), so it does not
+exist in a fresh clone and the build dies before syncing anything. It only passes
+locally because the file happens to be on disk.
+
+Your real deploys are `npx wrangler pages deploy dist` of a locally built `dist/`,
+which is why this has never bitten.
+
+**Catch:** either change the dashboard build command to `npm run build` (which does
+not need the index), or make `build:all` regenerate the index before checking it.
+Do not rely on the dashboard build until one of those is true.
+
+## 14. The D1 mirror and the R2 index have already diverged
+
+**Symptom:** theme counts differ between the admin's view and what visitors search.
+
+**Cause:** two catalogues grew apart. Measured 2026-12-04:
+
+| pillar | D1 mirror | shipped R2 index |
+|---|---|---|
+| evidence | 5,934 | 5,858 |
+| explore | 2,820 | 3,407 |
+| integration | 1,570 | 1,176 |
+| innovation | 1,075 | 958 |
+
+**Catch:** re-run `npm run build:search && npm run upload:index` to rebuild the
+index from the mirror, then re-check. If they still disagree, the mirror and the
+index were seeded from different data and one of them is the wrong source — decide
+which before reconciling.

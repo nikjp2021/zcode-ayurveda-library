@@ -106,10 +106,18 @@ import { curation } from '../data/pins';
 
         <!-- Mass text edit panel -->
         <div id="panel-text" class="hidden rounded-lg border border-copper-200 bg-cream p-4 dark:border-neutral-600 dark:bg-neutral-900">
-          <p class="mb-2 text-sm text-neutral-600 dark:text-neutral-300">
-            One record per line: <code class="font-mono text-xs">zoteroKey | headline | impact | pillar | addedBy</code>.
-            Edit and apply, or edit the export and re-apply.
-          </p>
+          <div class="mb-2 flex items-start justify-between gap-3">
+            <p class="text-sm text-neutral-600 dark:text-neutral-300">
+              One record per line: <code class="font-mono text-xs">zoteroKey | headline | impact | pillar | addedBy</code>.
+              Edit and apply, or edit the export and re-apply.
+            </p>
+            <!-- The panel could be opened but never closed: the toolbar button only ever
+                 removes `hidden`, so the only way out was switching the section tab. -->
+            <button id="mass-close" type="button" aria-label="Close the mass text editor"
+              class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-base font-bold leading-none text-neutral-600 transition-colors hover:border-teal-800 hover:bg-teal-800 hover:text-white dark:border-neutral-600 dark:text-neutral-300 dark:hover:border-teal-300 dark:hover:bg-teal-300 dark:hover:text-teal-900">
+              &times;
+            </button>
+          </div>
           <textarea id="mass-text" rows="8" class="w-full rounded-lg border border-teal-200 bg-white p-3 font-mono text-xs text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"></textarea>
           <div class="mt-2 flex gap-2">
             <button id="mass-apply" class="rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">Apply text</button>
@@ -119,10 +127,16 @@ import { curation } from '../data/pins';
 
         <!-- One-by-one editor -->
         <div id="panel-edit" class="hidden rounded-lg border border-teal-200 bg-cream p-4 dark:border-neutral-700 dark:bg-neutral-900">
-          <div class="mb-3 flex items-center justify-between">
+          <div class="mb-3 flex items-center justify-between gap-3">
             <h3 class="text-sm font-bold text-ink dark:text-white">Edit record — <span id="edit-key" class="font-mono text-xs"></span></h3>
-            <button id="edit-close" class="text-sm text-neutral-500 hover:text-ink dark:hover:text-white">Close</button>
+            <button id="edit-close" type="button" aria-label="Close the editor"
+              class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-base font-bold leading-none text-neutral-600 transition-colors hover:border-teal-800 hover:bg-teal-800 hover:text-white dark:border-neutral-600 dark:text-neutral-300 dark:hover:border-teal-300 dark:hover:bg-teal-300 dark:hover:text-teal-900">
+              &times;
+            </button>
           </div>
+          <!-- Why an editor for a record that has no editorial data yet is blank,
+               rather than looking like a bug. -->
+          <p id="edit-hint" class="mb-3 hidden rounded-lg border border-copper-200 bg-copper-50 px-3 py-2 text-xs text-copper-800 dark:border-copper-800 dark:bg-neutral-900 dark:text-copper-300"></p>
           <div class="grid gap-3 sm:grid-cols-2">
             <label class="text-sm">Headline
               <input id="edit-headline" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
@@ -159,6 +173,11 @@ import { curation } from '../data/pins';
           <button id="edit-apply" class="mt-3 rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">Apply to record</button>
         </div>
       </div>
+
+      <!-- Results -->
+      <div id="results" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+      </div><!-- /#section-search -->
 
       <!-- Users (admins only) -->
       <div id="panel-users" class="hidden rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
@@ -211,6 +230,16 @@ import { curation } from '../data/pins';
         <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           Every curation action is recorded with who did it and when, as the Editorial Governance document requires.
         </p>
+        <!-- A flat list of the last 100 rows is almost entirely sign-ins and
+             nightly-vector-sync runs, which buries the editorial actions the
+             governance rule actually cares about. Categorise and default to those. -->
+        <div class="mt-3 flex flex-wrap items-center gap-2" id="audit-filter">
+          <button type="button" data-audit-filter="curation" class="rounded-full bg-teal-800 px-3 py-1 text-xs font-bold text-white">Curation</button>
+          <button type="button" data-audit-filter="people" class="rounded-full border border-teal-800 px-3 py-1 text-xs font-bold text-teal-800 dark:text-teal-300">People</button>
+          <button type="button" data-audit-filter="system" class="rounded-full border border-neutral-300 px-3 py-1 text-xs font-bold text-neutral-600 dark:border-neutral-600 dark:text-neutral-300">System</button>
+          <button type="button" data-audit-filter="all" class="rounded-full border border-neutral-300 px-3 py-1 text-xs font-bold text-neutral-600 dark:border-neutral-600 dark:text-neutral-300">All</button>
+          <span id="audit-count" class="text-xs text-neutral-500 dark:text-neutral-400"></span>
+        </div>
         <div class="mt-4 max-h-96 overflow-y-auto">
           <table class="w-full text-left text-sm">
             <thead class="sticky top-0 border-b border-teal-200 bg-white text-xs uppercase tracking-wide text-neutral-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
@@ -221,9 +250,7 @@ import { curation } from '../data/pins';
         </div>
       </div>
 
-      <!-- Results -->
-      <div id="results" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
-      </div><!-- /#section-search -->
+
     </div>
   </div>
 </BaseLayout>
@@ -247,6 +274,10 @@ import { curation } from '../data/pins';
     selected: new Set<string>(),
     editing: null as string | null,
     users: [] as any[],
+    /** Audit rows as fetched, so the category filter re-renders without a refetch. */
+    audit: [] as any[],
+    /** Curation is what the governance rule asks the trail to prove. */
+    auditFilter: 'curation',
   };
 
   const $ = (id: string) => document.getElementById(id);
@@ -258,6 +289,7 @@ import { curation } from '../data/pins';
     selCount: $('sel-count'), save: $('save'), saveMsg: $('save-msg'),
     bulkPillar: $('bulk-pillar') as HTMLSelectElement,
     panelText: $('panel-text'), panelEdit: $('panel-edit'),
+    editHint: $('edit-hint'),
     massText: $('mass-text') as HTMLTextAreaElement, csv: $('csv') as HTMLInputElement,
     editKey: $('edit-key'), editHeadline: $('edit-headline') as HTMLInputElement,
     editImpact: $('edit-impact') as HTMLTextAreaElement,
@@ -268,6 +300,7 @@ import { curation } from '../data/pins';
     userbar: $('userbar'), meName: $('me-name'), meRole: $('me-role'), signout: $('signout'),
     panelUsers: $('panel-users'), panelAudit: $('panel-audit'), sectionSearch: $('section-search'),
     userRows: $('user-rows'), auditRows: $('audit-rows'), userMsg: $('user-msg'),
+    auditCount: $('audit-count'),
     userForm: $('user-form') as HTMLFormElement | null,
     uEmail: $('u-email') as HTMLInputElement, uName: $('u-name') as HTMLInputElement,
     uRole: $('u-role') as HTMLSelectElement, uPassword: $('u-password') as HTMLInputElement,
@@ -514,23 +547,66 @@ import { curation } from '../data/pins';
   }
 
   // ── audit trail ─────────────────────────────────────────────────
+  /**
+   * Bucket an action so the trail can be read. The governance rule cares about
+   * who changed what; sign-ins and nightly sync runs are operational noise that
+   * used to fill the whole panel.
+   */
+  function auditKind(action: string): 'curation' | 'people' | 'system' {
+    if (/^auth\./.test(action) || /^zotero\.sync$/.test(action) || /^(vector|zotero)\./.test(action)) return 'system';
+    if (/^user\./.test(action) || /^role\./.test(action)) return 'people';
+    return 'curation';
+  }
+
+  function renderAudit() {
+    const filter = state.auditFilter;
+    const entries = state.audit;
+    const shown = filter === 'all' ? entries : entries.filter((e) => auditKind(e.action) === filter);
+    const rows = shown.map((e: any) => `
+      <tr>
+        <td class="py-1.5 pr-3 text-xs text-neutral-500 dark:text-neutral-400">${escapeHtml(e.created_at)}</td>
+        <td class="py-1.5 pr-3 text-xs text-neutral-700 dark:text-neutral-300">${escapeHtml(e.actor)}</td>
+        <td class="py-1.5 pr-3 font-mono text-xs text-teal-800 dark:text-teal-300">${escapeHtml(e.action)}</td>
+        <td class="py-1.5 pr-3 font-mono text-xs text-neutral-600 dark:text-neutral-300">${escapeHtml(e.target || '—')}</td>
+        <td class="py-1.5 text-xs text-neutral-600 dark:text-neutral-300">${escapeHtml(e.detail || '')}</td>
+      </tr>`).join('');
+    els.auditRows!.innerHTML = rows || `<tr><td colspan="5" class="py-4 text-neutral-500">Nothing recorded in this category.</td></tr>`;
+    const counts = {
+      curation: entries.filter((e) => auditKind(e.action) === 'curation').length,
+      people: entries.filter((e) => auditKind(e.action) === 'people').length,
+      system: entries.filter((e) => auditKind(e.action) === 'system').length,
+    };
+    const label = { curation: 'curation', people: 'account', system: 'system' } as const;
+    els.auditCount!.textContent =
+      `${shown.length} shown · ${counts.curation} ${label.curation} · ${counts.people} ${label.people} · ${counts.system} ${label.system}`;
+  }
+
   async function loadAudit() {
     if (state.me?.role !== 'admin' && state.me?.role !== 'curator') return;
     try {
       const res = await api('/api/audit?limit=100');
       if (!res.ok) return;
       const data = await res.json();
-      const rows = (data.entries || []).map((e: any) => `
-        <tr>
-          <td class="py-1.5 pr-3 text-xs text-neutral-500 dark:text-neutral-400">${escapeHtml(e.created_at)}</td>
-          <td class="py-1.5 pr-3 text-xs text-neutral-700 dark:text-neutral-300">${escapeHtml(e.actor)}</td>
-          <td class="py-1.5 pr-3 font-mono text-xs text-teal-800 dark:text-teal-300">${escapeHtml(e.action)}</td>
-          <td class="py-1.5 pr-3 font-mono text-xs text-neutral-600 dark:text-neutral-300">${escapeHtml(e.target || '—')}</td>
-          <td class="py-1.5 text-xs text-neutral-600 dark:text-neutral-300">${escapeHtml(e.detail || '')}</td>
-        </tr>`).join('');
-      els.auditRows.innerHTML = rows || `<tr><td colspan="5" class="py-4 text-neutral-500">Nothing recorded yet.</td></tr>`;
+      state.audit = data.entries || [];
+      renderAudit();
     } catch { /* the audit panel is informational; ignore failures */ }
   }
+
+  document.querySelectorAll('[data-audit-filter]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.auditFilter = b.getAttribute('data-audit-filter') || 'curation';
+      document.querySelectorAll('[data-audit-filter]').forEach((o) => {
+        const on = o === b;
+        o.classList.toggle('bg-teal-800', on);
+        o.classList.toggle('text-white', on);
+        o.classList.toggle('border', !on);
+        o.classList.toggle('border-teal-800', !on);
+        o.classList.toggle('text-teal-800', !on);
+        o.classList.toggle('border-neutral-300', !on);
+        o.classList.toggle('text-neutral-600', !on);
+      });
+      renderAudit();
+    }));
 
   // ── search ──────────────────────────────────────────────────────
   function tokenize(text: string) {
@@ -685,15 +761,36 @@ import { curation } from '../data/pins';
 
   // ── one-by-one editor ───────────────────────────────────────────
   function openEditor(key: string) {
-    const pin = state.pins.get(key) || { key, addedAt: new Date().toISOString() };
+    const pin = state.pins.get(key);
     state.editing = key;
     els.editKey!.textContent = key;
-    els.editHeadline!.value = pin.headline || '';
-    els.editImpact!.value = pin.impact || '';
-    els.editPillar!.value = pin.pillar || '';
-    els.editNote!.value = pin.note || '';
-    els.editFindings!.value = pin.findings || '';
-    els.editReviewed!.checked = Boolean(pin.reviewedBy);
+
+    // A record with no pin has no editorial data yet, which used to present as
+    // an editor with every field blank and no explanation. The generated
+    // findings live only on pinned records, so an unpinned one needs saying:
+    // what is missing, and where its content actually comes from.
+    const doc = (state.index.docs as any[]).find((d) => d.i === key);
+    if (pin) {
+      els.editHint!.classList.add('hidden');
+      els.editHeadline!.value = pin.headline || '';
+      els.editImpact!.value = pin.impact || '';
+      els.editPillar!.value = pin.pillar || '';
+      els.editNote!.value = pin.note || '';
+      els.editFindings!.value = pin.findings || '';
+      els.editReviewed!.checked = Boolean(pin.reviewedBy);
+    } else {
+      els.editHint!.textContent =
+        `This record is not pinned, so it has no editorial data yet — the generated findings belong to ` +
+        `the pinned records. The impact field below is pre-filled from the record's abstract as a starting ` +
+        `point; pin it first if you want it to appear in the Editorial Picks carousel.`;
+      els.editHint!.classList.remove('hidden');
+      els.editHeadline!.value = '';
+      els.editImpact!.value = (doc && doc.b) || '';
+      els.editPillar!.value = (doc && doc.p) || '';
+      els.editNote!.value = '';
+      els.editFindings!.value = '';
+      els.editReviewed!.checked = false;
+    }
     els.panelEdit!.classList.remove('hidden');
   }
 
@@ -826,8 +923,12 @@ import { curation } from '../data/pins';
       });
       say(`${keys.length} set to ${pillar} (unsaved).`);
     } else if (action === 'clear') {
+      const n = keys.length;
       state.selected.clear();
       document.querySelectorAll('[data-select]').forEach((cb) => ((cb as HTMLInputElement).checked = false));
+      // Without a message, clicking Clear with nothing selected looks like a dead
+      // button — the same silent no-op the user reported.
+      say(n ? `Cleared ${n} selection${n === 1 ? '' : 's'}.` : 'Nothing was selected.');
     }
 
     syncSelection();
@@ -908,10 +1009,14 @@ import { curation } from '../data/pins';
     document.querySelectorAll('[data-panel]').forEach((b) =>
       b.addEventListener('click', () => {
         const target = b.getAttribute('data-panel');
-        els.panelText!.classList.toggle('hidden', target !== 'text');
-        if (target === 'text' && !els.panelText!.classList.contains('hidden')) els.massText!.value = exportText();
+        // Toggle rather than force-open: the same button re-clicked should close
+        // the panel it opened.
+        const willOpen = target === 'text' && els.panelText!.classList.contains('hidden');
+        els.panelText!.classList.toggle('hidden', !(target === 'text' && willOpen));
+        if (willOpen) els.massText!.value = exportText();
       })
     );
+    $('mass-close')!.addEventListener('click', () => els.panelText!.classList.add('hidden'));
     $('edit-close')!.addEventListener('click', () => els.panelEdit!.classList.add('hidden'));
     $('edit-apply')!.addEventListener('click', applyEditor);
     $('edit-draft')!.addEventListener('click', generateDraft);

@@ -93,6 +93,8 @@ const PILLAR_IMAGE: Record<string, string> = {
         <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">${esc((c.meta || []).join(' \u2022 '))}</p>
         <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">${esc(c.impact)}</p>
         <p class="mt-2 text-xs italic text-copper-700 dark:text-copper-300">${esc(c.provenance)}</p>
+        ${c.findings ? `<p class="mt-2 border-l-2 border-teal-200 pl-3 text-sm text-neutral-600 dark:border-neutral-600 dark:text-neutral-300">${esc(c.findings)}</p>` : ''}
+        ${c.reviewedByLabel ? `<p class="mt-1 text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">Editor reviewed · ${esc(c.reviewedByLabel)}</p>` : ''}
         <a href="${esc(c.href)}" target="_blank" rel="noopener noreferrer"
            class="mt-auto pt-3 text-sm font-bold text-teal-800 hover:underline dark:text-teal-300">${esc(c.cta)}</a>
       </article>`).join('');
@@ -132,6 +134,9 @@ const PILLAR_IMAGE: Record<string, string> = {
         meta: [doc.y || '', doc.j || ''].filter(Boolean),
         // A label, never the pinner's login — see functions/api/curation/load.ts.
         provenance: `Pinned by ${pin.addedByLabel || 'G.O.A.L. Editorial Team'}`,
+        findings: pin.findings,
+        // Only when earned: the editor edited the text or ticked the box.
+        reviewedByLabel: pin.reviewedByLabel,
         impact: pin.impact || doc.b || '',
         href: doc.d ? `https://doi.org/${doc.d}` : (doc.u || '#'),
         cta: doc.d ? 'View DOI' : 'View source',

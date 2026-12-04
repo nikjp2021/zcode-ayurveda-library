@@ -23,6 +23,10 @@ interface Pin {
   note?: string;
   sourceCategory?: string;
   addedBy?: string;
+  /** AI-drafted "what this record found" block. */
+  findings?: string;
+  /** True once an editor has reviewed the draft, by editing or by ticking. */
+  reviewed?: boolean;
 }
 
 const PILLARS = ['explore', 'evidence', 'innovation', 'integration'];
@@ -68,14 +72,23 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
 
     statements.push(
       env.DB.prepare(
-        `INSERT INTO pins (zotero_key, headline, impact, pillar, note, source_category, added_by)
-              VALUES (?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO pins (zotero_key, headline, impact, pillar, note, source_category,
+                            findings, reviewed, reviewed_by, reviewed_at, added_by)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(zotero_key) DO UPDATE SET
               headline       = excluded.headline,
               impact         = excluded.impact,
               pillar         = excluded.pillar,
               note           = excluded.note,
               source_category= excluded.source_category,
+              findings       = excluded.findings,
+              reviewed       = excluded.reviewed,
+              -- Review is earned: editing the text or ticking the box. Once
+              -- earned it stays earned, so re-saving a draft never un-reviews.
+              reviewed_by    = CASE WHEN excluded.reviewed = 1
+                                    THEN excluded.reviewed_by ELSE pins.reviewed_by END,
+              reviewed_at    = CASE WHEN excluded.reviewed = 1
+                                    THEN excluded.reviewed_at ELSE pins.reviewed_at END,
               updated_at     = datetime('now')`,
       ).bind(
         key,
@@ -84,7 +97,13 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
         pillar,
         clean(pin.note, 2000),
         sourceCategory,
+        clean(pin.findings, 4000),
+        // Reviewed by editing the text, or by ticking the box in the admin.
+        pin.reviewed ? 1 : 0,
         // Keep the original attribution if we already know who pinned this.
+        // Who reviewed, and when — only when this save marks it reviewed.
+        pin.reviewed ? session.email : null,
+        pin.reviewed ? new Date().toISOString().replace('T', ' ').slice(0, 19) : null,
         session.email,
       ),
     );

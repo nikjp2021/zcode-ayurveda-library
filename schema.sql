@@ -127,3 +127,12 @@ CREATE TABLE IF NOT EXISTS sync_cursor (
   last_run_at    TEXT,
   last_status    TEXT
 );
+
+-- ── Migration 003: AI-drafted findings on pins ─────────────────────
+-- A pin can carry a generated "what this record actually found" block, written
+-- by the same retrieval path GOAL-Chat uses. An editor reviews it — either by
+-- editing the text, or by ticking the box — and only then does the
+-- "Editor reviewed" tag appear on the card.
+--
+-- Applied with: npx wrangler d1 execute goal-editorial --remote \
+--                 --file=migrations/003-pin-findings.sql

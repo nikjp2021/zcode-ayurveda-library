@@ -19,13 +19,18 @@ interface PinRow {
   added_by: string | null;
   added_at: string | null;
   updated_at: string | null;
+  findings: string | null;
+  reviewed: number | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   try {
     const pins = await env.DB.prepare(
       `SELECT zotero_key, headline, impact, pillar, note, source_category,
-              added_by, added_at, updated_at
+              added_by, added_at, updated_at,
+              findings, reviewed, reviewed_by, reviewed_at
          FROM pins ORDER BY updated_at DESC`,
     )
       .all<PinRow>()
@@ -70,6 +75,13 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         addedBy: staff ? p.added_by || undefined : undefined,
         addedAt: p.added_at || undefined,
         updatedAt: p.updated_at || undefined,
+        findings: p.findings || undefined,
+        // A block an editor has reviewed. Drafts carry nothing, so a reader sees a
+        // clean card either way — the tag is earned, not a warning.
+        // A label, never the reviewer's login — same rule as addedByLabel.
+        reviewedByLabel: p.reviewed ? labelBy.get(p.reviewed_by) || 'G.O.A.L. Editorial Team' : undefined,
+        // The email itself only goes to signed-in staff, for attribution.
+        reviewedByEmail: staff ? p.reviewed_by || undefined : undefined,
       })),
       collections,
       // The roster is only shared with signed-in curators and admins.

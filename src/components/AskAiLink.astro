@@ -1,0 +1,48 @@
+---
+/*
+ * ASK AI, everywhere.
+ *
+ * Every card on the site — the home page's six carousels and every archive page —
+ * carries a `data-ask-card` title and `data-ask-key` Zotero key. Clicking either
+ * fills the AskPanel and pins that exact record as the answer's first source.
+ *
+ * This lives in BaseLayout rather than in each carousel component because a card
+ * is only reachable from its own page's script otherwise: an archive card's button
+ * would be dead unless the archive imported the carousel. One global listener also
+ * means a new card surface gets ASK AI for free.
+ */
+---
+
+<script>
+  function wireAskAi() {
+    document.querySelectorAll('[data-ask-card]').forEach((btn) => {
+      if ((btn as HTMLElement).dataset.askWired) return;
+      (btn as HTMLElement).dataset.askWired = '1';
+      btn.addEventListener('click', () => {
+        const title = btn.getAttribute('data-ask-card');
+        const key = btn.getAttribute('data-ask-key');
+        const askPanel = document.getElementById('ask-form');
+        const askInput = document.getElementById('ask-input') as HTMLInputElement | null;
+        if (!askPanel || !askInput) return;
+        askInput.value = `Tell me about "${title}"`;
+        // The clicked record's key, so /api/ask can pin that exact paper rather
+        // than answering from its semantic neighbours — see functions/api/ask.ts.
+        askInput.dataset.askKey = key || '';
+        askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        askInput.focus();
+      });
+    });
+  }
+
+  // Cards arrive three ways: server-rendered on load, hydrated from D1 after a
+  // fetch, and replaced by a filter. So wire once on ready and again whenever the
+  // DOM changes, which is cheaper and more reliable than hooking each surface.
+  const schedule = () => window.setTimeout(wireAskAi, 50);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', schedule);
+  } else {
+    schedule();
+  }
+  const observer = new MutationObserver(wireAskAi);
+  observer.observe(document.body, { childList: true, subtree: true });
+</script>

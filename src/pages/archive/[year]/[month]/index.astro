@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import ItemList from '../../../../components/ArchiveItemList.astro';
+import ArchiveCard from '../../../../components/ArchiveCard.astro';
+import ArchiveSearch from '../../../../components/ArchiveSearch.astro';
+import ArchiveManage from '../../../../components/ArchiveManage.astro';
+import AskPanel from '../../../../components/AskPanel.astro';
 import {
   BY_YEAR, MONTHLY_YEARS, MONTH_NAMES, monthsIn, byNewest, paginate, pageHref,
 } from '../../../../data/archive';
@@ -65,7 +68,7 @@ const label = `${MONTH_NAMES[month - 1]} ${year}`;
       </p>
     </header>
 
-    <nav class="mb-8 flex flex-wrap gap-2" aria-label={`Months in ${year}`}>
+    <nav class="mb-8 flex flex-nowrap gap-2 overflow-x-auto pb-2" aria-label={`Months in ${year}`}>
       <a href={`/archive/${year}/`} class="rounded-full border border-neutral-300 px-3 py-1 text-sm text-neutral-600 hover:border-teal-800 dark:border-neutral-600 dark:text-neutral-300">
         All of {year}
       </a>
@@ -81,7 +84,19 @@ const label = `${MONTH_NAMES[month - 1]} ${year}`;
       ))}
     </nav>
 
-    <ItemList items={page.items} total={page.total} label={label} />
+    <div <div class="mb-4 flex items-center gap-3">
+      <input id="archive-filter" type="search" placeholder="Filter these results…" aria-label="Filter archive results"
+        class="min-w-0 flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+      <span id="archive-filter-status" class="shrink-0 text-sm text-neutral-500 dark:text-neutral-400"></span>
+    </div>
+
+    <p id="archive-pin-note" class="mb-3 text-sm text-neutral-500 dark:text-neutral-400"></p>
+    <div class="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4" data-archive-track>
+      {page.items.map((it) => <ArchiveCard item={it} />)}
+    </div>
+    <p class="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
+      Showing {page.items.length} of {page.total.toLocaleString('en-US')} in {label}.
+    </p>
 
     {page.pages > 1 && (
       <nav class="mt-8 flex items-center justify-between">
@@ -103,5 +118,14 @@ const label = `${MONTH_NAMES[month - 1]} ${year}`;
         ? <a href={`/archive/${year}/${String(nextMonth).padStart(2, '0')}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">{MONTH_NAMES[nextMonth - 1]} →</a>
         : <span />}
     </nav>
+    <ArchiveSearch />
+    <ArchiveManage />
+
+    <!-- Every archive card has an ASK AI button; the answer needs a panel to land in. -->
+    <div class="mt-12 border-y border-teal-100 bg-white dark:border-neutral-700 dark:bg-neutral-800">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <AskPanel />
+      </div>
+    </div>
   </div>
 </BaseLayout>

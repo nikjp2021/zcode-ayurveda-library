@@ -38,6 +38,16 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       .all<PinRow>()
       .then((r) => r.results || []);
 
+    // Per-row item counts. The home page does not read this — it renders its
+    // static fallback until an editor pins items — but the admin's governance
+    // check needs it to know what band Monthly Highlights is allowed.
+    let settings: { slot: string; per_year: number }[] = [];
+    try {
+      settings = (await env.DB.prepare(`SELECT slot, per_year FROM carousel_settings`)
+        .all<{ slot: string; per_year: number }>().then((r) => r.results || []))
+        .map((r) => ({ slot: r.slot, per_year: Number(r.per_year) }));
+    } catch { /* table absent before migration 005 — governance defaults apply */ }
+
     const collections = await env.DB.prepare(
       `SELECT c.id, c.title, c.description, c.visibility, c.created_by, c.updated_at,
               (SELECT COUNT(*) FROM collection_items ci WHERE ci.collection_id = c.id) AS item_count
@@ -65,6 +75,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
     return json({
       configured: true,
+      settings,
       pins: pins.map((p) => ({
         key: p.zotero_key,
         headline: p.headline || undefined,

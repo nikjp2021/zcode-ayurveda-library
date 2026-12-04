@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import ItemList from '../../../../components/ArchiveItemList.astro';
+import ArchiveCard from '../../../../components/ArchiveCard.astro';
+import ArchiveSearch from '../../../../components/ArchiveSearch.astro';
+import ArchiveManage from '../../../../components/ArchiveManage.astro';
+import AskPanel from '../../../../components/AskPanel.astro';
 import {
   ARCHIVE_YEARS, BY_PILLAR, PILLAR_COUNTS, byNewest, paginate, pageHref,
 } from '../../../../data/archive';
@@ -66,7 +69,19 @@ const page = paginate(shown, 1);
       ))}
     </nav>
 
-    <ItemList items={page.items} total={page.total} label={p.name} />
+    <div <div class="mb-4 flex items-center gap-3">
+      <input id="archive-filter" type="search" placeholder="Filter these results…" aria-label="Filter archive results"
+        class="min-w-0 flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+      <span id="archive-filter-status" class="shrink-0 text-sm text-neutral-500 dark:text-neutral-400"></span>
+    </div>
+
+    <p id="archive-pin-note" class="mb-3 text-sm text-neutral-500 dark:text-neutral-400"></p>
+    <div class="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4" data-archive-track>
+      {page.items.map((it) => <ArchiveCard item={it} />)}
+    </div>
+    <p class="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
+      Showing {page.items.length} of {page.total.toLocaleString('en-US')} in {p.name}.
+    </p>
 
     {page.pages > 1 && (
       <nav class="mt-8 flex items-center justify-between">
@@ -79,5 +94,14 @@ const page = paginate(shown, 1);
           : <span class="text-neutral-400">Next →</span>}
       </nav>
     )}
+    <ArchiveSearch />
+    <ArchiveManage />
+
+    <!-- Every archive card has an ASK AI button; the answer needs a panel to land in. -->
+    <div class="mt-12 border-y border-teal-100 bg-white dark:border-neutral-700 dark:bg-neutral-800">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <AskPanel />
+      </div>
+    </div>
   </div>
 </BaseLayout>

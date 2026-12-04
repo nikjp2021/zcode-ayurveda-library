@@ -75,6 +75,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
         <button data-section="search" class="section-tab rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white">Search & pin</button>
         <button data-section="users" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">People & roles</button>
         <button data-section="audit" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">Audit trail</button>
+        <button data-section="settings" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">Carousel counts</button>
       </div>
 
       <!-- Search -->
@@ -207,6 +208,24 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
 
       <!-- Users (admins only) -->
       <div id="panel-users" class="hidden rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+      <!-- Carousel counts: Governance fixes Monthly Highlights at eight (two per
+           pillar); the ±20% band lets an editor trim a lean month or extend a rich
+           one without leaving it. The band is reported wherever it is checked. -->
+      <div id="panel-settings" class="hidden rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+        <h2 class="text-lg font-bold text-ink dark:text-white">Carousel counts</h2>
+        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          How many items each carousel row shows. Governance sets Monthly Highlights at eight, two per
+          pillar; ±20% (six to nine) is what an editor may flex to. Other rows have no governance
+          number and can be set freely.
+        </p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" id="settings-grid"></div>
+        <div class="mt-4 flex items-center gap-3">
+          <button id="settings-save" type="button" class="rounded-lg bg-teal-800 px-5 py-2 text-sm font-bold text-white hover:bg-teal-700">Save counts</button>
+          <span id="settings-msg" class="text-sm text-neutral-500 dark:text-neutral-400"></span>
+        </div>
+        <p id="settings-note" class="mt-3 rounded-lg border border-copper-200 bg-copper-50 px-3 py-2 text-xs text-copper-800 dark:border-copper-800 dark:bg-neutral-900 dark:text-copper-300"></p>
+      </div>
+
         <h2 class="text-lg font-bold text-ink dark:text-white">People & roles</h2>
         <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           Administrators manage accounts, collections and all curation. Curators pin and write.
@@ -304,6 +323,8 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     audit: [] as any[],
     /** Curation is what the governance rule asks the trail to prove. */
     auditFilter: 'curation',
+    /** per-row item counts, from carousel_settings. 8 is governance's number for monthly. */
+    settings: {} as Record<string, number>,
   };
 
   const $ = (id: string) => document.getElementById(id);
@@ -456,6 +477,9 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       if (res.ok) {
         const data = await res.json();
         (data.pins || []).forEach((p: Pin) => state.pins.set(p.key, p));
+        (data.settings || []).forEach((s: { slot: string; per_year: number }) => {
+          state.settings[s.slot] = s.per_year;
+        });
       }
     } catch { /* start empty */ }
   }
@@ -965,18 +989,24 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
         const pin = state.pins.get(k) || { key: k, addedAt: new Date().toISOString() };
         state.pins.set(k, { ...pin, slot });
       });
-      // Monthly Highlights must be exactly eight items, two per pillar. Say so
-      // here rather than letting the home page quietly break its own rule.
+      // Monthly Highlights: governance sets eight, two per pillar, as the centre
+      // rather than a hard limit. ±20% (six to nine) lets a lean month be trimmed
+      // and a rich one extended without leaving the band — so report the band and
+      // where this set sits in it, rather than pass/fail on an exact count.
       let extra = '';
       if (slot === 'monthly') {
         const inSlot = Array.from(state.pins.values()).filter((p) => (p.slot || 'editorial') === 'monthly');
+        const base = monthlySettings().per_year;
+        const lo = Math.floor(base * 0.8);
+        const hi = Math.ceil(base * 1.2);
         const perPillar: Record<string, number> = {};
         for (const p of inSlot) perPillar[p.pillar || '(no pillar)'] = (perPillar[p.pillar || '(no pillar)'] || 0) + 1;
-        const over = Object.entries(perPillar).filter(([, n]) => n > 2);
-        extra = inSlot.length === 8 && !over.length
-          ? ' Governance satisfied: 8 items, 2 per pillar.'
-          : ' Governance needs exactly 8, 2 per pillar — this set has ' + inSlot.length +
-            ' (' + Object.entries(perPillar).map(([k, n]) => k + ':' + n).join(', ') + ').';
+        const over = Object.entries(perPillar).filter(([, n]) => n > Math.ceil((hi / 4)));
+        const breakdown = Object.entries(perPillar).map(([k, n]) => k + ':' + n).join(', ');
+        extra = inSlot.length >= lo && inSlot.length <= hi && !over.length
+          ? ` Governance satisfied: ${inSlot.length} of ${lo}–${hi} allowed (${base} ±20%).`
+          : ` Governance allows ${lo}–${hi} (${base} ±20%), ${Math.ceil(hi / 4)} per pillar — this set has ` +
+            `${inSlot.length} (${breakdown}).`;
       }
       say(`${keys.length} moved to ${slot} (unsaved).${extra}`);
     } else if (action === 'clear') {
@@ -993,6 +1023,9 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
   }
 
   const say = (msg: string) => { els.saveMsg!.textContent = msg; };
+
+  /** Governance's monthly number, or the editor's own if they have changed it. */
+  const monthlySettings = () => ({ per_year: state.settings.monthly ?? 8 });
 
   function run() {
     render(search(els.q!.value, els.pillar!.value));

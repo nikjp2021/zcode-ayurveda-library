@@ -1,0 +1,95 @@
+---
+/*
+ * One archive card — the same card as the home page's carousels, so the archive
+ * reads as the same library rather than a different one.
+ *
+ * Shows an archive record as a home-page card: image, badge, title, the record's
+ * findings, provenance, and the same two calls to action (View DOI + ASK AI).
+ *
+ * Replaces ArchiveItemList, which rendered rows; this is the card look the user
+ * asked for. The row list is kept for nothing — nothing imports it now.
+ */
+import { formatFindings } from '../data/cards';
+import type { ArchiveItem } from '../data/archive';
+import { PILLARS } from '../data/articles';
+import { MONTH_NAMES } from '../data/archive';
+
+export interface Props {
+  item: ArchiveItem;
+  /** Zotero key — the join for ASK AI and for pinning. */
+  pinned?: boolean;
+}
+
+const { item, pinned = false } = Astro.props;
+const pillar = item.pillar ? PILLARS[item.pillar] : null;
+const image = pillar ? pillar.image : '/img/goal/171758616_l.png';
+const href = item.doi ? `https://doi.org/${item.doi}` : (item.url || '#');
+const dateLine = [item.published || (item.year ? String(item.year) : 'undated')].filter(Boolean)[0];
+---
+
+<article
+  class="group flex w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-teal-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800"
+  data-archive-card={item.key}
+>
+  {pillar && (
+    <div class="relative h-28 shrink-0 overflow-hidden bg-cream sm:h-32">
+      <img src={image} alt="" loading="lazy" decoding="async"
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+    </div>
+  )}
+
+  <div class="flex flex-1 flex-col p-5">
+    <div class="mb-3 flex flex-wrap items-center gap-2">
+      {pillar ? (
+        <span class="rounded-full bg-teal-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+          {pillar.short}
+        </span>
+      ) : null}
+      {[dateLine].filter(Boolean).map((m) => (
+        <span class="rounded-full border border-neutral-300 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:border-neutral-600 dark:text-neutral-300">{m}</span>
+      ))}
+    </div>
+
+    <h3 class="serif mb-3 line-clamp-2 text-base font-bold leading-snug text-ink dark:text-white">
+      <a href={href} target="_blank" rel="noopener noreferrer" class="hover:text-teal-800 dark:hover:text-teal-300 transition-colors">
+        {item.title}
+      </a>
+    </h3>
+
+    {item.authors.length > 0 && (
+      <p class="mb-2 text-xs text-neutral-500 dark:text-neutral-400">
+        {item.authors.slice(0, 3).join(', ')}{item.authors.length > 3 ? ' et al.' : ''}
+      </p>
+    )}
+
+    <p class="mt-auto text-[11px] uppercase tracking-wide text-copper-500 dark:text-copper-300">
+      {item.journal || 'Global Online Ayurveda Library'}
+    </p>
+
+    <div class="mt-4 flex flex-col gap-2">
+      <a href={href} target="_blank" rel="noopener noreferrer"
+        class="inline-flex w-full items-center justify-center rounded-xl bg-teal-800 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-700">
+        {item.doi ? 'View DOI' : 'View source'}
+      </a>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          data-ask-card={item.title}
+          data-ask-key={item.key}
+          class="inline-flex flex-1 items-center justify-center rounded-xl border border-teal-800 px-4 py-2.5 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700"
+        >
+          ASK AI
+        </button>
+        <button
+          type="button"
+          data-archive-pin={item.key}
+          class="inline-flex flex-1 items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors ${pinned
+            ? 'border-copper-300 text-copper-700 hover:bg-copper-50 dark:text-copper-300'
+            : 'border-copper-300 text-copper-700 hover:bg-copper-50 dark:text-copper-300'}"
+        >
+          {pinned ? 'Pinned' : 'Pin'}
+        </button>
+      </div>
+    </div>
+  </div>
+</article>

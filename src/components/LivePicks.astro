@@ -12,13 +12,7 @@
  * items can be pinned — not just the handful of annotated articles.
  */
 
-/** Convert markdown-style formatting to HTML for clean display — same rules as Carousel.astro. */
-function formatFindings(text?: string): string {
-  if (!text) return '';
-  return text
-    .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-neutral-700 dark:text-neutral-200">$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
-}
+import { formatFindings } from '../data/cards';
 
 interface Props {
   /** Server-rendered fallback, so the carousel is never empty before JS runs. */

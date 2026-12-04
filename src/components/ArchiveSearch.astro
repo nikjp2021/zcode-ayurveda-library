@@ -1,0 +1,39 @@
+---
+/*
+ * Client-side filter for an archive page's cards.
+ *
+ * The archive list is already in the DOM (20 at a time), so filtering it is
+ * instant and needs no endpoint. It searches title, authors and journal, and
+ * reports what it kept so an empty result is a statement rather than a blank.
+ */
+---
+
+<script is:inline>
+  (function () {
+    const track = document.querySelector('[data-archive-track]');
+    const box = document.getElementById('archive-filter');
+    const status = document.getElementById('archive-filter-status');
+    if (!track || !box) return;
+
+    const cards = () => Array.from(track.querySelectorAll('[data-archive-card]'));
+    const haystack = (el) => (el.textContent || '').toLowerCase();
+
+    function apply() {
+      const q = (box.value || '').trim().toLowerCase();
+      let shown = 0;
+      for (const card of cards()) {
+        const hit = !q || haystack(card).includes(q);
+        card.style.display = hit ? '' : 'none';
+        if (hit) shown += 1;
+      }
+      if (status) {
+        status.textContent = q
+          ? `${shown} of ${cards().length} on this page match "${q}".`
+          : '';
+      }
+    }
+
+    box.addEventListener('input', apply);
+    apply();
+  })();
+</script>

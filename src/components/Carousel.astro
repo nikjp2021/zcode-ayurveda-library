@@ -26,6 +26,14 @@ export interface Card {
   cta?: string;
 }
 
+/** Convert markdown-style formatting to HTML for clean display */
+function formatFindings(text?: string): string {
+  if (!text) return '';
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-neutral-700 dark:text-neutral-200">$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+}
+
 interface Props {
   id: string;
   title: string;
@@ -113,7 +121,7 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
 
 {card.findings ? (
                 <div class="border-l-2 border-copper-300 pl-3">
-                  <p class="line-clamp-3 text-xs text-neutral-600 dark:text-neutral-300">{card.findings}</p>
+                  <p class="line-clamp-3 text-xs text-neutral-600 dark:text-neutral-300" set:html={formatFindings(card.findings)}></p>
                 </div>
               ) : (
                 card.impact && (

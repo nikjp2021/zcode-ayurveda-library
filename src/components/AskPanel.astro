@@ -96,10 +96,18 @@ const SUGGESTIONS = [
     .replace(/\x3E/g, '\x26gt;').replace(/\x22/g, '\x26quot;')
     .replace(/\x27/g, '\x26\x2339;');
 
+  // Convert markdown-style formatting to HTML for clean display
+  function formatMarkdown(text) {
+    return esc(text)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold">$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      .replace(/__([^_]+)__/g, '<strong class="font-semibold">$1</strong>');
+  }
+
   // Citations render as [n] in the answer and as a numbered list below, so a
   // claim can always be traced to the record that supports it.
   function linkify(text) {
-    return esc(text).replace(/\[(\d+)\]/g, (m, n) => {
+    return text.replace(/\[(\d+)\]/g, (m, n) => {
       const el = document.getElementById('ask-source-' + n);
       const href = el && el.getAttribute('href');
       return href
@@ -137,7 +145,7 @@ const SUGGESTIONS = [
 
       if (data.ok) {
         status.textContent = '';
-        answer.innerHTML = `<p class="whitespace-pre-wrap rounded-lg bg-cream p-4 text-ink dark:bg-neutral-900 dark:text-white">${linkify(data.answer)}</p>`;
+        answer.innerHTML = `<p class="whitespace-pre-wrap rounded-lg bg-cream p-4 text-ink dark:bg-neutral-900 dark:text-white">${linkify(formatMarkdown(data.answer))}</p>`;
         renderSources(data.sources || []);
         history.push({ question: q, answer: data.answer });
         if (history.length > 4) history.shift();

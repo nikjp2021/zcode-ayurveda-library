@@ -27,12 +27,16 @@ const SUGGESTIONS = [
   <div class="mb-4">
     <h2 class="serif text-2xl font-bold text-ink dark:text-white">Ask the library</h2>
     <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-      Ask a question and get an answer based on the library's collection. Every answer shows which records it came from.
+      A grounded answer, drawn only from the records below it. Every claim carries the citation of the
+      record it came from — if the collection cannot answer the question, it says so.
     </p>
   </div>
 
+  <!-- Governance 5.4 — visible, not buried in a prompt the reader cannot see. -->
   <p class="mb-4 rounded-lg border border-copper-200 bg-copper-50 px-4 py-3 text-xs text-copper-800 dark:border-copper-800 dark:bg-neutral-900 dark:text-copper-300">
-    <strong>This helps you find and understand research records.</strong> It does not provide medical advice or treatment recommendations — speak with a qualified practitioner for health guidance.
+    <strong>This is a research tool, not a clinical one.</strong> It locates curated records and helps you
+    navigate between Sanskrit, practitioner and scientific terms. It does not give personalised medical
+    advice, diagnosis, or treatment recommendations — those belong with a qualified practitioner.
   </p>
 
   <form id="ask-form" class="flex flex-col gap-3 sm:flex-row">

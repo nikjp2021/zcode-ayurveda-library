@@ -5,6 +5,7 @@ import { curation, pinsByKey } from '../data/pins';
 import Carousel from '../components/Carousel.astro';
 import ChipRail from '../components/ChipRail.astro';
 import HeroSearch from '../components/HeroSearch.astro';
+import AskPanel from '../components/AskPanel.astro';
 import LivePicks from '../components/LivePicks.astro';
 
 const pillarKeys: PillarKey[] = ['explore', 'evidence', 'innovation', 'integration'];
@@ -129,6 +130,13 @@ const pinnedCards = Array.from(pinsByKey.values())
   <!-- Editorial picks: hydrated live from D1, so a new pin shows without a rebuild -->
   <div data-section-pillar="cross">
     <LivePicks cards={pinnedCards} />
+  </div>
+
+  <!-- GOAL-Chat — a grounded research desk, on the front page so it is discoverable. -->
+  <div class="border-y border-teal-100 bg-white dark:border-neutral-700 dark:bg-neutral-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <AskPanel />
+    </div>
   </div>
 
   <!-- Per-pillar curated collections -->

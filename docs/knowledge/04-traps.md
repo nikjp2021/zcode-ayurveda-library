@@ -273,5 +273,36 @@ into the field. If a fill works and a click does not, suspect the click first.
 
 **Corollary for triage:** when one interaction works and others "don't", check
 what the working ones have that the broken ones lack. Here the broken one was the
-only handler that read data the build no longer produced — which is why it alone
+only handler that read data the build no longer produces — which is why it alone
 failed.
+
+## 17. A grid item overflows its track without `min-w-0`
+
+**Symptom:** the page scrolls sideways, and cards or panels sit offscreen to the
+right. On a full-width window it is invisible; in a narrow pane it is unusable.
+
+**Cause:** a grid item's *automatic minimum size* is its min-content, and flex or
+grid children do not shrink below that unless given `min-width: 0`. With a
+`grid gap-4 sm:grid-cols-2 lg:grid-cols-3` container at a 400 px viewport, the
+single track measures 335 px while each card rendered 718 px — the card's
+min-content, twice the track plus a gap. The container reports its own width
+correctly, so the parent chain *looks* right and only the leaf is wrong.
+
+**Measured on the live admin (400 px viewport):**
+
+| | before | after |
+|---|---|---|
+| card width | 718 px | 335 px |
+| cards offscreen | 60 | 0 |
+| page horizontal overflow | 351 px | 0 |
+
+**Fix:** one class on the grid item — `min-w-0`.
+
+**Catch:** measure, don't eyeball. The check that finds this is
+`document.documentElement.scrollWidth - clientWidth` plus counting children whose
+`getBoundingClientRect().right` exceeds the viewport. Both are non-zero when the
+layout is broken even though every ancestor reports the width you expect.
+
+**Corollary:** a narrow pane finds bugs a maximised window hides. When layout
+quality is in question, check at the narrowest width you support, not the
+widest.

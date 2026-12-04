@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import ItemList from '../../../../components/ArchiveItemList.astro';
+import { ARCHIVE_YEARS, BY_YEAR, BY_YEAR as BY, byNewest, paginate, pageHref } from '../../../../data/archive';
+
+/**
+ * /archive/2026/page/2/ — the WordPress pager.
+ *
+ * A literal `page` segment rather than `[page]`, because `[year]/[month]/` already
+ * owns the second segment and a catch-all would swallow month URLs.
+ */
+
+export async function getStaticPaths() {
+  return ARCHIVE_YEARS.flatMap((year) => {
+    const total = (BY.get(year) || []).length;
+    const pages = Math.max(1, Math.ceil(total / 20));
+    const params = [];
+    for (let p = 2; p <= pages; p++) params.push({ params: { year: String(year), page: String(p) } });
+    return params;
+  });
+}
+
+const year = Number(Astro.params.year);
+const requested = Number(Astro.params.page);
+const items = byNewest(BY_YEAR.get(year) || []);
+const page = paginate(items, requested);
+const prevYear = ARCHIVE_YEARS.find((y) => y < year);
+const nextYear = ARCHIVE_YEARS.find((y) => y > year);
+---
+
+<BaseLayout title={`${year}, page ${page.current} — Archive — G.O.A.L.`} description={`Page ${page.current} of the ${year} archive.`}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+      <a href="/archive/" class="hover:text-teal-800 dark:hover:text-teal-300">Archive</a>
+      <span class="mx-2">/</span>
+      <a href={`/archive/${year}/`} class="hover:text-teal-800 dark:hover:text-teal-300">{year}</a>
+      <span class="mx-2">/</span>
+      <span class="text-ink dark:text-white">page {page.current}</span>
+    </nav>
+
+    <h1 class="serif text-2xl font-bold text-ink dark:text-white mb-6">{year} — page {page.current} of {page.pages}</h1>
+
+    <ItemList items={page.items} total={page.total} label={`${year}, page ${page.current}`} />
+
+    <nav class="mt-8 flex items-center justify-between" aria-label="Pagination">
+      {page.hasPrev
+        ? <a href={pageHref(`/archive/${year}/`, page.current - 1)} class="font-bold text-teal-800 hover:underline dark:text-teal-300">← Previous</a>
+        : <span class="text-neutral-400">← Previous</span>}
+      <span class="text-sm text-neutral-500 dark:text-neutral-500 dark:text-neutral-400">
+        Page {page.current} of {page.pages}
+      </span>
+      {page.hasNext
+        ? <a href={pageHref(`/archive/${year}/`, page.current + 1)} class="font-bold text-teal-800 hover:underline dark:text-teal-300">Next →</a>
+        : <span class="text-neutral-400">Next →</span>}
+    </nav>
+
+    <nav class="mt-12 flex justify-between border-t border-teal-100 pt-6 text-sm dark:border-neutral-700">
+      {prevYear ? <a href={`/archive/${prevYear}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">← {prevYear}</a> : <span />}
+      {nextYear ? <a href={`/archive/${nextYear}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">{nextYear} →</a> : <span />}
+    </nav>
+  </div>
+</BaseLayout>

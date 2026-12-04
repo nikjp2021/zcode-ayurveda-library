@@ -12,12 +12,41 @@
  * items can be pinned — not just the handful of annotated articles.
  */
 
-export interface Props {
-  /** Server-rendered fallback, so the carousel is never empty before JS runs. */
-  cards?: { key: string; title: string; image?: string; badge?: string; meta?: string[]; provenance?: string; impact?: string; href: string; cta?: string }[];
+/** Convert markdown-style formatting to HTML for clean display — same rules as Carousel.astro. */
+function formatFindings(text?: string): string {
+  if (!text) return '';
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-neutral-700 dark:text-neutral-200">$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 }
 
-const { cards = [] } = Astro.props;
+interface Props {
+  /** Server-rendered fallback, so the carousel is never empty before JS runs. */
+  cards?: { key: string; title: string; image?: string; badge?: string; meta?: string[]; provenance?: string; impact?: string; href: string; cta?: string }[];
+  /**
+   * Which carousel row this instance renders: 'monthly', 'editorial' or a pillar.
+   *
+   * Hydration keeps only the pins whose slot matches, so the six rows on the home
+   * page each show their own set rather than all pins everywhere. A NULL slot in
+   * D1 — a pin saved before the field existed — reads as 'editorial', which is
+   * where those pins already appear.
+   */
+  slot?: string;
+  /** Stable id: the page uses one instance per row, and each needs its own hook. */
+  id?: string;
+  /** Row heading and explanatory line. */
+  title?: string;
+  subtitle?: string;
+  /** Shown when this row has no pinned items at all. */
+  emptyText?: string;
+}
+
+const {
+  cards = [], slot = 'editorial', id = 'picks',
+  title = 'Editorial Picks',
+  subtitle = 'Items pinned by the curation team from the synced Zotero collection. New pins appear here without a rebuild.',
+  emptyText,
+} = Astro.props;
 const PILLAR_IMAGE: Record<string, string> = {
   explore: '/img/goal/171758616_l.png',
   evidence: '/img/goal/image-18-1.png',
@@ -30,49 +59,74 @@ const PILLAR_IMAGE: Record<string, string> = {
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="relative">
       <div class="pr-24">
-        <h2 class="serif text-2xl md:text-3xl font-bold text-ink dark:text-white">Editorial Picks</h2>
-        <p class="mt-2 max-w-xl text-sm text-neutral-600 dark:text-neutral-300">
-          Items pinned by the curation team from the synced Zotero collection. New pins appear here without a rebuild.
-        </p>
+        <h2 class="serif text-2xl md:text-3xl font-bold text-ink dark:text-white">{title}</h2>
+        <p class="mt-2 max-w-xl text-sm text-neutral-600 dark:text-neutral-300">{subtitle}</p>
       </div>
       <div class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 gap-3">
-        <button type="button" data-live-prev aria-label="Scroll Editorial Picks left"
+        <button type="button" data-live-prev aria-label={`Scroll ${title} left`}
           class="flex h-11 w-11 items-center justify-center rounded-full border border-copper-200 bg-white text-neutral-600 transition-colors hover:text-teal-800 hover:shadow-md cursor-pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button type="button" data-live-next aria-label="Scroll Editorial Picks right"
+        <button type="button" data-live-next aria-label={`Scroll ${title} right`}
           class="flex h-11 w-11 items-center justify-center rounded-full border border-copper-200 bg-white text-neutral-600 transition-colors hover:text-teal-800 hover:shadow-md cursor-pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </div>
 
-    <div id="live-picks-track"
+    <div id={`${id}-track`}
       class="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scroll-smooth"
-      role="region" aria-label="Editorial picks">
+      role="region" aria-label={title}>
       {cards.map((c) => (
-        <article class="group flex w-[240px] shrink-0 snap-start flex-col rounded-[1.5rem] border border-teal-100 bg-white p-5 transition-shadow hover:shadow-lg sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800">
-          <a href={c.href} target="_blank" rel="noopener noreferrer" class="block">
+        <article class="group flex w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-teal-100 bg-white p-5 shadow-sm transition-shadow duration-300 hover:shadow-xl sm:w-[300px] dark:border-neutral-700 dark:bg-neutral-800">
+          <a href={c.href} target="_blank" rel="noopener noreferrer" class="block" aria-label={c.title}>
             <img src={c.image || PILLAR_IMAGE.explore} alt="" loading="lazy" class="h-32 w-full rounded-[1rem] object-cover" />
           </a>
-          <h3 class="serif mt-4 line-clamp-2 text-base font-bold leading-snug text-ink dark:text-white">{c.title}</h3>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <span class="rounded-full bg-teal-800 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">{c.badge}</span>
+          </div>
+          <h3 class="serif mt-2 text-base font-bold leading-snug text-ink dark:text-white">
+            <a href={c.href} target="_blank" rel="noopener noreferrer" class="hover:text-teal-800 dark:hover:text-teal-300">{c.title}</a>
+          </h3>
+          {(c.meta || []).length > 0 && (
+            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{(c.meta || []).join(' • ')}</p>
+          )}
+          {c.findings ? (
+            <div class="mt-2 border-l-2 border-teal-200 pl-3 dark:border-neutral-600">
+              <p class="line-clamp-3 text-xs text-neutral-600 dark:text-neutral-300" set:html={formatFindings(c.findings)}></p>
+            </div>
+          ) : (c.impact ? <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">{c.impact}</p> : null)}
+          {c.provenance && (
+            <p class="mt-2 text-xs italic text-copper-700 dark:text-copper-300">{c.provenance}</p>
+          )}
+          {c.reviewedByLabel && (
+            <p class="mt-1 text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">Editor reviewed</p>
+          )}
+          <div class="mt-auto pt-3 flex flex-col gap-2 min-w-0">
+            <a href={c.href} target="_blank" rel="noopener noreferrer"
+              class="text-sm font-bold text-teal-800 hover:underline dark:text-teal-300">{c.cta}</a>
+            <button type="button" data-ask-card={c.title} data-ask-key={c.key}
+              class="inline-flex w-full items-center justify-center rounded-xl border border-teal-800 px-4 py-2.5 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300 dark:hover:bg-neutral-700">
+              ASK AI
+            </button>
+          </div>
         </article>
       ))}
     </div>
 
-    <p id="live-picks-status" class="mt-1 text-sm text-neutral-500 dark:text-neutral-400" role="status" aria-live="polite"></p>
+    <p id={`${id}-status`} class="mt-1 text-sm text-neutral-500 dark:text-neutral-400" role="status" aria-live="polite"></p>
   </div>
 </section>
 
-<script is:inline define:vars={{ PILLAR_IMAGE }}>
+<script is:inline define:vars={{ PILLAR_IMAGE, id, slot, emptyText, title }}>
   // Entity references are built from escapes so the HTML below survives writes.
   const esc = (s) => String(s == null ? '' : s)
     .replace(/\x26/g, '\x26amp;').replace(/\x3C/g, '\x26lt;')
     .replace(/\x3E/g, '\x26gt;').replace(/\x22/g, '\x26quot;')
     .replace(/\x27/g, '\x26\x2339;');
 
-  const track = document.getElementById('live-picks-track');
-  const status = document.getElementById('live-picks-status');
+  const track = document.getElementById(id + '-track');
+  const status = document.getElementById(id + '-status');
 
   function render(cards) {
     if (!cards.length) {
@@ -119,7 +173,7 @@ const PILLAR_IMAGE: Record<string, string> = {
       const res = await fetch('/api/curation/load', { cache: 'no-store' });
       if (res.ok) pins = (await res.json()).pins || [];
     } catch { /* keep whatever the server rendered */ return; }
-    if (!pins.length) { status.textContent = 'Nothing curated yet — an editor can pin items in /admin.'; return; }
+    if (!pins.length) { status.textContent = emptyText || 'Nothing curated yet — an editor can pin items in /admin.'; return; }
 
     // The record index lives in R2 and is served by /api/search-index — the home
     // page must not download the whole collection just to resolve pinned keys.
@@ -135,7 +189,14 @@ const PILLAR_IMAGE: Record<string, string> = {
 
     const byKey = new Map(docs.map((d) => [d.i, d]));
     const cards = [];
-    for (const pin of pins) {
+    // Only this row's pins. An unset slot means a pin written before the slot
+    // column existed, and those belong to Editorial Picks.
+    const mine = pins.filter((p) => (p.slot || 'editorial') === slot);
+    if (!mine.length) {
+      status.textContent = emptyText || 'Nothing curated yet — an editor can pin items in /admin.';
+      return;
+    }
+    for (const pin of mine) {
       const doc = byKey.get(pin.key);
       if (!doc) continue;   // pinned a key that is no longer in the synced collection
       cards.push({
@@ -164,11 +225,11 @@ const PILLAR_IMAGE: Record<string, string> = {
       if (btn.dataset.askWired) return;   // one listener per button, not per call
       btn.dataset.askWired = '1';
       btn.addEventListener('click', () => {
-        const title = btn.getAttribute('data-ask-card');
+        const cardTitle = btn.getAttribute('data-ask-card');
         const askPanel = document.getElementById('ask-form');
         const askInput = document.getElementById('ask-input');
         if (askPanel && askInput) {
-          askInput.value = `Tell me about "${title}"`;
+          askInput.value = `Tell me about "${cardTitle}"`;
           askInput.dataset.askKey = btn.getAttribute('data-ask-key') || '';
           askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
           askInput.focus();

@@ -2,6 +2,20 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PILLARS } from '../data/articles';
 import { curation } from '../data/pins';
+
+/**
+ * The carousel row a pin appears in. `editorial` is the default because every
+ * pin created before the slot field existed already shows there.
+ *
+ * `monthly` carries the governance rule that Monthly Highlights hold exactly
+ * eight items, two per pillar — the bulk action reports the count so an editor
+ * can see the rule being broken rather than finding out from the live site.
+ */
+const CAROUSEL_SLOTS: { value: string; label: string }[] = [
+  { value: 'editorial', label: 'Editorial Picks' },
+  { value: 'monthly', label: 'Monthly Highlights' },
+  ...Object.entries(PILLARS).map(([k, p]) => ({ value: k, label: p.name })),
+];
 ---
 
 <BaseLayout
@@ -92,6 +106,10 @@ import { curation } from '../data/pins';
             <option value="">Set pillar…</option>
             {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
           </select>
+          <select id="bulk-slot" class="rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+            <option value="">Set carousel…</option>
+            {CAROUSEL_SLOTS.map((s) => <option value={s.value}>{s.label}</option>)}
+          </select>
           <button data-bulk="clear" class="rounded-lg border border-neutral-300 px-4 py-2 text-sm text-neutral-600 hover:border-neutral-400 dark:border-neutral-600 dark:text-neutral-300">Clear</button>
           <div class="ml-auto flex items-center gap-2">
             <button data-panel="text" class="rounded-lg border border-copper-300 px-4 py-2 text-sm font-bold text-copper-700 hover:bg-copper-50 dark:text-copper-300 dark:hover:bg-neutral-700">Mass text edit</button>
@@ -146,6 +164,14 @@ import { curation } from '../data/pins';
                 <option value="">—</option>
                 {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
               </select>
+            </label>
+            <label class="text-sm">Carousel
+              <select id="edit-slot" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+                <option value="editorial">Editorial Picks</option>
+                <option value="monthly">Monthly Highlights</option>
+                {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
+              </select>
+              <span class="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">Which row on the home page this record appears in.</span>
             </label>
             <label class="text-sm sm:col-span-2">Impact statement
               <textarea id="edit-impact" rows="3" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"></textarea>
@@ -288,12 +314,14 @@ import { curation } from '../data/pins';
     pillar: $('f-pillar') as HTMLSelectElement, count: $('count'), results: $('results'),
     selCount: $('sel-count'), save: $('save'), saveMsg: $('save-msg'),
     bulkPillar: $('bulk-pillar') as HTMLSelectElement,
+    bulkSlot: $('bulk-slot') as HTMLSelectElement,
     panelText: $('panel-text'), panelEdit: $('panel-edit'),
     editHint: $('edit-hint'),
     massText: $('mass-text') as HTMLTextAreaElement, csv: $('csv') as HTMLInputElement,
     editKey: $('edit-key'), editHeadline: $('edit-headline') as HTMLInputElement,
     editImpact: $('edit-impact') as HTMLTextAreaElement,
     editPillar: $('edit-pillar') as HTMLSelectElement,
+    editSlot: $('edit-slot') as HTMLSelectElement,
     editNote: $('edit-note') as HTMLInputElement,
     editFindings: $('edit-findings') as HTMLTextAreaElement,
     editReviewed: $('edit-reviewed') as HTMLInputElement,
@@ -775,6 +803,7 @@ import { curation } from '../data/pins';
       els.editHeadline!.value = pin.headline || '';
       els.editImpact!.value = pin.impact || '';
       els.editPillar!.value = pin.pillar || '';
+      els.editSlot!.value = pin.slot || 'editorial';
       els.editNote!.value = pin.note || '';
       els.editFindings!.value = pin.findings || '';
       els.editReviewed!.checked = Boolean(pin.reviewedBy);
@@ -787,6 +816,7 @@ import { curation } from '../data/pins';
       els.editHeadline!.value = '';
       els.editImpact!.value = (doc && doc.b) || '';
       els.editPillar!.value = (doc && doc.p) || '';
+      els.editSlot!.value = 'editorial';
       els.editNote!.value = '';
       els.editFindings!.value = '';
       els.editReviewed!.checked = false;
@@ -803,6 +833,7 @@ import { curation } from '../data/pins';
       headline: els.editHeadline!.value || undefined,
       impact: els.editImpact!.value || undefined,
       pillar: els.editPillar!.value || undefined,
+      slot: els.editSlot!.value || 'editorial',
       note: els.editNote!.value || undefined,
       findings: els.editFindings!.value || undefined,
       reviewedBy: els.editReviewed!.checked ? 'edited' : pin.reviewedBy,
@@ -816,7 +847,7 @@ import { curation } from '../data/pins';
   // ── mass text edit ──────────────────────────────────────────────
   function exportText() {
     return Array.from(state.pins.values())
-      .map((p) => [p.key, p.headline || '', p.impact || '', p.pillar || '', p.addedBy || ''].join(' | '))
+      .map((p) => [p.key, p.headline || '', p.impact || '', p.pillar || '', p.addedBy || '', p.slot || 'editorial'].join(' | '))
       .join('\n');
   }
 
@@ -826,7 +857,8 @@ import { curation } from '../data/pins';
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
-      const [key, headline, impact, pillar, addedBy] = trimmed.split('|').map((s) => (s || '').trim());
+      const parts = trimmed.split('|').map((s) => (s || '').trim());
+      const [key, headline, impact, pillar, addedBy, slot] = parts;
       if (!key) continue;
       const existing = state.pins.get(key) || { key, addedAt: new Date().toISOString() };
       state.pins.set(key, {
@@ -834,6 +866,9 @@ import { curation } from '../data/pins';
         headline: headline || undefined,
         impact: impact || undefined,
         pillar: pillar || undefined,
+        // A missing 6th field means a line written before slots existed; keep
+        // whatever that record already has rather than silently re-slotting it.
+        slot: slot || existing.slot || 'editorial',
         addedBy: addedBy || undefined,
       });
       applied++;
@@ -922,6 +957,28 @@ import { curation } from '../data/pins';
         state.pins.set(k, { ...pin, pillar });
       });
       say(`${keys.length} set to ${pillar} (unsaved).`);
+    } else if (action === 'slot') {
+      const slot = els.bulkSlot!.value;
+      if (!slot) return say('Choose a carousel first.');
+      if (!keys.length) return say('Select at least one item first.');
+      keys.forEach((k) => {
+        const pin = state.pins.get(k) || { key: k, addedAt: new Date().toISOString() };
+        state.pins.set(k, { ...pin, slot });
+      });
+      // Monthly Highlights must be exactly eight items, two per pillar. Say so
+      // here rather than letting the home page quietly break its own rule.
+      let extra = '';
+      if (slot === 'monthly') {
+        const inSlot = Array.from(state.pins.values()).filter((p) => (p.slot || 'editorial') === 'monthly');
+        const perPillar: Record<string, number> = {};
+        for (const p of inSlot) perPillar[p.pillar || '(no pillar)'] = (perPillar[p.pillar || '(no pillar)'] || 0) + 1;
+        const over = Object.entries(perPillar).filter(([, n]) => n > 2);
+        extra = inSlot.length === 8 && !over.length
+          ? ' Governance satisfied: 8 items, 2 per pillar.'
+          : ' Governance needs exactly 8, 2 per pillar — this set has ' + inSlot.length +
+            ' (' + Object.entries(perPillar).map(([k, n]) => k + ':' + n).join(', ') + ').';
+      }
+      say(`${keys.length} moved to ${slot} (unsaved).${extra}`);
     } else if (action === 'clear') {
       const n = keys.length;
       state.selected.clear();
@@ -1000,6 +1057,9 @@ import { curation } from '../data/pins';
 
     els.q!.addEventListener('input', () => { clearTimeout(debounce); debounce = window.setTimeout(run, 180); });
     els.pillar!.addEventListener('change', run);
+    // The pillar select applies immediately, so the carousel one does too —
+    // otherwise it looks inert until something else is clicked.
+    els.bulkSlot!.addEventListener('change', () => bulkAction('slot'));
     els.save!.addEventListener('click', saveCuration);
     document.querySelectorAll('[data-bulk]').forEach((b) =>
       b.addEventListener('click', () => bulkAction(b.getAttribute('data-bulk')!))

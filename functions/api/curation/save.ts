@@ -23,6 +23,18 @@ interface Pin {
   note?: string;
   sourceCategory?: string;
   addedBy?: string;
+  /**
+   * Which carousel row this pin appears in.
+   *
+   * `monthly` and `editorial` are the two cross-pillar rows; the other four are
+   * the theme carousels and match a pillar. A NULL or unrecognised slot is
+   * normalised to `editorial`, so a pin written before this field existed keeps
+   * appearing exactly where it already did.
+   *
+   * `monthly` carries a governance constraint the admin enforces rather than
+   * this API: that row must be exactly eight items, two per pillar.
+   */
+  slot?: string;
   /** AI-drafted "what this record found" block. */
   findings?: string;
   /** True once an editor has reviewed the draft, by editing or by ticking. */
@@ -30,6 +42,8 @@ interface Pin {
 }
 
 const PILLARS = ['explore', 'evidence', 'innovation', 'integration'];
+/** Every carousel row a pin can be directed to. `editorial` is the default. */
+const SLOTS = ['monthly', 'editorial', ...PILLARS];
 const SOURCE_CATEGORIES = ['classical', 'clinical', 'research', 'media', 'editorial'];
 
 function clean(value: unknown, max: number): string | null {
@@ -69,12 +83,15 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
     const pillar = pin.pillar && PILLARS.includes(pin.pillar) ? pin.pillar : null;
     const sourceCategory =
       pin.sourceCategory && SOURCE_CATEGORIES.includes(pin.sourceCategory) ? pin.sourceCategory : null;
+    // Anything unrecognised — including absent — is Editorial Picks, which is
+    // where every pre-migration pin already appears.
+    const slot = pin.slot && SLOTS.includes(pin.slot) ? pin.slot : 'editorial';
 
     statements.push(
       env.DB.prepare(
         `INSERT INTO pins (zotero_key, headline, impact, pillar, note, source_category,
-                            findings, reviewed, reviewed_by, reviewed_at, added_by)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            findings, reviewed, reviewed_by, reviewed_at, added_by, slot)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(zotero_key) DO UPDATE SET
               headline       = excluded.headline,
               impact         = excluded.impact,
@@ -82,6 +99,7 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
               note           = excluded.note,
               source_category= excluded.source_category,
               findings       = excluded.findings,
+              slot           = excluded.slot,
               reviewed       = excluded.reviewed,
               -- Review is earned: editing the text or ticking the box. Once
               -- earned it stays earned, so re-saving a draft never un-reviews.
@@ -105,6 +123,9 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
         pin.reviewed ? session.email : null,
         pin.reviewed ? new Date().toISOString().replace('T', ' ').slice(0, 19) : null,
         session.email,
+        // Slot is the last column, so it must be the last bind — putting it in the
+        // middle shifted every value after it and made added_by land null.
+        slot,
       ),
     );
   }

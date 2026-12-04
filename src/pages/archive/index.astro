@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  ARCHIVE_COUNT, ARCHIVE_YEARS, ARCHIVE_ITEMS, DECADES, MONTHLY_YEARS,
+  BY_YEAR, PILLAR_COUNTS, byNewest,
+} from '../../data/archive';
+import { PILLARS } from '../../data/articles';
+
+/**
+ * The archive landing page — the WordPress "everything" view.
+ *
+ * The home page carries a handful of curated rows; this is where the whole
+ * collection lives, by year and by pillar. An item that stops being featured on
+ * the home page does not need moving here — it is already here.
+ */
+
+const latest = byNewest(ARCHIVE_ITEMS).slice(0, 12);
+const newest = ARCHIVE_YEARS[0];
+const oldest = ARCHIVE_YEARS[ARCHIVE_YEARS.length - 1];
+const monthlyYears = new Set(MONTHLY_YEARS);
+---
+
+<BaseLayout
+  title="Archive — Global Online Ayurveda Library"
+  description={`Every record in the collection, browsable by year, month and theme. ${ARCHIVE_COUNT.toLocaleString('en-US')} items from ${oldest} to ${newest}.`}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <header class="mb-10">
+      <h1 class="serif text-3xl md:text-4xl font-bold text-ink dark:text-white mb-4">Archive</h1>
+      <p class="max-w-3xl text-neutral-600 dark:text-neutral-300 leading-relaxed">
+        The complete collection — <strong>{ARCHIVE_COUNT.toLocaleString('en-US')} records</strong> spanning
+        {oldest} to {newest}. The home page shows a curated selection; everything is here, organised by year and
+        theme, and nothing is ever removed when it stops being featured.
+      </p>
+    </header>
+
+    <section class="mb-12">
+      <h2 class="serif text-2xl font-bold text-ink dark:text-white mb-5">By theme</h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Object.entries(PILLARS).map(([key, p]) => (
+          <a href={`/archive/pillar/${key}/`}
+            class="block rounded-xl border border-teal-100 bg-white p-5 transition-shadow hover:shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+            <h3 class="serif text-lg font-bold text-ink dark:text-white mb-1">{p.name}</h3>
+            <p class="text-sm text-teal-800 dark:text-teal-300 mb-3">{p.role}</p>
+            <p class="text-sm text-neutral-600 dark:text-neutral-300">
+              {(PILLAR_COUNTS[key] || 0).toLocaleString('en-US')} records →
+            </p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <h2 class="serif text-2xl font-bold text-ink dark:text-white mb-5">By year</h2>
+      <div class="space-y-6">
+        {DECADES.map(({ decade, years }) => (
+          <div>
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+              {decade}s
+            </h3>
+            <div class="flex flex-wrap gap-2">
+              {years.map((y) => (
+                <a href={`/archive/${y}/`}
+                  class={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+                    monthlyYears.has(y)
+                      ? 'border-teal-800 text-teal-800 hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300'
+                      : 'border-neutral-300 text-neutral-600 hover:border-teal-800 hover:text-teal-800 dark:border-neutral-600 dark:text-neutral-300'
+                  }`}>
+                  {y}
+                  <span class="ml-1 text-xs text-neutral-400">{(BY_YEAR.get(y) || []).length}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
+        Teal years also have month-by-month pages — the {MONTHLY_YEARS.length} most recent. Older years are browsable
+        by year only, where monthly granularity would mostly produce empty pages.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-2xl font-bold text-ink dark:text-white mb-5">Most recent</h2>
+      <ul class="divide-y divide-teal-100 dark:divide-neutral-700">
+        {latest.map((it) => (
+          <li class="py-3">
+            <a href={it.doi ? `https://doi.org/${it.doi}` : (it.url || '#')} target="_blank" rel="noopener noreferrer"
+              class="group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <span class="serif font-bold text-ink group-hover:text-teal-800 dark:text-white dark:group-hover:text-teal-300">
+                {it.title}
+              </span>
+              <span class="shrink-0 text-sm text-neutral-500 dark:text-neutral-400">
+                {[it.year || 'undated', it.journal].filter(Boolean).join(' · ')}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6">
+        <a href={`/archive/${newest}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">
+          Open {newest} →
+        </a>
+      </p>
+    </section>
+  </div>
+</BaseLayout>

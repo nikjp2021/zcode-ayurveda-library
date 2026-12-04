@@ -45,6 +45,27 @@ function byPillarKeys(keys: PillarKey[]) {
 // Monthly Highlights: exactly 8 items, 2 per pillar (GOAL Editorial 5.3).
 const monthlyHighlights = pillarKeys.flatMap((k) => byPillar(k).slice(0, 2));
 
+/** Build the static fallback cards for a row — what shows before, and if, no pins exist. */
+function fallbackCards(items: typeof ARTICLES) {
+  return items.map((a) => ({
+    // The Zotero key, so a card's ASK AI can pin this exact record; the slug is
+    // only a fallback for a record that has no synced counterpart yet.
+    key: a.zoteroKey || a.id,
+    title: a.title,
+    image: PILLARS[a.pillar].image,
+    badge: PILLARS[a.pillar].short,
+    meta: [String(a.year), a.journal],
+    provenance: a.institution || 'G.O.A.L. Editorial Team',
+    impact: a.impact,
+    // Drafted from the record, unless an editor has reviewed it.
+    findings: a.findings,
+    // The tag is earned, so it is absent until an editor ticks it.
+    reviewedByLabel: a.reviewed ? 'Editor' : undefined,
+    href: a.doi ? `https://doi.org/${a.doi}` : a.url,
+    cta: a.doi ? 'View DOI' : 'View source',
+  }));
+}
+
 // Curated picks: items pinned by an editor through the admin.
 const pinnedCards = Array.from(pinsByKey.values())
   .map((pin) => {
@@ -113,33 +134,28 @@ const pinnedCards = Array.from(pinsByKey.values())
     />
   </section>
 
-  <!-- Monthly Highlights — exactly 8 items, 2 per pillar -->
+  <!-- Monthly Highlights — exactly 8 items, 2 per pillar (GOAL Editorial 5.3).
+       Pinned from /admin into the `monthly` slot; the curated set is the fallback
+       so the row is never empty and nothing disappears when a slot is cleared. -->
   <div data-section-pillar="cross">
-    <Carousel
-      id="monthly-highlights"
+    <LivePicks
+      id="monthly"
+      slot="monthly"
       title="Monthly Highlights"
       subtitle="Eight standout articles selected each month by the editorial board — two from each theme. Curated by humans; the technology only makes the selection discoverable."
-      cards={monthlyHighlights.map((a) => ({
-        key: a.zoteroKey || a.id,
-        title: a.title,
-        image: PILLARS[a.pillar].image,
-        badge: PILLARS[a.pillar].short,
-        meta: [String(a.year), a.journal],
-        provenance: a.institution || 'G.O.A.L. Editorial Team',
-        impact: a.impact,
-        // Drafted from the record, unless an editor has reviewed it.
-        findings: a.findings,
-        // The tag is earned, so it is absent until an editor ticks it.
-        reviewedByLabel: a.reviewed ? 'Editor' : undefined,
-        href: a.doi ? `https://doi.org/${a.doi}` : a.url,
-        cta: a.doi ? 'View DOI' : 'View source',
-      }))}
+      emptyText="Not yet curated this month — the previous selection is shown until an editor chooses the next eight."
+      cards={fallbackCards(monthlyHighlights)}
     />
   </div>
 
   <!-- Editorial picks: hydrated live from D1, so a new pin shows without a rebuild -->
   <div data-section-pillar="cross">
-    <LivePicks cards={pinnedCards} />
+    <LivePicks
+      id="editorial"
+      slot="editorial"
+      cards={pinnedCards}
+      emptyText="Nothing pinned yet — an editor can pin items in /admin."
+    />
   </div>
 
   <!-- GOAL-Chat — a grounded research desk, on the front page so it is discoverable. -->
@@ -152,11 +168,13 @@ const pinnedCards = Array.from(pinsByKey.values())
   <!-- Per-pillar curated collections -->
   {pillarKeys.map((key) => (
     <div data-section-pillar={key}>
-      <Carousel
+      <LivePicks
         id={`pillar-${key}`}
         title={PILLARS[key].name}
         subtitle={PILLARS[key].role}
-        cards={cardsFor([key], 8)}
+        slot={key}
+        emptyText={`Not curated for ${PILLARS[key].name} yet — the curated starting collection is shown until an editor pins items here.`}
+        cards={fallbackCards(byPillar(key).slice(0, 8))}
       />
     </div>
   ))}

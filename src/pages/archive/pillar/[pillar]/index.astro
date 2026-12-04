@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import ItemList from '../../../../components/ArchiveItemList.astro';
+import {
+  ARCHIVE_YEARS, BY_PILLAR, PILLAR_COUNTS, byNewest, paginate, pageHref,
+} from '../../../../data/archive';
+import { PILLARS, type PillarKey } from '../../../../data/articles';
+
+/**
+ * /archive/pillar/explore/ — the archive's category view, WordPress-style.
+ *
+ * Year filtering is a query parameter rather than nested routes: pillar × year
+ * would be ~440 static pages for a combination nobody navigates to directly, and
+ * the year is already reachable from the year page.
+ */
+
+export async function getStaticPaths() {
+  return (Object.keys(PILLARS) as PillarKey[]).map((key) => ({ params: { pillar: key } }));
+}
+
+const pillar = Astro.params.pillar as PillarKey;
+const p = PILLARS[pillar];
+const items = byNewest(BY_PILLAR.get(pillar) || []);
+
+// Only years that actually have records in this pillar, so the strip has no dead ends.
+const yearsWith = ARCHIVE_YEARS.filter((y) => items.some((i) => i.year === y));
+const selected = Astro.url.searchParams.get('year');
+const shown = selected && yearsWith.includes(Number(selected))
+  ? items.filter((i) => i.year === Number(selected))
+  : items;
+
+const page = paginate(shown, 1);
+---
+
+<BaseLayout title={`${p.name} — Archive — G.O.A.L.`} description={`${items.length.toLocaleString('en-US')} records in ${p.name}: ${p.description}`}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+      <a href="/archive/" class="hover:text-teal-800 dark:hover:text-teal-300">Archive</a>
+      <span class="mx-2">/</span>
+      <span class="text-ink dark:text-white">{p.name}</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="serif text-3xl md:text-4xl font-bold text-ink dark:text-white mb-3">{p.name}</h1>
+      <p class="text-neutral-600 dark:text-neutral-300 mb-2">{p.description}</p>
+      <p class="text-sm text-neutral-500 dark:text-neutral-400">
+        {items.length.toLocaleString('en-US')} records · {yearsWith.length} years
+      </p>
+    </header>
+
+    <nav class="mb-8 flex flex-wrap gap-2" aria-label="Years in this theme">
+      <a href={`/archive/pillar/${pillar}/`}
+        class={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+          selected ? 'border-neutral-300 text-neutral-600 hover:border-teal-800 dark:border-neutral-600 dark:text-neutral-300'
+                   : 'border-teal-800 bg-teal-800 text-white'}`}>
+        All years
+      </a>
+      {yearsWith.map((y) => (
+        <a href={`/archive/pillar/${pillar}/?year=${y}`}
+          class={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+            Number(selected) === y
+              ? 'border-teal-800 bg-teal-800 text-white'
+              : 'border-teal-800 text-teal-800 hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300'}`}>
+          {y}
+        </a>
+      ))}
+    </nav>
+
+    <ItemList items={page.items} total={page.total} label={p.name} />
+
+    {page.pages > 1 && (
+      <nav class="mt-8 flex items-center justify-between">
+        {page.hasPrev
+          ? <a href={pageHref(`/archive/pillar/${pillar}/${selected ? `?year=${selected}&` : '?'}`, page.current - 1)} class="font-bold text-teal-800 hover:underline dark:text-teal-300">← Previous</a>
+          : <span class="text-neutral-400">← Previous</span>}
+        <span class="text-sm text-neutral-500 dark:text-neutral-400">Page {page.current} of {page.pages}</span>
+        {page.hasNext
+          ? <a href={pageHref(`/archive/pillar/${pillar}/${selected ? `?year=${selected}&` : '?'}`, page.current + 1)} class="font-bold text-teal-800 hover:underline dark:text-teal-300">Next →</a>
+          : <span class="text-neutral-400">Next →</span>}
+      </nav>
+    )}
+  </div>
+</BaseLayout>

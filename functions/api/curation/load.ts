@@ -23,6 +23,8 @@ interface PinRow {
   reviewed: number | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
+  /** NULL for a pin saved before the slot column existed. */
+  slot: string | null;
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
@@ -30,7 +32,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const pins = await env.DB.prepare(
       `SELECT zotero_key, headline, impact, pillar, note, source_category,
               added_by, added_at, updated_at,
-              findings, reviewed, reviewed_by, reviewed_at
+              findings, reviewed, reviewed_by, reviewed_at, slot
          FROM pins ORDER BY updated_at DESC`,
     )
       .all<PinRow>()
@@ -68,6 +70,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         headline: p.headline || undefined,
         impact: p.impact || undefined,
         pillar: p.pillar || undefined,
+        // Which carousel row this pin belongs to. Absent (a pin saved
+        // before the field existed) reads as editorial, where it already
+        // appears — the home page depends on that default.
+        slot: p.slot || 'editorial',
         note: p.note || undefined,
         sourceCategory: p.source_category || undefined,
         addedByLabel: labelBy.get(p.added_by) || fallback,

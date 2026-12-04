@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import ItemList from '../../../../components/ArchiveItemList.astro';
+import {
+  BY_YEAR, MONTHLY_YEARS, MONTH_NAMES, monthsIn, byNewest, paginate, pageHref,
+} from '../../../../data/archive';
+
+/**
+ * /archive/2026/03/ — one month of one year, the WordPress date archive.
+ *
+ * Generated only for MONTHLY_YEARS: the years recent and populated enough that a
+ * month holds a meaningful number of records. For 1947 a month page would mostly
+ * be empty, and the year page is the honest view there.
+ *
+ * Only records *dated to this month* are listed. The year's undated records are
+ * not repeated onto all twelve month pages — doing that makes every month read as
+ * "mostly the same list". They live on the year page, and the note below says so.
+ */
+
+export async function getStaticPaths() {
+  return MONTHLY_YEARS.flatMap((year) =>
+    monthsIn(year).map((m) => ({ params: { year: String(year), month: String(m).padStart(2, '0') } })),
+  );
+}
+
+const year = Number(Astro.params.year);
+const month = Number(Astro.params.month);
+const inYear = BY_YEAR.get(year) || [];
+
+// Undated-within-the-year records are attributed to no month, so they are listed
+// in a clearly-labelled group rather than spread across months they may not
+// belong to.
+const dated = inYear.filter((i) => i.month === month);
+const undated = inYear.filter((i) => i.month == null).length;
+const items = byNewest(dated);
+
+const page = paginate(items, 1);
+const prevMonth = monthsIn(year).find((m) => m < month);
+const nextMonth = monthsIn(year).find((m) => m > month);
+const label = `${MONTH_NAMES[month - 1]} ${year}`;
+---
+
+<BaseLayout title={`${label} — Archive — G.O.A.L.`} description={`${dated.length} records from ${label}.`}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+      <a href="/archive/" class="hover:text-teal-800 dark:hover:text-teal-300">Archive</a>
+      <span class="mx-2">/</span>
+      <a href={`/archive/${year}/`} class="hover:text-teal-800 dark:hover:text-teal-300">{year}</a>
+      <span class="mx-2">/</span>
+      <span class="text-ink dark:text-white">{String(month).padStart(2, '0')}</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="serif text-3xl md:text-4xl font-bold text-ink dark:text-white mb-3">{label}</h1>
+      <p class="text-neutral-600 dark:text-neutral-300">
+        {dated.length.toLocaleString('en-US')} records dated to this month.
+        {undated > 0 && (
+          <span class="text-neutral-500 dark:text-neutral-400">
+            {' '}{undated} more from {year} carry no month in the source and are listed on the{' '}
+            <a href={`/archive/${year}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">
+              {year} page
+            </a>.
+          </span>
+        )}
+      </p>
+    </header>
+
+    <nav class="mb-8 flex flex-wrap gap-2" aria-label={`Months in ${year}`}>
+      <a href={`/archive/${year}/`} class="rounded-full border border-neutral-300 px-3 py-1 text-sm text-neutral-600 hover:border-teal-800 dark:border-neutral-600 dark:text-neutral-300">
+        All of {year}
+      </a>
+      {monthsIn(year).map((m) => (
+        <a href={`/archive/${year}/${String(m).padStart(2, '0')}/`}
+          class={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+            m === month
+              ? 'border-teal-800 bg-teal-800 text-white'
+              : 'border-teal-800 text-teal-800 hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300'
+          }`}>
+          {MONTH_NAMES[m - 1]}
+        </a>
+      ))}
+    </nav>
+
+    <ItemList items={page.items} total={page.total} label={label} />
+
+    {page.pages > 1 && (
+      <nav class="mt-8 flex items-center justify-between">
+        {page.hasPrev
+          ? <a href={pageHref(`/archive/${year}/${String(month).padStart(2, '0')}/`, page.current - 1)} class="font-bold text-teal-800 hover:underline dark:text-teal-300">← Previous</a>
+          : <span class="text-neutral-400">← Previous</span>}
+        <span class="text-sm text-neutral-500 dark:text-neutral-400">Page {page.current} of {page.pages}</span>
+        {page.hasNext
+          ? <a href={pageHref(`/archive/${year}/${String(month).padStart(2, '0')}/`, page.current + 1)} class="font-bold text-teal-800 hover:underline dark:text-teal-300">Next →</a>
+          : <span class="text-neutral-400">Next →</span>}
+      </nav>
+    )}
+
+    <nav class="mt-12 flex justify-between border-t border-teal-100 pt-6 text-sm dark:border-neutral-700">
+      {prevMonth
+        ? <a href={`/archive/${year}/${String(prevMonth).padStart(2, '0')}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">← {MONTH_NAMES[prevMonth - 1]}</a>
+        : <span />}
+      {nextMonth
+        ? <a href={`/archive/${year}/${String(nextMonth).padStart(2, '0')}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">{MONTH_NAMES[nextMonth - 1]} →</a>
+        : <span />}
+    </nav>
+  </div>
+</BaseLayout>

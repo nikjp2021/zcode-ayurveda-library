@@ -1,0 +1,55 @@
+---
+/*
+ * One archive row, shared by the year, month and pillar pages so they cannot
+ * drift apart in layout or in what they link to.
+ *
+ * A partial, so it needs no props interface and is imported with the items,
+ * pager and a section label in scope.
+ */
+import type { ArchiveItem } from '../../data/archive';
+import { MONTH_NAMES } from '../../data/archive';
+
+export interface Props {
+  items: ArchiveItem[];
+  /** Which archive section this list sits in, for the count line. */
+  total: number;
+  /** e.g. "2026", "March 2026", "Explore Ayurveda". */
+  label: string;
+}
+
+const { items, total, label } = Astro.props;
+---
+
+<ul class="divide-y divide-teal-100 dark:divide-neutral-700">
+  {items.map((it) => (
+    <li class="py-4">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
+          <h3 class="serif text-base font-bold leading-snug text-ink dark:text-white">
+            <a href={it.doi ? `https://doi.org/${it.doi}` : (it.url || '#')} target="_blank" rel="noopener noreferrer"
+              class="hover:text-teal-800 dark:hover:text-teal-300">
+              {it.title}
+            </a>
+          </h3>
+          <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+            {[it.authors.slice(0, 3).join(', ') + (it.authors.length > 3 ? ' et al.' : ''), it.journal]
+              .filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <div class="shrink-0 text-sm text-neutral-500 dark:text-neutral-400 sm:text-right">
+          {it.published || (it.year ? String(it.year) : 'undated')}
+          {it.pillar && (
+            <p class="mt-0.5">
+              <a href={`/archive/pillar/${it.pillar}/`} class="hover:text-teal-800 dark:hover:text-teal-300">
+                {it.pillar}
+              </a>
+            </p>
+          )}
+        </div>
+      </div>
+    </li>
+  ))}
+</ul>
+<p class="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
+  Showing {items.length} of {total.toLocaleString('en-US')} in {label}.
+</p>

@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ItemList from '../../../components/ArchiveItemList.astro';
+import {
+  ARCHIVE_YEARS, BY_YEAR, MONTH_NAMES, MONTHLY_YEARS, monthsIn, byNewest, paginate, pageHref,
+} from '../../../data/archive';
+
+/**
+ * One archive year — /archive/2026/, /archive/1947/, … for every year that has
+ * records. Generated for all of them because a century of years is only ~110
+ * pages, and a reader looking for 1947 should find it rather than a search box.
+ */
+
+export async function getStaticPaths() {
+  return ARCHIVE_YEARS.map((year) => ({ params: { year: String(year) } }));
+}
+
+const year = Number(Astro.params.year);
+const items = byNewest(BY_YEAR.get(year) || []);
+const months = monthsIn(year);
+const isMonthly = MONTHLY_YEARS.includes(year);
+const page = paginate(items, 1);
+const prevYear = ARCHIVE_YEARS.find((y) => y < year);
+const nextYear = ARCHIVE_YEARS.find((y) => y > year);
+
+// Months that have no dated records still exist as a gap in the year; naming them
+// is what lets a reader tell "no items" from "no page".
+const datedCount = items.filter((i) => i.month != null).length;
+---
+
+<BaseLayout title={`${year} — Archive — G.O.A.L.`} description={`${items.length.toLocaleString('en-US')} records from ${year} in the Global Online Ayurveda Library archive.`}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+      <a href="/archive/" class="hover:text-teal-800 dark:hover:text-teal-300">Archive</a>
+      <span class="mx-2">/</span>
+      <span class="text-ink dark:text-white">{year}</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="serif text-3xl md:text-4xl font-bold text-ink dark:text-white mb-3">{year}</h1>
+      <p class="text-neutral-600 dark:text-neutral-300">
+        {items.length.toLocaleString('en-US')} records
+        {datedCount < items.length && (
+          <span class="text-neutral-500 dark:text-neutral-400">
+            {' '}· {items.length - datedCount} of them carry no month in the source, so they appear only on this year page
+          </span>
+        )}
+      </p>
+    </header>
+
+    {isMonthly && months.length > 0 && (
+      <nav class="mb-8 flex flex-wrap gap-2" aria-label={`Months in ${year}`}>
+        <span class="self-center text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Month</span>
+        {months.map((m) => (
+          <a href={`/archive/${year}/${String(m).padStart(2, '0')}/`}
+            class="rounded-full border border-teal-800 px-3 py-1 text-sm font-medium text-teal-800 hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300">
+            {MONTH_NAMES[m - 1]}
+          </a>
+        ))}
+      </nav>
+    )}
+
+    {!isMonthly && (
+      <p class="mb-8 rounded-lg border border-neutral-200 bg-cream px-4 py-3 text-sm text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+        Month pages are generated for the {MONTHLY_YEARS.length} most recent years, where a month holds enough items to
+        be worth its own page.
+      </p>
+    )}
+
+    <ItemList items={page.items} total={page.total} label={String(year)} />
+
+    {page.pages > 1 && (
+      <nav class="mt-8 flex items-center justify-between" aria-label="Pagination">
+        {page.hasPrev
+          ? <a href={pageHref(`/archive/${year}/`, page.current - 1)} class="font-bold text-teal-800 hover:underline dark:text-teal-300">← Previous</a>
+          : <span class="text-neutral-400">← Previous</span>}
+        <span class="text-sm text-neutral-500 dark:text-neutral-400">
+          Page {page.current} of {page.pages}
+        </span>
+        {page.hasNext
+          ? <a href={pageHref(`/archive/${year}/`, page.current + 1)} class="font-bold text-teal-800 hover:underline dark:text-teal-300">Next →</a>
+          : <span class="text-neutral-400">Next →</span>}
+      </nav>
+    )}
+
+    <nav class="mt-12 flex justify-between border-t border-teal-100 pt-6 text-sm dark:border-neutral-700">
+      {prevYear
+        ? <a href={`/archive/${prevYear}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">← {prevYear}</a>
+        : <span />}
+      {nextYear
+        ? <a href={`/archive/${nextYear}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">{nextYear} →</a>
+        : <span />}
+    </nav>
+  </div>
+</BaseLayout>

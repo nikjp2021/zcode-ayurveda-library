@@ -130,6 +130,11 @@ function metadataFor(doc) {
     j: doc.j || null,
     p: doc.p || null,
     g: (doc.g || []).slice(0, 8),
+    b: doc.b || '',
+    // The full abstract, not the index's 240-char fragment. Without it the model
+    // can cite a paper but never summarise one, which is what the Phase 2
+    // proposal's own examples ask for. Zilliz allows 64KB per record.
+    abstract: doc.fullAbstract || '',
   };
 }
 
@@ -149,7 +154,21 @@ async function main() {
     process.exit(1);
   }
 
-  const all = docs.slice(0, LIMIT);
+  // search-docs.json carries only a 240-char abstract fragment for the browser’s
+  // keyword index. Zilliz metadata should carry the whole abstract, so join back
+  // to the synced records — the model needs the content, not a citation stub.
+  const sourceItems = JSON.parse(
+    readFileSync(path.join(ROOT, 'src', 'content', 'items', 'all-items.json'), 'utf8'),
+  );
+  const fullByKey = new Map();
+  for (const item of sourceItems) {
+    const key = item.zoteroKey || item.id;
+    if (key) fullByKey.set(key, item.abstract || item.content || '');
+  }
+  const enriched = docs.map((d) => ({ ...d, fullAbstract: fullByKey.get(d.i) || '' }));
+  const withAbstract = enriched.filter((d) => d.fullAbstract.length > 200).length;
+  console.log(`  ${withAbstract} of ${enriched.length} records carry a full abstract`);
+  const all = enriched.slice(0, LIMIT);
   console.log(`Loaded ${all.length} searchable item(s); collection ${COLLECTION} at ${host}`);
 
   const have = FULL ? new Set() : await existingKeys(host, apiKey, all.map((d) => d.i));

@@ -27,7 +27,9 @@ import { vectorStore } from '../_shared/vector';
 import { complete } from '../_shared/llm';
 
 const RETRIEVE_TOP_K = 6;
-const MAX_ABSTRACT_CHARS = 700;
+// Zilliz allows 64KB per record; abstracts run 2-6KB. 4,000 leaves room for the
+// rest of the prompt and a two-paragraph answer.
+const MAX_ABSTRACT_CHARS = 4000;
 
 interface AskBody {
   question?: string;
@@ -94,12 +96,23 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
     const records = matches.map((m) => {
       const meta = m.metadata || {};
+      // The seeder stores the whole abstract as `abstract`; the record index only
+      // carries a 240-char fragment (`b`). Prefer the full one, and say so when
+      // only a fragment is available — a model told it has a fragment answers
+      // differently to one told it has a paper.
+      const full = String((meta.abstract as string) || '');
+      const fragment = String((meta.b as string) || '');
+      const hasFull = full.length > 400;
+
       return {
         title: String(meta.t || 'Untitled record'),
         authors: String(meta.a || ''),
         year: meta.y ? String(meta.y) : '',
         journal: String(meta.j || ''),
-        abstract: String((meta.b as string) || '').slice(0, MAX_ABSTRACT_CHARS),
+        abstract: hasFull
+          ? full.slice(0, MAX_ABSTRACT_CHARS)
+          : fragment.slice(0, MAX_ABSTRACT_CHARS),
+        abstractKind: hasFull ? 'full' : 'fragment',
       };
     });
 
@@ -122,6 +135,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
           ...s,
           cited: i + 1,
           title: records[i].title,
+          grounded: records[i].abstractKind,
           href: s.metadata?.d ? `https://doi.org/${s.metadata.d}` : s.metadata?.u || null,
         })),
       });
@@ -132,7 +146,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         ok: false,
         question,
         error: `The answer service is unavailable (${(err as Error).message}). The matched records are below.`,
-        sources: sources.map((s, i) => ({ ...s, cited: i + 1, title: records[i].title })),
+        sources: sources.map((s, i) => ({ ...s, cited: i + 1, title: records[i].title, grounded: records[i].abstractKind })),
       });
     }
   } catch (err) {

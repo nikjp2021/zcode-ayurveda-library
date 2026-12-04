@@ -294,6 +294,8 @@ async function run(env: Env): Promise<Record<string, unknown>> {
     d: r.doi as string | undefined,
     u: r.url as string | undefined,
     b: String(r.abstract || '').slice(0, 240),
+    // The full abstract, so the rebuilt index is no poorer than the one before.
+    abstract: String(r.abstract || ''),
   }));
 
   const indexBody = JSON.stringify({ docs });
@@ -320,7 +322,16 @@ async function run(env: Env): Promise<Record<string, unknown>> {
         id: zillizId(item.key),
         vector: vectors[k],
         zkey: item.key,
-        ...({ t: byKey.get(item.key)?.t || '', p: byKey.get(item.key)?.p || null }),
+        // Same shape as scripts/seed-zilliz.mjs. A thinner shape here would strip
+        // the full abstracts that GOAL-Chat grounds its answers in.
+        t: byKey.get(item.key)?.t || '',
+        a: byKey.get(item.key)?.a || '',
+        y: byKey.get(item.key)?.y || null,
+        j: byKey.get(item.key)?.j || null,
+        p: byKey.get(item.key)?.p || null,
+        g: (byKey.get(item.key)?.g || []).slice(0, 8),
+        b: String(byKey.get(item.key)?.b || '').slice(0, 240),
+        abstract: String(byKey.get(item.key)?.abstract || ''),
       }));
       await zillizRequest(env, '/v2/vectordb/entities/upsert', { collectionName: collection, data: rowsOut });
       embedded += batch.length;

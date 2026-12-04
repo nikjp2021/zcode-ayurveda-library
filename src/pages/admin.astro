@@ -538,35 +538,47 @@ import { curation } from '../data/pins';
     return text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/[\s-]+/).filter((t) => t.length >= 2);
   }
 
+  /**
+   * Score the docs locally rather than through an inverted index.
+   *
+   * This used to read `state.index.inverted[term]`, which is undefined:
+   * build-search-index.js computes an inverted index but writes search-docs.json
+   * with `{ docs }` only (see its comment about the 10 MB payload that is no
+   * longer shipped). Every non-empty query then threw a TypeError inside the
+   * input handler. Uncaught, so the panel silently kept showing the first 60
+   * records and search appeared frozen — verified live before the fix.
+   *
+   * Scanning the docs is what HeroSearch on the home page already does with the
+   * same data, so this matches proven behaviour instead of reintroducing data
+   * that was deliberately left out of the deploy.
+   */
   function search(query: string, pillar: string) {
     const docs = state.index.docs as any[];
     const terms = tokenize(query);
-    let scored: { doc: any; score: number }[];
 
     if (!terms.length) {
-      scored = docs.map((doc) => ({ doc, score: 0 }));
-    } else {
-      const scores = new Map<number, number>();
-      for (const term of terms) {
-        const hits = state.index.inverted[term];
-        if (!hits) continue;
-        for (const idx of hits) {
-          const d = docs[idx];
-          let w = 1;
-          if (d.t && d.t.toLowerCase().includes(term)) w += 6;
-          if (d.a && d.a.join(' ').toLowerCase().includes(term)) w += 3;
-          if (d.g && d.g.join(' ').toLowerCase().includes(term)) w += 3;
-          if (d.b && d.b.toLowerCase().includes(term)) w += 1;
-          scores.set(idx, (scores.get(idx) || 0) + w);
-        }
-      }
-      scored = Array.from(scores.entries())
-        .map(([idx, score]) => ({ doc: docs[idx], score }))
-        .sort((a, b) => b.score - a.score);
+      const all = docs.map((doc) => ({ doc, score: 0 }));
+      return (pillar ? all.filter((s) => s.doc.p === pillar) : all).slice(0, 60);
     }
 
-    if (pillar) scored = scored.filter((s) => s.doc.p === pillar);
-    return scored.slice(0, 60);
+    const scored: { doc: any; score: number }[] = [];
+    for (const doc of docs) {
+      const title = (doc.t || '').toLowerCase();
+      const authors = (doc.a || []).join(' ').toLowerCase();
+      const tags = (doc.g || []).join(' ').toLowerCase();
+      const abstract = (doc.b || '').toLowerCase();
+      let w = 0;
+      for (const term of terms) {
+        if (title.includes(term)) w += 6;
+        if (authors.includes(term)) w += 3;
+        if (tags.includes(term)) w += 3;
+        if (abstract.includes(term)) w += 1;
+      }
+      if (w > 0) scored.push({ doc, score: w });
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    return (pillar ? scored.filter((s) => s.doc.p === pillar) : scored).slice(0, 60);
   }
 
   function render(results: { doc: any; score: number }[]) {

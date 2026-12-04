@@ -111,7 +111,18 @@ Zilliz. All 11,399 records, ~1.1 s. Unavailable services fail over to Vectorize.
 
 **GOAL-Chat** (`/api/ask`) embeds → retrieves the top six records → grounds an answer in
 them with NVIDIA nemotron, **citing every claim as `[n]`** and linking each citation to its
-record. A generation failure still returns the retrieved records. Verified behaviours:
+record. A generation failure still returns the retrieved records.
+
+Answers are grounded in **full abstracts** (stored in the Zilliz metadata, 64KB per record),
+not the 240-char fragments the browser keyword index carries. Without that, the model could
+cite a paper but never summarise one — which is exactly what the Phase 2 proposal's own
+examples ask for. Each source reports `grounded: full | fragment` so a reader can see which
+they got; 9,411 of 11,399 records carry a full abstract. Records without one are still cited,
+just not summarised.
+
+Evaluated by `scripts/eval-goal-chat.mjs` (12 cases, four per pillar plus out-of-scope and
+safety): answered 12/12, cited with no dangling reference 12/12, refused out-of-scope 2/2,
+and no prescription 10/10. Verified behaviours:
 
 - Cross-vocabulary: *"Agni is the Ayurvedic term for digestive fire; record [2] explicitly
   equates them in its title"*

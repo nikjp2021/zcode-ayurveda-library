@@ -45,6 +45,8 @@ const dateLine = [item.published || (item.year ? String(item.year) : 'undated')]
           {pillar.short}
         </span>
       ) : null}
+      <span data-archive-status={item.key}
+        class="rounded-full border border-teal-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:border-teal-300 dark:text-teal-300"></span>
       {[dateLine].filter(Boolean).map((m) => (
         <span class="rounded-full border border-neutral-300 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:border-neutral-600 dark:text-neutral-300">{m}</span>
       ))}
@@ -80,15 +82,13 @@ const dateLine = [item.published || (item.year ? String(item.year) : 'undated')]
         >
           ASK AI
         </button>
-        <button
-          type="button"
-          data-archive-pin={item.key}
-          class="inline-flex flex-1 items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors ${pinned
-            ? 'border-copper-300 text-copper-700 hover:bg-copper-50 dark:text-copper-300'
-            : 'border-copper-300 text-copper-700 hover:bg-copper-50 dark:text-copper-300'}"
+        <a
+          href="/admin/?key={item.key}"
+          data-archive-edit
+          class="inline-flex flex-1 items-center justify-center rounded-xl border border-copper-300 px-4 py-2.5 text-sm font-bold text-copper-700 transition-colors hover:bg-copper-50 dark:text-copper-300 dark:hover:bg-neutral-700"
         >
-          {pinned ? 'Pinned' : 'Pin'}
-        </button>
+          Edit
+        </a>
       </div>
     </div>
   </div>

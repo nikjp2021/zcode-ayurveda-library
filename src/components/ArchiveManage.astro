@@ -1,87 +1,32 @@
 ---
 /*
- * Archive management — pin an archive record from the archive itself.
+ * Archive management affordances.
  *
- * The home page is the curated showcase; the archive is the whole collection.
- * Curators work in both, so a record found in the archive should be pinnable
- * without going back to the admin's search.
+ * The archive is a public surface, so nothing on it may be a curator action that
+ * a visitor cannot perform. The one management affordance is a link to the
+ * console (/admin/?key=<zotero key>), which opens that record's editor — where
+ * headline, impact, findings, post date, status, carousel and pin all live. The
+ * console gates itself, so a public page never has to guess who is looking.
  *
- * Pin state comes from /api/curation/load, which is public. Writing needs a
- * signed-in curator, so the button links to /admin/ when there is no session —
- * an anonymous click should explain itself, not fail silently.
+ * This component therefore does one thing: reflect the live pin set as a read-only
+ * badge on cards that are already featured, so a curator can see the state without
+ * opening the console.
  */
 ---
 
 <script is:inline>
   (function () {
-    const TOKEN_KEY = 'goal-admin-token';
-
-    function token() {
-      try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
-    }
-
-    /** Reflect the live pin set onto every archive card's button. */
-    function paint(pins) {
-      const keys = new Set((pins || []).map((p) => String(p.key)));
-      document.querySelectorAll('[data-archive-pin]').forEach((b) => {
-        const on = keys.has(b.getAttribute('data-archive-pin'));
-        b.textContent = on ? 'Pinned' : 'Pin';
-        b.classList.toggle('border-copper-300', true);
-      });
-    }
-
     async function load() {
       try {
         const res = await fetch('/api/curation/load', { cache: 'no-store' });
-        if (res.ok) paint((await res.json()).pins || []);
+        if (!res.ok) return;
+        const pins = (await res.json()).pins || [];
+        const keys = new Set(pins.map((p) => String(p.key)));
+        document.querySelectorAll('[data-archive-status]').forEach((el) => {
+          el.textContent = keys.has(el.getAttribute('data-archive-status')) ? 'On home page' : '';
+        });
       } catch { /* the archive is readable regardless */ }
     }
-
-    document.addEventListener('click', async (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest('[data-archive-pin]') : null;
-      if (!btn) return;
-      const key = btn.getAttribute('data-archive-pin');
-
-      if (!token()) {
-        // Say so, and offer the door to the admin, rather than doing nothing.
-        const note = document.getElementById('archive-pin-note');
-        if (note) {
-          note.textContent = 'Pin from the editor console — ';
-          const a = document.createElement('a');
-          a.href = '/admin/';
-          a.className = 'font-bold text-teal-800 hover:underline dark:text-teal-300';
-          a.textContent = 'sign in to curate';
-          note.appendChild(a);
-        }
-        return;
-      }
-
-      btn.disabled = true;
-      try {
-        const load = await fetch('/api/curation/load', { headers: { Authorization: 'Bearer ' + token() } });
-        if (!load.ok) throw new Error('not signed in');
-        const cur = await load.json();
-        const pins = (cur.pins || []).map((p) => ({
-          key: p.key, headline: p.headline, impact: p.impact, pillar: p.pillar,
-          slot: p.slot || 'editorial', findings: p.findings, reviewed: Boolean(p.reviewedByLabel),
-        }));
-        const exists = pins.some((p) => p.key === key);
-        const next = exists ? pins.filter((p) => p.key !== key) : [...pins, { key, slot: 'editorial' }];
-        const save = await fetch('/api/curation/save', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
-          body: JSON.stringify({ pins: next }),
-        });
-        if (!save.ok) throw new Error((await save.json()).error || 'save failed');
-        paint(next);
-      } catch (err) {
-        const note = document.getElementById('archive-pin-note');
-        if (note) note.textContent = 'Could not pin: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
     load();
   })();
 </script>

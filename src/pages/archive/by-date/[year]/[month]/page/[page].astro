@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../../../../../layouts/BaseLayout.astro';
+import ArchiveCard from '../../../../../../components/ArchiveCard.astro';
+import {
+  BY_POST_YEAR, POST_YEARS, monthsInPostYear, byNewest, paginate,
+} from '../../../../../../data/archive';
+
+/**
+ * One month of the post-date archive — /archive/by-date/2026/03/.
+ *
+ * Every month in the curation timeline gets a page: 61 of them, versus ~1,050 for
+ * the publication axis, and each one holds a meaningful number of records because
+ * it reflects when the collection was actually built.
+ */
+
+export async function getStaticPaths() {
+  return POST_YEARS.flatMap((year) =>
+    monthsInPostYear(year).flatMap((m) => {
+      const n = (BY_POST_YEAR.get(year) || []).filter((i) => i.postMonth === m).length;
+      const pages = Math.max(1, Math.ceil(n / 20));
+      const out = [];
+      for (let p = 2; p <= pages; p++) {
+        out.push({ params: { year: String(year), month: String(m).padStart(2, '0'), page: String(p) } });
+      }
+      return out;
+    }),
+  );
+}
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const year = Number(Astro.params.year);
+const month = Number(Astro.params.month);
+const items = byNewest((BY_POST_YEAR.get(year) || []).filter((i) => i.postMonth === month));
+const page = paginate(items, Number(Astro.params.page));
+const months = monthsInPostYear(year);
+const prevMonth = months.find((m) => m < month);
+const nextMonth = months.find((m) => m > month);
+const overridden = items.filter((i) => i.postDateOverridden).length;
+const label = `${MONTHS[month - 1]} ${year}`;
+---
+
+<BaseLayout title={`${label} — Added — Archive — G.O.A.L.`} description={`${items.length} records added in ${label}.`}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+      <a href="/archive/" class="hover:text-teal-800 dark:hover:text-teal-300">Archive</a>
+      <span class="mx-2">/</span>
+      <a href="/archive/by-date/" class="hover:text-teal-800 dark:hover:text-teal-300">By date added</a>
+      <span class="mx-2">/</span>
+      <a href={`/archive/by-date/${year}/`} class="hover:text-teal-800 dark:hover:text-teal-300">{year}</a>
+      <span class="mx-2">/</span>
+      <span class="text-ink dark:text-white">{String(month).padStart(2, '0')}</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="serif text-3xl md:text-4xl font-bold text-ink dark:text-white mb-3">{label} — page {page.current} of {page.pages}</h1>
+      <p class="text-neutral-600 dark:text-neutral-300">
+        {page.total} records entered the library this month
+        {overridden > 0 && (
+          <span class="text-neutral-500 dark:text-neutral-400"> · {overridden} dated by an editor</span>
+        )}
+      </p>
+    </header>
+
+    <nav class="mb-8 flex flex-nowrap gap-2 overflow-x-auto pb-2" aria-label={`Months in ${year}`}>
+      {months.map((m) => (
+        <a href={`/archive/by-date/${year}/${String(m).padStart(2, '0')}/`}
+          class={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+            m === month ? 'border-teal-800 bg-teal-800 text-white'
+                        : 'border-teal-800 text-teal-800 hover:bg-teal-50 dark:border-teal-300 dark:text-teal-300'}`}>
+          {MONTHS[m - 1]}
+        </a>
+      ))}
+    </nav>
+
+    <div class="mb-4 flex items-center gap-3">
+      <input id="archive-filter" type="search" placeholder="Filter these results…" aria-label="Filter archive results"
+        class="min-w-0 flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+      <span id="archive-filter-status" class="shrink-0 text-sm text-neutral-500 dark:text-neutral-400"></span>
+    </div>
+    <p id="archive-pin-note" class="mb-3 text-sm text-neutral-500 dark:text-neutral-400"></p>
+
+    <div class="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4" data-archive-track>
+      {page.items.map((it) => <ArchiveCard item={it} />)}
+    </div>
+    <p class="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
+      Showing {page.items.length} of {page.total.toLocaleString('en-US')} added in {label}.
+    </p>
+
+    <nav class="mt-12 flex justify-between border-t border-teal-100 pt-6 text-sm dark:border-neutral-700">
+      {prevMonth
+        ? <a href={`/archive/by-date/${year}/${String(prevMonth).padStart(2, '0')}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">← {MONTHS[prevMonth - 1]}</a>
+        : <span />}
+      {nextMonth
+        ? <a href={`/archive/by-date/${year}/${String(nextMonth).padStart(2, '0')}/`} class="font-bold text-teal-800 hover:underline dark:text-teal-300">{MONTHS[nextMonth - 1]} →</a>
+        : <span />}
+    </nav>
+  </div>
+</BaseLayout>

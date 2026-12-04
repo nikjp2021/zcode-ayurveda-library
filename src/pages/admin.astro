@@ -180,6 +180,38 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
             <label class="text-sm sm:col-span-2">Curator note
               <input id="edit-note" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
             </label>
+
+            <!-- Zotero holds one date — when the record entered the library. This is
+                 the *Astro post date*: when it is posted here, which is a separate
+                 decision. Status says where it lands. -->
+            <div class="sm:col-span-2 rounded-lg border border-copper-200 bg-copper-50 p-3 dark:border-copper-800 dark:bg-neutral-900">
+              <p class="mb-2 text-xs text-copper-800 dark:text-copper-300">
+                <strong>Zotero added this record on <span id="edit-zotero-date" class="font-mono"></span></strong>
+                — that is when it entered the library, not when it is posted here.
+                Set the post date below, or leave it blank to use Zotero's.
+              </p>
+              <div class="grid gap-3 sm:grid-cols-3">
+                <label class="text-sm">Astro post date
+                  <input id="edit-post-date" type="month" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+                </label>
+                <label class="text-sm">Status
+                  <select id="edit-post-status" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+                    <option value="archive">Archive</option>
+                    <option value="featured">Featured post</option>
+                  </select>
+                </label>
+                <label class="text-sm">Carousel
+                  <select id="edit-post-slot" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+                    <option value="editorial">Editorial Picks</option>
+                    <option value="monthly">Monthly Highlights</option>
+                    {Object.entries(PILLARS).map(([k, pl]) => <option value={k}>{pl.name}</option>)}
+                  </select>
+                </label>
+              </div>
+              <p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+                Archive — in the archive only. Featured — appears in the home-page carousel named here.
+              </p>
+            </div>
             <div class="sm:col-span-2">
               <div class="mb-1 flex items-center gap-3">
                 <span class="text-sm">What this record found</span>
@@ -325,6 +357,8 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     auditFilter: 'curation',
     /** per-row item counts, from carousel_settings. 8 is governance's number for monthly. */
     settings: {} as Record<string, number>,
+    /** Astro post dates and statuses, keyed by Zotero key. */
+    postDates: {} as Record<string, { postDate: string | null; status: string; slot: string | null }>,
   };
 
   const $ = (id: string) => document.getElementById(id);
@@ -344,6 +378,10 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     editPillar: $('edit-pillar') as HTMLSelectElement,
     editSlot: $('edit-slot') as HTMLSelectElement,
     editNote: $('edit-note') as HTMLInputElement,
+    editPostDate: $('edit-post-date') as HTMLInputElement,
+    editPostStatus: $('edit-post-status') as HTMLSelectElement,
+    editPostSlot: $('edit-post-slot') as HTMLSelectElement,
+    editZoteroDate: $('edit-zotero-date'),
     editFindings: $('edit-findings') as HTMLTextAreaElement,
     editReviewed: $('edit-reviewed') as HTMLInputElement,
     userbar: $('userbar'), meName: $('me-name'), meRole: $('me-role'), signout: $('signout'),
@@ -482,6 +520,17 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
         });
       }
     } catch { /* start empty */ }
+
+    // Post dates and statuses are a separate endpoint; their absence is normal.
+    try {
+      const res = await fetch('/api/curation/dates', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        (data.dates || []).forEach((d: { key: string; postDate: string | null; status: string; slot: string | null }) => {
+          state.postDates[d.key] = { postDate: d.postDate, status: d.status, slot: d.slot };
+        });
+      }
+    } catch { /* none set yet */ }
   }
 
   async function saveCuration() {
@@ -501,6 +550,22 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       const parts = [`${body.saved ?? pins.length} saved`];
       if (body.added) parts.push(`${body.added} added`);
       if (body.removed) parts.push(`${body.removed} removed`);
+      // The Astro post date and status are a separate record from the pin — a
+      // record can carry a date without being featured, so the two are saved
+      // separately rather than one being inferred from the other.
+      try {
+        const dates = Object.entries(state.postDates).map(([key, d]) => ({ key, ...d }));
+        const dres = await api('/api/curation/dates', {
+          method: 'PUT',
+          body: JSON.stringify({ dates }),
+        });
+        if (!dres.ok) {
+          const dbody = await dres.json().catch(() => ({}));
+          els.saveMsg!.textContent = `Pins published, but the post date failed: ${dbody.error || 'unknown'}`;
+          return;
+        }
+      } catch { /* the date layer is optional; the pins are already saved */ }
+
       els.saveMsg!.textContent = `Published to the editorial database — ${parts.join(', ')}.`;
       loadCuration();
       loadAudit();
@@ -817,6 +882,17 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     state.editing = key;
     els.editKey!.textContent = key;
 
+    // Zotero's own date for this record — the only date the source data holds.
+    const doc0 = (state.index.docs as any[]) || [];
+    const zRec = Array.prototype.slice.call(doc0).find((d: any) => d.i === key);
+    const posted = state.postDates[key];
+    if (els.editZoteroDate) {
+      els.editZoteroDate.textContent = (zRec && zRec.y) ? String(zRec.y) : 'unknown';
+    }
+    els.editPostDate!.value = posted && posted.postDate ? posted.postDate.slice(0, 7) : '';
+    els.editPostStatus!.value = posted ? posted.status : 'archive';
+    els.editPostSlot!.value = posted && posted.slot ? posted.slot : 'editorial';
+
     // A record with no pin has no editorial data yet, which used to present as
     // an editor with every field blank and no explanation. The generated
     // findings live only on pinned records, so an unpinned one needs saying:
@@ -862,6 +938,15 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       findings: els.editFindings!.value || undefined,
       reviewedBy: els.editReviewed!.checked ? 'edited' : pin.reviewedBy,
     });
+
+    // The Astro post date and status, kept beside the pin rather than inside it.
+    const postDate = els.editPostDate!.value || null;
+    const status = els.editPostStatus!.value;
+    state.postDates[key] = {
+      postDate,
+      status,
+      slot: status === 'featured' ? (els.editPostSlot!.value || 'editorial') : null,
+    };
     els.panelEdit!.classList.add('hidden');
     els.saveMsg!.textContent = `Record ${key} updated (unsaved — click Save & publish).`;
     syncSelection();
@@ -1052,7 +1137,18 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     els.signout!.addEventListener('click', signOut);
 
     // A token from a previous visit is only honoured if the server still trusts it.
-    if (await restoreSession()) enterWorkspace();
+    if (await restoreSession()) {
+      enterWorkspace();
+      // The archive links here as /admin/?key=ZZZ so an editor can act on the
+      // record they were just looking at. Open its editor directly.
+      const openKey = new URLSearchParams(location.search).get("key");
+      if (openKey) {
+        state.selected.clear();
+        state.selected.add(openKey);
+        openEditor(openKey);
+        syncSelection();
+      }
+    }
 
     document.querySelectorAll('.section-tab').forEach((b) =>
       b.addEventListener('click', () => showSection(b.getAttribute('data-section')!))

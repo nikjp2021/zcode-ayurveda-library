@@ -222,3 +222,56 @@ Do not rely on the dashboard build until one of those is true.
 index from the mirror, then re-check. If they still disagree, the mirror and the
 index were seeded from different data and one of them is the wrong source — decide
 which before reconciling.
+
+## 15. Admin search threw silently — an uncaught TypeError looks like a frozen page
+
+**Symptom:** typing in the admin search box changes nothing. The list stays at
+whatever it last showed. No error is visible anywhere.
+
+**Cause:** a handler threw. Admin search read `state.index.inverted[term]`, but
+the served index has no `inverted` key — `build-search-index.js` computes one and
+then writes `search-docs.json` as `{ docs }` only, because the 10 MB combined
+payload it once shipped was dropped to keep the deploy lean (the comment at the
+write-out says exactly that). Nothing re-added it. `undefined[term]` throws inside
+the `input` handler, the promise rejects unobserved, and the DOM is never touched.
+
+**Why it was so hard to see:** an uncaught error in an event handler does not
+blank the page or log anywhere a user looks. It just leaves the previous render in
+place. The symptom is "nothing happens", which reads as a slow network or a dead
+deploy.
+
+**Catch:** if a page's interactivity "does nothing", open devtools' console before
+concluding anything about the deployment. And test with a query that should return
+**zero** results: a working filter visibly changes state (60 → 0), while a
+throwing handler cannot change it at all.
+
+Verified live after the fix, cross-checked against the index itself:
+`bower` → 19 shown / 19 in index; `agnikarma` → 19/19; `obesity` ∩
+`innovation` → 8/8; `pillar=innovation` → 60 shown / 958 in index (capped by the
+60-item `slice`).
+
+## 16. Synthetic clicks do not fire listeners — do not read that as "the handler is dead"
+
+**Symptom:** a parallel session concluded the admin's interactivity was entirely
+dead: "search doesn't filter, card Edit doesn't open, tabs don't switch, Mass text
+edit doesn't open. Only sign-in works."
+
+**What was actually true:** only search was broken (trap 15). Mass text edit, the
+section tabs, and card Edit all work — verified with real input events: the mass
+text panel opens, tabs switch the active section, and the Edit panel populates with
+the record's key. The parallel session had also correctly noticed the deployed
+bundle was byte-identical to the local build, which should have ruled out a
+deployment cause, and kept going anyway.
+
+**Cause:** clicks synthesised in-process (`element.click()`, dispatched events) do
+not always reach handlers attached by an Astro-bundled module script. The listener
+is there; the event never arrives.
+
+**Catch:** before reporting a handler as unwired, drive it with real input — a
+trusted `locator.fill()` / `locator.click()` through the browser bridge, or type
+into the field. If a fill works and a click does not, suspect the click first.
+
+**Corollary for triage:** when one interaction works and others "don't", check
+what the working ones have that the broken ones lack. Here the broken one was the
+only handler that read data the build no longer produced — which is why it alone
+failed.

@@ -1,0 +1,38 @@
+# goal-vector-sync — nightly Vectorize re-indexer.
+#
+# Deployed separately from the Pages project because Cron Triggers are a Workers
+# feature. It shares the account's D1, Vectorize and Workers AI with the site.
+#
+#   cd workers/vector-sync && npx wrangler deploy
+#
+# Set SITE_URL to the live site — the worker reads its published search index
+# rather than talking to Zotero itself, so there is exactly one definition of
+# "what is searchable" and no Zotero credentials to distribute.
+
+name = "goal-vector-sync"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# 03:00 UTC nightly: quiet hours for the Zotero API and for site traffic.
+[triggers]
+crons = ["0 3 * * *"]
+
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "VECTOR_INDEX"
+index_name = "goal-semantic"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "goal-editorial"
+database_id = "aac9af27-8a64-4057-94bb-9c6cedd3a697"
+
+# Pinecone is optional: setting PINECONE_API_KEY (via `wrangler secret put`)
+# makes this worker index into Pinecone instead of Vectorize. Both stores are
+# described in functions/_shared/vector.ts and src/store.ts.
+
+[vars]
+SITE_URL = "https://goal-ayurveda-library.pages.dev"
+# SYNC_TOKEN is set with `wrangler secret put SYNC_TOKEN` and guards POST /sync.

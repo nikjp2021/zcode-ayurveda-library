@@ -69,7 +69,26 @@ async function buildSearchIndex() {
   }
   console.log(`Loaded ${items.length} items`);
 
-  const docs = items.map(toLean);
+  // The Zotero sync can return the same item from more than one collection — the
+  // four theme collections overlap, and an item pinned in two of them arrives
+  // twice. A duplicate would appear twice in search results and generate a
+  // second, identical detail page, so keep the first occurrence of each key.
+  // (2,489 synced → 2,362 unique is the real ratio for this library.)
+  const seen = new Set();
+  const docs = [];
+  let duplicates = 0;
+  for (const item of items) {
+    const lean = toLean(item);
+    if (!lean.i) continue;
+    if (seen.has(lean.i)) {
+      duplicates++;
+      continue;
+    }
+    seen.add(lean.i);
+    docs.push(lean);
+  }
+  if (duplicates) console.log(`Skipped ${duplicates} duplicate Zotero key(s)`);
+
   const inverted = {};
 
   const add = (token, docIdx, weight) => {
@@ -112,13 +131,37 @@ async function buildSearchIndex() {
   };
 
   await fs.mkdir(OUTPUT_DIR, { recursive: true });
-  await fs.writeFile(INDEX_FILE, JSON.stringify(payload));
+  // The combined payload is no longer written: with the whole library synced it
+  // is ~10 MB, and nothing reads it now that the page uses search-meta.json and
+  // /api/search-index. Keeping it would put 10 MB in public/ and on the deploy.
+  // Only the two split files emitted below are real outputs.
+
+  // Split what ships to the browser from what the build consumes.
+  //   search-index.json  — full payload, kept for the other build scripts
+  //   search-meta.json   — meta + facets only (~5 KB), rendered into the page
+  //   search-docs.json   — document records (~1 MB today, ~12 MB at full size),
+  //                       uploaded to R2 by scripts/upload-index.mjs and served
+  //                       from /api/search-index so no visitor downloads it
+  //                       with the page.
+  await fs.writeFile(
+    path.join(OUTPUT_DIR, 'search-meta.json'),
+    JSON.stringify({ meta: payload.meta, facets: payload.facets }),
+  );
+  await fs.writeFile(path.join(OUTPUT_DIR, 'search-docs.json'), JSON.stringify({ docs: payload.docs }));
 
   const bytes = (await fs.stat(INDEX_FILE)).size;
   console.log(`\nIndex built: ${docs.length} docs, ${Object.keys(inverted).length} terms`);
   console.log(`Payload size: ${(bytes / 1024 / 1024).toFixed(2)} MB → ${INDEX_FILE}`);
-  if (bytes > 2_500_000) {
-    console.warn('WARNING: payload exceeds 2.5 MB — consider lowering GOAL_SYNC_LIMIT.');
+  {
+  // The full payload is intentionally ~10 MB for the whole library, and it is
+  // NOT what ships to the browser: search-meta.json (meta + facets) is rendered
+  // into the page and the documents go to R2 via scripts/upload-index.mjs. Warn
+  // only if the meta side grows too heavy to inline.
+  const META_MAX = 64 * 1024;
+  const metaSize = JSON.stringify({ meta: payload.meta, facets: payload.facets }).length;
+  if (metaSize > META_MAX) {
+    console.warn(`WARNING: search-meta.json is ${Math.round(metaSize / 1024)} KB — over the ${META_MAX / 1024} KB inline budget; trim facets.`);
+  }
   }
 }
 

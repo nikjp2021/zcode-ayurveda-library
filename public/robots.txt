@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# The editorial console is not for crawlers.
+Disallow: /admin/
+
+Sitemap: https://ayurvedalibrary.org/sitemap-index.xml

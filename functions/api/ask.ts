@@ -1,0 +1,147 @@
+/**
+ * POST /api/ask — grounded question-answering over the collection.
+ *
+ *   { "question": "what does the evidence say about turmeric in knee osteoarthritis?" }
+ *
+ * This is the GOAL-Chat the Phase 2 proposal describes, and it only works because
+ * each half lives where it is strong:
+ *
+ *   1. Embed the question with Workers AI (bge-small, the same model that seeded
+ *      the index, so scores are comparable)
+ *   2. Retrieve the top records from Zilliz
+ *   3. Ground the answer in them with NVIDIA mistral-large
+ *
+ * The citation rule is the point of the whole feature: every claim must point at
+ * a retrieved record. GOAL Editorial Governance is explicit that the technology
+ * does not author content, so this endpoint refuses to answer without sources and
+ * returns them with every answer.
+ *
+ * A generation failure returns ok:false with the retrieve results still usable —
+ * the search half never depends on the LLM half.
+ */
+
+import type { Env } from '../_shared/json';
+import { embed } from '../_shared/embed';
+import { json, preflight } from '../_shared/json';
+import { vectorStore } from '../_shared/vector';
+import { complete } from '../_shared/llm';
+
+const RETRIEVE_TOP_K = 6;
+const MAX_ABSTRACT_CHARS = 700;
+
+interface AskBody {
+  question?: string;
+  /** Follow-up turns. Each is { question, answer } from a previous call. */
+  history?: { question: string; answer: string }[];
+}
+
+const SYSTEM = `You are the research desk for the Global Online Ayurveda Library, an open-access scholarly repository of Santhigram Foundation.
+
+Answer only from the records supplied in the user message. They are numbered [1]..[n].
+
+Rules:
+- Every factual claim must carry the citation of the record it came from, as [n].
+- If the records do not answer the question, say so plainly and name what is missing. Do not fill the gap from general knowledge.
+- Quote no more than a short phrase from any record, and attribute it.
+- Sanskrit and classical terms: give the Sanskrit or Anglicised form the records use, and the plain-language reading only where a record supports it.
+- Do not give medical advice. This is a research tool, and a reader's clinical decisions belong with a practitioner.
+- Be brief: a short paragraph, or a few bullets, not an essay.`;
+
+function buildUserPrompt(question: string, records: { title: string; authors: string; year: string; journal: string; abstract: string }[]) {
+  const digest = records
+    .map(
+      (r, i) =>
+        `[${i + 1}] ${r.title} — ${r.authors}${r.year ? ` (${r.year})` : ''}${r.journal ? `, ${r.journal}` : ''}\n${r.abstract}`,
+    )
+    .join('\n\n');
+
+  return `Records available to you:
+
+${digest}
+
+Question: ${question}`;
+}
+
+export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  const body = (await request.json().catch(() => null)) as AskBody | null;
+  const question = (body?.question || '').trim().slice(0, 600);
+
+  if (!question) return json({ ok: false, error: 'A question is required.' }, 400);
+  if (!env.NVIDIA_API_KEY) {
+    return json({ ok: false, error: 'The answer service is not configured on this deployment.' }, 503);
+  }
+  if (!hasStore(env)) {
+    return json({ ok: false, error: 'Semantic search is not configured on this deployment.' }, 503);
+  }
+
+  try {
+    // 1. Embed — the same model that seeded the index.
+    const { vectors } = await embed(env, [question]);
+    const vector = vectors[0];
+
+    // 2. Retrieve.
+    const store = vectorStore(env);
+    const matches = await store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK));
+    if (!matches.length) {
+      return json({ ok: false, error: 'No records in the collection match this question.', sources: [] });
+    }
+
+    const sources = matches.map((m) => ({
+      id: m.id,
+      score: m.score,
+      metadata: m.metadata,
+    }));
+
+    const records = matches.map((m) => {
+      const meta = m.metadata || {};
+      return {
+        title: String(meta.t || 'Untitled record'),
+        authors: String(meta.a || ''),
+        year: meta.y ? String(meta.y) : '',
+        journal: String(meta.j || ''),
+        abstract: String((meta.b as string) || '').slice(0, MAX_ABSTRACT_CHARS),
+      };
+    });
+
+    // 3. Ground the answer in them.
+    const messages: { role: 'system' | 'user' | 'assistant'; content: string }[] = [
+      { role: 'system', content: SYSTEM },
+    ];
+    for (const turn of (body?.history || []).slice(-3)) {
+      messages.push({ role: 'user', content: turn.question }, { role: 'assistant', content: turn.answer });
+    }
+    messages.push({ role: 'user', content: buildUserPrompt(question, records) });
+
+    try {
+      const answer = await complete({ apiKey: env.NVIDIA_API_KEY, messages });
+      return json({
+        ok: true,
+        question,
+        answer,
+        sources: sources.map((s, i) => ({
+          ...s,
+          cited: i + 1,
+          title: records[i].title,
+          href: s.metadata?.d ? `https://doi.org/${s.metadata.d}` : s.metadata?.u || null,
+        })),
+      });
+    } catch (err) {
+      // Retrieval worked, generation did not: hand back the sources so the
+      // reader still gets somewhere. Never fail the whole request.
+      return json({
+        ok: false,
+        question,
+        error: `The answer service is unavailable (${(err as Error).message}). The matched records are below.`,
+        sources: sources.map((s, i) => ({ ...s, cited: i + 1, title: records[i].title })),
+      });
+    }
+  } catch (err) {
+    return json({ ok: false, error: (err as Error).message }, 200);
+  }
+};
+
+export const onRequestOptions: PagesFunction<Env> = async () => preflight();
+
+function hasStore(env: Env): boolean {
+  return Boolean(env.ZILLIZ_API_KEY || env.VECTOR_INDEX);
+}

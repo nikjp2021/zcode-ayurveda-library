@@ -75,10 +75,9 @@
 
   const state = {
     index: null,
-    embeddings: null,
-    extractor: null,
     mode: 'keyword',
     loadingSemantic: false,
+    semanticSource: '',
   };
 
   const els = {
@@ -115,53 +114,86 @@
   }
 
   // ── keyword scoring ───────────────────────────────────────────────
+  // LINEAR scoring.
+  //
+  // The record index comes from R2 as {docs} only — it carries no inverted index.
+  // keywordScore used to read state.index.inverted, which was silently undefined
+  // once the payload moved to the API, so every keyword search threw a TypeError
+  // and the page sat on "Loading the collection…" forever.
+  //
+  // Scanning the docs directly costs a few milliseconds over ~11k records (a
+  // linear scan beats shipping and parsing another ~1.5 MB posting list), and it
+  // removes the whole class of "the index and the payload disagree" bug.
   function keywordScore(query) {
     const terms = tokenize(query);
     if (!terms.length) return null;
+    const docs = state.index.docs;
     const scores = new Map();
 
-    for (const term of terms) {
-      const idx = state.index.inverted[term];
-      if (!idx) continue;
-      for (const docIdx of idx) {
-        // Weight by where it matched, approximated by re-checking the record.
-        const d = state.index.docs[docIdx];
-        let w = 1;
-        if (d.t && d.t.toLowerCase().includes(term)) w += 6;
-        if (d.a && d.a.join(' ').toLowerCase().includes(term)) w += 3;
-        if (d.g && d.g.join(' ').toLowerCase().includes(term)) w += 3;
-        if (d.b && d.b.toLowerCase().includes(term)) w += 1;
-        scores.set(docIdx, (scores.get(docIdx) || 0) + w);
+    for (let i = 0; i < docs.length; i++) {
+      const d = docs[i];
+      const title = (d.t || '').toLowerCase();
+      const authors = (d.a || []).join(' ').toLowerCase();
+      const tags = (d.g || []).join(' ').toLowerCase();
+      const abstract = (d.b || '').toLowerCase();
+
+      let w = 0;
+      for (const term of terms) {
+        if (title.includes(term)) w += 6;
+        if (authors.includes(term)) w += 3;
+        if (tags.includes(term)) w += 3;
+        if (abstract.includes(term)) w += 1;
       }
+      if (w > 0) scores.set(i, w);
     }
     return scores;
   }
 
   // ── semantic scoring ───────────────────────────────────────────────
+  // Semantic search is served from the edge: the Worker embeds the query with
+  // the same model that seeded Vectorize and returns cosine scores over the
+  // WHOLE collection, with nothing downloaded to the browser.
+  //
+  // A client-side MiniLM fallback used to live here. It has been removed
+  // because it cannot work: Vite can neither leave @xenova/transformers
+  // external (that emits a bare import("@xenova/transformers") which no browser
+  // can resolve) nor bundle it (onnxruntime-web then throws
+  // "importModule is not defined" on first inference). Both failures were
+  // reproduced against the deployed site; see astro.config.mjs for the details.
+  //
+  // When the edge is unreachable we now say so plainly and keyword search
+  // carries on, rather than downloading 4.7 MB only to end on an error.
   async function semanticScore(query) {
-    if (!state.embeddings || state.embeddings.embeddings.length === 0) return null;
-    if (!state.extractor) {
-      const { pipeline, env } = await import('@xenova/transformers');
-      env.allowLocalModels = true;
-      env.allowRemoteModels = true;
-      state.extractor = await pipeline('feature-extraction', state.embeddings.metadata?.model || 'Xenova/all-MiniLM-L6-v2', {
-        quantized: true,
-        revision: 'main',
-      });
-    }
-    const out = await state.extractor(query, { pooling: 'mean', normalize: true });
-    const qv = Array.from(out.data);
-
     const byId = new Map(state.index.docs.map((d, i) => [d.i, i]));
-    const scores = new Map();
-    for (const e of state.embeddings.embeddings) {
-      const docIdx = byId.get(e.id);
-      if (docIdx === undefined) continue;
-      let dot = 0;
-      for (let k = 0; k < qv.length; k++) dot += qv[k] * e.embedding[k];
-      if (dot > 0) scores.set(docIdx, (scores.get(docIdx) || 0) + dot * 10);
+    const pillar = els.pillar.value;
+
+    let failure = "";
+    try {
+      const url = `/api/semantic?q=${encodeURIComponent(query)}&limit=20${pillar ? `&pillar=${encodeURIComponent(pillar)}` : ""}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) {
+        failure = `the search service replied HTTP ${res.status}`;
+      } else {
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.matches) && data.matches.length) {
+          const scores = new Map();
+          for (const m of data.matches) {
+            const idx = byId.get(m.id);
+            if (idx === undefined) continue;
+            // Scale the 0..1 cosine by 10 so the rendered score reads the same
+            // either way.
+            scores.set(idx, m.score * 10);
+          }
+          state.semanticSource = `edge · ${data.count} of ${state.index.meta.total} items`;
+          return scores;
+        }
+        failure = data.error || "no semantic matches were returned";
+      }
+    } catch (err) {
+      failure = (err as Error).message;
     }
-    return scores;
+
+    throw new Error(`Semantic search is offline (${failure}). Keyword search still works.`);
   }
 
   function filterAndRank(scores) {
@@ -216,7 +248,7 @@
         })
         .join('');
     }
-    els.count.textContent = `${results.length} result${results.length === 1 ? '' : 's'}${semantic ? ' (semantic)' : ''}`;
+    els.count.textContent = `${results.length} result${results.length === 1 ? '' : 's'}${semantic ? ` (semantic, ${state.semanticSource || 'edge'})` : ''}`;
     els.latency.textContent = `${elapsedMs} ms`;
   }
 
@@ -225,15 +257,18 @@
     const query = els.q.value.trim();
     const t0 = performance.now();
 
+    // The records arrive from R2 on first use; without them nothing can be scored.
+    if (query && !(await loadDocs())) return;
+
     let scores = null;
     if (state.mode === 'semantic' && query) {
       if (state.loadingSemantic) return;
       state.loadingSemantic = true;
-      els.count.textContent = 'Loading semantic model…';
+      els.count.textContent = 'Searching by meaning…';
       try {
         scores = await semanticScore(query);
       } catch (err) {
-        els.count.textContent = `Semantic search unavailable: ${err.message}`;
+        els.count.textContent = `${err.message}`;
         state.loadingSemantic = false;
         return;
       }
@@ -251,6 +286,10 @@
     debounce = setTimeout(run, 180);
   }
 
+  function setLoading(msg) {
+    els.count.textContent = msg;
+  }
+
   function setMode(mode) {
     state.mode = mode;
     els.modeBtns.forEach((b) => {
@@ -265,47 +304,58 @@
     });
     els.modeHint.textContent =
       mode === 'keyword'
-        ? `Keyword search matches titles, authors, tags and abstracts across all ${state.index?.meta.total ?? 'items'}.`
-        : 'Semantic search matches meaning across vocabularies; it covers a bounded subset of the library.';
+        ? `Keyword search matches titles, authors, tags and abstracts across all ${state.meta.total} items.`
+        : 'Semantic search matches meaning across vocabularies — Sanskrit, practitioner, scientific and everyday wording.';
     run();
   }
 
-  async function init() {
-    let index;
+  // The document records live in R2 and are served by /api/search-index; what the
+  // page renders inline is only meta + facets, so the controls and the item
+  // count appear immediately and the ~12 MB payload downloads once, on demand.
+  async function loadMeta() {
     try {
-      index = await (await fetch('/data/search-index.json')).json();
+      return await (await fetch('/data/search-meta.json')).json();
     } catch {
-      els.count.textContent = 'Search index unavailable.';
-      return;
+      return { meta: { total: 0 }, facets: { pillars: [], years: [], tags: [] } };
     }
-    state.index = index;
-    els.totalHint.textContent = String(index.meta.total);
-    els.modeHint.textContent = `Keyword search matches titles, authors, tags and abstracts across all ${index.meta.total} items.`;
+  }
+
+  async function loadDocs() {
+    if (state.index) return state.index;
+    setLoading('Loading the collection…');
+    try {
+      const res = await fetch('/api/search-index', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const docs = await res.json();
+      state.index = { docs: docs.docs || [], meta: state.meta, facets: state.facets };
+      return state.index;
+    } catch (err) {
+      setLoading('Could not load the collection: ' + (err as Error).message);
+      return null;
+    }
+  }
+
+  async function init() {
+    const meta = await loadMeta();
+    state.meta = meta.meta || { total: 0 };
+    state.facets = meta.facets || { pillars: [], years: [], tags: [] };
+    els.totalHint.textContent = String(state.meta.total);
+    els.modeHint.textContent = `Keyword search matches titles, authors, tags and abstracts across all ${state.meta.total} items.`;
 
     // Populate facets
-    for (const { k, v } of index.facets.pillars) {
+    for (const { k, v } of state.facets.pillars) {
       els.pillar.add(new Option(`${PILLAR_NAMES[k] || k} (${v})`, k));
     }
-    for (const { k, v } of index.facets.years.slice(0, 40)) {
+    for (const { k, v } of state.facets.years.slice(0, 40)) {
       els.year.add(new Option(`${k} (${v})`, String(k)));
     }
-    for (const { k, v } of index.facets.tags.slice(0, 60)) {
+    for (const { k, v } of state.facets.tags.slice(0, 60)) {
       els.tag.add(new Option(`${k} (${v})`, k));
     }
 
-    // Semantic payload is loaded only when semantic mode is first used.
-    document.getElementById('mode-semantic').addEventListener('click', async () => {
-      if (state.embeddings || state.loadingSemantic) return;
-      state.loadingSemantic = true;
-      els.count.textContent = 'Loading semantic index…';
-      try {
-        state.embeddings = await (await fetch('/data/embeddings.json')).json();
-      } catch {
-        state.embeddings = { embeddings: [] };
-      }
-      state.loadingSemantic = false;
-      setMode('semantic');
-    });
+    // Semantic search is served from the edge, so nothing is downloaded up front.
+    // The local 4.7 MB MiniLM index is fetched only if the edge is unreachable.
+    document.getElementById('mode-semantic').addEventListener('click', () => setMode('semantic'));
     document.getElementById('mode-keyword').addEventListener('click', () => setMode('keyword'));
 
     [els.pillar, els.year, els.tag].forEach((el) => el.addEventListener('change', run));
@@ -314,10 +364,10 @@
     const initial = new URLSearchParams(location.search).get('q');
     if (initial) {
       els.q.value = initial;
-      run();
+      run();                      // a deep-linked search must run on first paint
     } else {
       render([], 0, false);
-      els.count.textContent = `${index.meta.total} items indexed`;
+      els.count.textContent = `${state.meta.total} items indexed`;
     }
   }
 

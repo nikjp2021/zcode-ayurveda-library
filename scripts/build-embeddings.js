@@ -1,3 +1,15 @@
+/*
+ * Retired 2026-12-04.
+ *
+ * Semantic search is served from Cloudflare Vectorize (or Pinecone); the
+ * @xenova/transformers MiniLM index this script produced is no longer read by
+ * the site. It also could not run in the browser: Vite can neither externalise
+ * @xenova/transformers (emits an unresolvable bare import) nor bundle it
+ * (onnxruntime-web then throws "importModule is not defined"). See
+ * src/components/SearchComponent.astro and astro.config.mjs.
+ *
+ * Kept for its record of the Zotero pull; the original file is in git history.
+ */
 #!/usr/bin/env node
 /**
  * Embedding Generator Script

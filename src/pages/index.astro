@@ -4,6 +4,7 @@ import { ARTICLES, PILLARS, byPillar, type PillarKey } from '../data/articles';
 import { curation, pinsByKey } from '../data/pins';
 import Carousel from '../components/Carousel.astro';
 import ChipRail from '../components/ChipRail.astro';
+import LivePicks from '../components/LivePicks.astro';
 
 const pillarKeys: PillarKey[] = ['explore', 'evidence', 'innovation', 'integration'];
 
@@ -142,17 +143,10 @@ const pinnedCards = Array.from(pinsByKey.values())
     />
   </div>
 
-  <!-- Editorial picks: items an editor pinned through the admin -->
-  {pinnedCards.length > 0 && (
-    <div data-section-pillar="cross">
-      <Carousel
-        id="editorial-picks"
-        title="Editorial Picks"
-        subtitle="Articles pinned by the curation team from the synced Zotero collection."
-        cards={pinnedCards}
-      />
-    </div>
-  )}
+  <!-- Editorial picks: hydrated live from D1, so a new pin shows without a rebuild -->
+  <div data-section-pillar="cross">
+    <LivePicks cards={pinnedCards} />
+  </div>
 
   <!-- Per-pillar curated collections -->
   {pillarKeys.map((key) => (
@@ -259,11 +253,12 @@ const pinnedCards = Array.from(pinsByKey.values())
         Editorial Process
       </a>
       <a
-        href="/admin/"
-        class="inline-flex items-center px-6 py-3 rounded-lg border border-copper-300 text-copper-700 dark:text-copper-300 font-medium hover:bg-copper-50 dark:hover:bg-neutral-700 transition-colors"
+      <span
+        class="inline-flex items-center px-6 py-3 rounded-lg border border-copper-200 text-copper-400 dark:text-copper-600 dark:border-neutral-700"
+        title="The editorial console is issued to the curation team; it is not linked from the public site."
       >
-        Editorial admin
-      </a>
+        Editorial console <span class="ml-2 text-xs">(team only)</span>
+      </span>
     </div>
   </section>
 

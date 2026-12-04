@@ -1,0 +1,47 @@
+# goal-zotero-sync — keeps the library in step with Zotero, unattended.
+#
+# Without this, every artefact downstream of Zotero (the R2 record index, the
+# Zilliz vectors, and the site itself) waits for someone to run
+# `npm run sync:zotero` by hand.
+#
+#   cd workers/zotero-sync && npx wrangler deploy
+#
+# 03:30 UTC, deliberately after the re-indexer at 03:00: the re-indexer reads the
+# index the sync worker writes, so sync must run first.
+
+name = "goal-zotero-sync"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# 03:30 UTC nightly.
+[triggers]
+crons = ["30 3 * * *"]
+
+[ai]
+binding = "AI"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "goal-assets"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "goal-editorial"
+database_id = "aac9af27-8a64-4057-94bb-9c6cedd3a697"
+
+[vars]
+ZILLIZ_COLLECTION = "goal_semantic"
+ZILLIZ_HOST = "https://in01-37185a2436ef50a.gcp-asia-southeast1.vectordb.zillizcloud.com"
+
+# Secrets to set (none are visible in this file):
+#   ZOTERO_API_KEY             read-only key for group library 4545912
+#   ZOTERO_LIBRARY_ID         4545912
+#   ZILLIZ_API_KEY            data-plane key for the goal_semantic collection
+#   R2_ACCESS_KEY_ID          from Cloudflare.env — needed to sign the R2 PUT
+#   R2_SECRET_ACCESS_KEY      from Cloudflare.env
+#   CF_ACCOUNT_ID             for the R2 host
+#   PAGES_DEPLOY_HOOK         optional; a Cloudflare deploy-hook URL that rebuilds
+#                             the site so a Zotero change reaches visitors
+#
+# With PAGES_DEPLOY_HOOK unset the worker still mirrors into D1, rewrites the R2
+# index and updates Zilliz — the site just shows the change on its next build.

@@ -1,0 +1,74 @@
+/**
+ * GET /api/curation/load — read the live editorial state from D1.
+ *
+ * Public read: this is what the home page hydrates its carousels from, so
+ * curator edits are visible without a rebuild. It also reports the collections
+ * and, when the caller is signed in, the user list and recent audit entries.
+ */
+
+import type { Env } from '../../_shared/json';
+import { can, currentUser, json, preflight } from '../../_shared/json';
+
+interface PinRow {
+  zotero_key: string;
+  headline: string | null;
+  impact: string | null;
+  pillar: string | null;
+  note: string | null;
+  source_category: string | null;
+  added_by: string | null;
+  added_at: string | null;
+  updated_at: string | null;
+}
+
+export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  try {
+    const pins = await env.DB.prepare(
+      `SELECT zotero_key, headline, impact, pillar, note, source_category,
+              added_by, added_at, updated_at
+         FROM pins ORDER BY updated_at DESC`,
+    )
+      .all<PinRow>()
+      .then((r) => r.results || []);
+
+    const collections = await env.DB.prepare(
+      `SELECT c.id, c.title, c.description, c.visibility, c.created_by, c.updated_at,
+              (SELECT COUNT(*) FROM collection_items ci WHERE ci.collection_id = c.id) AS item_count
+         FROM collections c ORDER BY c.updated_at DESC`,
+    )
+      .all()
+      .then((r) => r.results || []);
+
+    const users = await env.DB.prepare(
+      `SELECT email, display_name, role, active, last_login_at
+         FROM users ORDER BY created_at ASC`,
+    )
+      .all()
+      .then((r) => r.results || []);
+
+    const session = await currentUser(request, env);
+
+    return json({
+      configured: true,
+      pins: pins.map((p) => ({
+        key: p.zotero_key,
+        headline: p.headline || undefined,
+        impact: p.impact || undefined,
+        pillar: p.pillar || undefined,
+        note: p.note || undefined,
+        sourceCategory: p.source_category || undefined,
+        addedBy: p.added_by || undefined,
+        addedAt: p.added_at || undefined,
+        updatedAt: p.updated_at || undefined,
+      })),
+      collections,
+      // The roster is only shared with signed-in curators and admins.
+      users: session && can(session.role, 'curator') ? users : undefined,
+      me: session ? { email: session.email, name: session.name, role: session.role } : null,
+    });
+  } catch (err) {
+    return json({ configured: false, error: (err as Error).message, pins: [] }, 200);
+  }
+};
+
+export const onRequestOptions: PagesFunction<Env> = async () => preflight();

@@ -226,8 +226,10 @@ async function syncZotero() {
   // Default cap per theme. The four theme collections hold ~28,000 records
   // (many are attachments); syncing all of them would produce a dataset far too
   // large for a static deployment and would risk timing out on CI. Override with
-  // GOAL_SYNC_LIMIT when a larger (or complete) index is wanted.
-  const limitPerTheme = Number(process.env.GOAL_SYNC_LIMIT || 600);
+  // The library is fully synced by default. GOAL_SYNC_LIMIT exists only for
+  // quick tests; leaving it unset used to mean 600 per theme, which silently
+  // published ~20% of the collection. See docs/data-decisions.md.
+  const limitPerTheme = process.env.GOAL_SYNC_LIMIT ? Number(process.env.GOAL_SYNC_LIMIT) : null;
 
   if (mode === 'sample' || !apiKey || !libraryId) {
     console.log('Credentials or sync mode not set → sample data.\n');

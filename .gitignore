@@ -6,3 +6,16 @@ dist/
 
 .vercel
 .env*
+
+# Build and tooling junk
+.r2-upload.json
+.wrangler/
+_probe/
+scripts/.d1-uuid
+
+# Generated data — the Zotero snapshot and the per-item mirror are build outputs,
+# not source. They are 45 MB of derived content in a code repository.
+src/content/items/
+public/data/search-index.json
+public/data/search-docs.json
+public/data/embeddings.json

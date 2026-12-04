@@ -13,30 +13,58 @@ import { curation } from '../data/pins';
       <h1 class="serif text-3xl font-bold text-ink dark:text-white">Editorial Admin</h1>
       <p class="mt-2 text-neutral-600 dark:text-neutral-300">
         Search the synced Zotero collection, pin items to the home carousel, edit records one-by-one, mass-edit as
-        text, or upload edits as CSV. Changes are committed to the repository and published on rebuild.
+        text, or upload edits as CSV. Edits are saved to the Cloudflare D1 editorial database, never to the Git
+        repository. Your role determines what you may change.
       </p>
     </div>
 
     <!-- Auth gate -->
     <div id="auth" class="mb-8 rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
-      <h2 class="text-lg font-bold text-ink dark:text-white mb-3">Sign in to edit</h2>
+      <h2 class="text-lg font-bold text-ink dark:text-white mb-1">Sign in to edit</h2>
+      <p class="mb-3 text-sm text-neutral-500 dark:text-neutral-400">
+        Accounts are issued by an administrator. <strong>Curators</strong> pin and write; <strong>viewers</strong> read only.
+      </p>
       <div class="flex flex-col gap-3 sm:flex-row">
         <input
-          id="token"
+          id="email"
+          type="email"
+          autocomplete="username"
+          placeholder="you@santhigram.org"
+          class="flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
+        />
+        <input
+          id="password"
           type="password"
-          placeholder="Admin token"
+          autocomplete="current-password"
+          placeholder="Password"
           class="flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
         />
         <button id="unlock" type="button" class="rounded-lg bg-teal-800 px-6 py-2.5 font-bold text-white transition-colors hover:bg-teal-700">
-          Unlock
+          Sign in
         </button>
       </div>
       <p id="auth-msg" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400"></p>
     </div>
 
+    <!-- Who is signed in -->
+    <div id="userbar" class="mb-6 hidden flex-wrap items-center gap-3 rounded-xl border border-teal-100 bg-cream px-4 py-3 dark:border-neutral-700 dark:bg-neutral-900">
+      <span class="text-sm text-neutral-600 dark:text-neutral-300">Signed in as</span>
+      <strong id="me-name" class="text-sm text-ink dark:text-white"></strong>
+      <span id="me-role" class="rounded-full bg-teal-800 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white"></span>
+      <button id="signout" class="ml-auto text-sm font-bold text-copper-700 hover:text-copper-900 dark:text-copper-300">Sign out</button>
+    </div>
+
     <!-- Workspace (hidden until unlocked) -->
     <div id="workspace" class="hidden space-y-6">
+      <!-- Section tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-teal-100 pb-3 dark:border-neutral-700" role="tablist">
+        <button data-section="search" class="section-tab rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white">Search & pin</button>
+        <button data-section="users" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">People & roles</button>
+        <button data-section="audit" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">Audit trail</button>
+      </div>
+
       <!-- Search -->
+      <div id="section-search" class="space-y-6">
       <div class="rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
         <div class="flex flex-wrap items-center gap-3">
           <input
@@ -116,8 +144,70 @@ import { curation } from '../data/pins';
         </div>
       </div>
 
+      <!-- Users (admins only) -->
+      <div id="panel-users" class="hidden rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+        <h2 class="text-lg font-bold text-ink dark:text-white">People & roles</h2>
+        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          Administrators manage accounts, collections and all curation. Curators pin and write.
+          Viewers read only. The last administrator cannot be demoted or removed.
+        </p>
+
+        <form id="user-form" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label class="text-sm">Email
+            <input id="u-email" type="email" required placeholder="name@santhigram.org"
+              class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+          </label>
+          <label class="text-sm">Display name
+            <input id="u-name" placeholder="Full name"
+              class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+          </label>
+          <label class="text-sm">Role
+            <select id="u-role"
+              class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+              <option value="curator">Curator</option>
+              <option value="viewer">Viewer</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </label>
+          <label class="text-sm">Initial password
+            <input id="u-password" type="password" autocomplete="new-password" placeholder="At least 10 characters"
+              class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+          </label>
+          <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-3">
+            <button type="submit" class="rounded-lg bg-teal-800 px-5 py-2 text-sm font-bold text-white hover:bg-teal-700">Add person</button>
+            <span id="user-msg" class="text-sm text-neutral-500 dark:text-neutral-400"></span>
+          </div>
+        </form>
+
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-teal-200 text-xs uppercase tracking-wide text-neutral-500 dark:border-neutral-600 dark:text-neutral-400">
+              <tr><th class="py-2 pr-3">Name</th><th class="py-2 pr-3">Email</th><th class="py-2 pr-3">Role</th><th class="py-2 pr-3">Status</th><th class="py-2 pr-3">Last sign-in</th><th class="py-2">Actions</th></tr>
+            </thead>
+            <tbody id="user-rows" class="divide-y divide-teal-50 dark:divide-neutral-700"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit trail -->
+      <div id="panel-audit" class="hidden rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+        <h2 class="text-lg font-bold text-ink dark:text-white">Editorial audit trail</h2>
+        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          Every curation action is recorded with who did it and when, as the Editorial Governance document requires.
+        </p>
+        <div class="mt-4 max-h-96 overflow-y-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="sticky top-0 border-b border-teal-200 bg-white text-xs uppercase tracking-wide text-neutral-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
+              <tr><th class="py-2 pr-3">When</th><th class="py-2 pr-3">Who</th><th class="py-2 pr-3">Action</th><th class="py-2 pr-3">Target</th><th class="py-2">Detail</th></tr>
+            </thead>
+            <tbody id="audit-rows" class="divide-y divide-teal-50 dark:divide-neutral-700"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Results -->
       <div id="results" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div><!-- /#section-search -->
     </div>
   </div>
 </BaseLayout>
@@ -135,15 +225,18 @@ import { curation } from '../data/pins';
 
   const state = {
     token: localStorage.getItem('goal-admin-token') || '',
+    me: null as { email: string; name: string; role: 'admin' | 'curator' | 'viewer' } | null,
     index: null as any,
     pins: new Map<string, Pin>(),
     selected: new Set<string>(),
     editing: null as string | null,
+    users: [] as any[],
   };
 
   const $ = (id: string) => document.getElementById(id);
   const els = {
-    auth: $('auth'), workspace: $('workspace'), token: $('token') as HTMLInputElement,
+    auth: $('auth'), workspace: $('workspace'),
+    email: $('email') as HTMLInputElement, password: $('password') as HTMLInputElement,
     unlock: $('unlock'), authMsg: $('auth-msg'), q: $('q') as HTMLInputElement,
     pillar: $('f-pillar') as HTMLSelectElement, count: $('count'), results: $('results'),
     selCount: $('sel-count'), save: $('save'), saveMsg: $('save-msg'),
@@ -154,6 +247,12 @@ import { curation } from '../data/pins';
     editImpact: $('edit-impact') as HTMLTextAreaElement,
     editPillar: $('edit-pillar') as HTMLSelectElement,
     editNote: $('edit-note') as HTMLInputElement,
+    userbar: $('userbar'), meName: $('me-name'), meRole: $('me-role'), signout: $('signout'),
+    panelUsers: $('panel-users'), panelAudit: $('panel-audit'), sectionSearch: $('section-search'),
+    userRows: $('user-rows'), auditRows: $('audit-rows'), userMsg: $('user-msg'),
+    userForm: $('user-form') as HTMLFormElement | null,
+    uEmail: $('u-email') as HTMLInputElement, uName: $('u-name') as HTMLInputElement,
+    uRole: $('u-role') as HTMLSelectElement, uPassword: $('u-password') as HTMLInputElement,
   };
 
   const escapeHtml = (s: unknown) =>
@@ -163,6 +262,112 @@ import { curation } from '../data/pins';
       .replace(/\x3E/g, '\x26gt;')
       .replace(/\x22/g, '\x26quot;')
       .replace(/\x27/g, '\x26\x2339;');
+
+  // ── session ─────────────────────────────────────────────────────
+  async function api(path: string, init: RequestInit = {}) {
+    const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
+    if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+    if (init.body) headers['Content-Type'] = 'application/json';
+    return fetch(path, { ...init, headers });
+  }
+
+  async function restoreSession() {
+    if (!state.token) return false;
+    try {
+      const res = await api('/api/auth/session');
+      if (!res.ok) throw new Error('expired');
+      const data = await res.json();
+      if (!data.user) throw new Error('no user');
+      state.me = data.user;
+      return true;
+    } catch {
+      localStorage.removeItem('goal-admin-token');
+      state.token = '';
+      return false;
+    }
+  }
+
+  async function signIn() {
+    const email = els.email.value.trim();
+    const password = els.password.value;
+    if (!email || !password) {
+      els.authMsg.textContent = 'Enter both an email address and a password.';
+      return;
+    }
+    els.unlock.textContent = 'Signing in…';
+    els.authMsg.textContent = '';
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      state.token = body.token;
+      state.me = body.user;
+      localStorage.setItem('goal-admin-token', body.token);
+      enterWorkspace();
+    } catch (err) {
+      els.authMsg.textContent = `Sign-in failed: ${(err as Error).message}`;
+    } finally {
+      els.unlock.textContent = 'Sign in';
+    }
+  }
+
+  function enterWorkspace() {
+    if (!state.me) return;
+    els.auth.classList.add('hidden');
+    els.workspace.classList.remove('hidden');
+    els.userbar.classList.remove('hidden');
+    els.userbar.classList.add('flex');
+    els.meName.textContent = `${state.me.name} · ${state.me.email}`;
+    els.meRole.textContent = state.me.role;
+    // Only administrators may see or use the People & roles section.
+    els.panelUsers.classList.toggle('hidden', state.me.role !== 'admin');
+    document.querySelectorAll('[data-section="users"]').forEach((b) =>
+      b.classList.toggle('hidden', state.me.role !== 'admin'),
+    );
+    showSection('search');
+    if (state.me.role !== 'curator' && state.me.role !== 'admin') {
+      els.save.disabled = true;
+      els.save.title = 'Your role is read-only';
+      els.save.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+    if (state.me.role === 'admin') loadUsers();
+    loadAudit();
+    run();
+  }
+
+  function signOut() {
+    localStorage.removeItem('goal-admin-token');
+    state.token = '';
+    state.me = null;
+    els.workspace.classList.add('hidden');
+    els.userbar.classList.add('hidden');
+    els.userbar.classList.remove('flex');
+    els.auth.classList.remove('hidden');
+    els.password.value = '';
+  }
+
+  function showSection(name: string) {
+    const isSearch = name === 'search';
+    els.sectionSearch?.classList.toggle('hidden', !isSearch);
+    els.panelUsers?.classList.toggle('hidden', !(name === 'users' && state.me?.role === 'admin'));
+    els.panelAudit?.classList.toggle('hidden', name !== 'audit');
+    document.querySelectorAll('.section-tab').forEach((b) => {
+      const active = b.getAttribute('data-section') === name;
+      b.classList.toggle('bg-teal-800', active);
+      b.classList.toggle('text-white', active);
+      b.classList.toggle('border', !active);
+      b.classList.toggle('border-teal-800', !active);
+      b.classList.toggle('text-teal-800', !active);
+      b.classList.remove('hover:bg-teal-50');
+      if (!active) b.classList.add('dark:text-teal-300');
+    });
+    if (name === 'users') loadUsers();
+    if (name === 'audit') loadAudit();
+  }
 
   // ── load / save ─────────────────────────────────────────────────
   async function loadCuration() {
@@ -177,26 +382,136 @@ import { curation } from '../data/pins';
   }
 
   async function saveCuration() {
-    const payload = {
-      version: 1,
-      updatedAt: new Date().toISOString(),
-      carousel: Array.from(state.pins.values()).slice(0, 12),
-      collections: [],
-      pins: Array.from(state.pins.values()),
-    };
+    if (state.me && state.me.role !== 'admin' && state.me.role !== 'curator') {
+      say('Your role is read-only.');
+      return;
+    }
+    const pins = Array.from(state.pins.values()).map((p) => ({ ...p, addedBy: state.me?.email }));
     els.saveMsg!.textContent = 'Saving…';
     try {
-      const res = await fetch('/api/curation/save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: state.token, pins: payload }),
+      const res = await api('/api/curation/save', {
+        method: 'PUT',
+        body: JSON.stringify({ pins }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
-      els.saveMsg!.textContent = 'Published — rebuild started.';
+      const parts = [`${body.saved ?? pins.length} saved`];
+      if (body.added) parts.push(`${body.added} added`);
+      if (body.removed) parts.push(`${body.removed} removed`);
+      els.saveMsg!.textContent = `Published to the editorial database — ${parts.join(', ')}.`;
+      loadCuration();
+      loadAudit();
     } catch (err) {
       els.saveMsg!.textContent = `Save failed: ${(err as Error).message}`;
     }
+  }
+
+  // ── people & roles (admin) ──────────────────────────────────────
+  async function loadUsers() {
+    if (state.me?.role !== 'admin') return;
+    try {
+      const res = await api('/api/users');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      state.users = data.users || [];
+      renderUsers();
+    } catch (err) {
+      els.userMsg.textContent = `Could not load people: ${(err as Error).message}`;
+    }
+  }
+
+  function renderUsers() {
+    const rows = state.users.map((u) => {
+      const isMe = u.email === state.me?.email;
+      const isAdmin = u.role === 'admin';
+      const active = u.active ? 'Active' : 'Paused';
+      const statusClass = u.active
+        ? 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-300'
+        : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400';
+      const options = ['admin', 'curator', 'viewer']
+        .map((r) => `<option value="${r}"${r === u.role ? ' selected' : ''}>${r[0].toUpperCase()}${r.slice(1)}</option>`)
+        .join('');
+      return `
+      <tr data-user="${escapeHtml(u.email)}">
+        <td class="py-2 pr-3 text-ink dark:text-white">${escapeHtml(u.display_name)}${isMe ? ' <span class="text-xs text-neutral-400">(you)</span>' : ''}</td>
+        <td class="py-2 pr-3 font-mono text-xs text-neutral-600 dark:text-neutral-300">${escapeHtml(u.email)}</td>
+        <td class="py-2 pr-3">
+          <select data-user-role="${escapeHtml(u.email)}" class="rounded border border-teal-200 bg-white px-2 py-1 text-sm dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">${options}</select>
+        </td>
+        <td class="py-2 pr-3"><span class="rounded-full px-2 py-0.5 text-xs font-bold ${statusClass}">${active}</span></td>
+        <td class="py-2 pr-3 text-xs text-neutral-500 dark:text-neutral-400">${escapeHtml(u.last_login_at || '—')}</td>
+        <td class="py-2">
+          <button data-user-toggle="${escapeHtml(u.email)}" class="mr-2 text-sm font-bold text-teal-800 hover:underline dark:text-teal-300">${u.active ? 'Pause' : 'Restore'}</button>
+          ${isAdmin ? '' : `<button data-user-remove="${escapeHtml(u.email)}" class="text-sm font-bold text-crimson-500 hover:underline">Remove</button>`}
+        </td>
+      </tr>`;
+    }).join('');
+    els.userRows.innerHTML = rows || `<tr><td colspan="6" class="py-4 text-neutral-500">No accounts yet.</td></tr>`;
+    wireUserRows();
+  }
+
+  function wireUserRows() {
+    els.userRows.querySelectorAll('[data-user-role]').forEach((sel) =>
+      sel.addEventListener('change', async (e) => {
+        const email = (e.target as HTMLElement).getAttribute('data-user-role')!;
+        const role = (e.target as HTMLSelectElement).value;
+        await patchUser(email, { role });
+      }),
+    );
+    els.userRows.querySelectorAll('[data-user-toggle]').forEach((btn) =>
+      btn.addEventListener('click', async (e) => {
+        const email = (e.currentTarget as HTMLElement).getAttribute('data-user-toggle')!;
+        const user = state.users.find((u) => u.email === email);
+        await patchUser(email, { active: !user?.active });
+      }),
+    );
+    els.userRows.querySelectorAll('[data-user-remove]').forEach((btn) =>
+      btn.addEventListener('click', async (e) => {
+        const email = (e.currentTarget as HTMLElement).getAttribute('data-user-remove')!;
+        if (!confirm(`Remove ${email}? Their pins stay, but they lose access.`)) return;
+        try {
+          const res = await api(`/api/users?email=${encodeURIComponent(email)}`, { method: 'DELETE' });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+          els.userMsg.textContent = `Removed ${email}.`;
+          loadUsers();
+        } catch (err) {
+          els.userMsg.textContent = `Could not remove: ${(err as Error).message}`;
+        }
+      }),
+    );
+  }
+
+  async function patchUser(email: string, patch: Record<string, unknown>) {
+    try {
+      const res = await api('/api/users', { method: 'PATCH', body: JSON.stringify({ email, ...patch }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      els.userMsg.textContent = `Updated ${email}.`;
+      loadUsers();
+    } catch (err) {
+      els.userMsg.textContent = `Could not update: ${(err as Error).message}`;
+      loadUsers(); // restore the control to the stored value
+    }
+  }
+
+  // ── audit trail ─────────────────────────────────────────────────
+  async function loadAudit() {
+    if (state.me?.role !== 'admin' && state.me?.role !== 'curator') return;
+    try {
+      const res = await api('/api/audit?limit=100');
+      if (!res.ok) return;
+      const data = await res.json();
+      const rows = (data.entries || []).map((e: any) => `
+        <tr>
+          <td class="py-1.5 pr-3 text-xs text-neutral-500 dark:text-neutral-400">${escapeHtml(e.created_at)}</td>
+          <td class="py-1.5 pr-3 text-xs text-neutral-700 dark:text-neutral-300">${escapeHtml(e.actor)}</td>
+          <td class="py-1.5 pr-3 font-mono text-xs text-teal-800 dark:text-teal-300">${escapeHtml(e.action)}</td>
+          <td class="py-1.5 pr-3 font-mono text-xs text-neutral-600 dark:text-neutral-300">${escapeHtml(e.target || '—')}</td>
+          <td class="py-1.5 text-xs text-neutral-600 dark:text-neutral-300">${escapeHtml(e.detail || '')}</td>
+        </tr>`).join('');
+      els.auditRows.innerHTML = rows || `<tr><td colspan="5" class="py-4 text-neutral-500">Nothing recorded yet.</td></tr>`;
+    } catch { /* the audit panel is informational; ignore failures */ }
   }
 
   // ── search ──────────────────────────────────────────────────────
@@ -461,23 +776,59 @@ import { curation } from '../data/pins';
   let debounce: number;
   // ── init ────────────────────────────────────────────────────────
   async function init() {
-    state.index = await (await fetch('/data/search-index.json')).json();
+    // The record index is served from R2 by /api/search-index.
+    try {
+      const res = await fetch('/api/search-index', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      state.index = await res.json();
+    } catch (err) {
+      els.count!.textContent = 'Record index unavailable: ' + (err as Error).message;
+      return;
+    }
     await loadCuration();
 
-    els.unlock!.addEventListener('click', () => {
-      const value = els.token!.value.trim();
-      if (!value) { els.authMsg!.textContent = 'Enter the admin token.'; return; }
-      state.token = value;
-      localStorage.setItem('goal-admin-token', value);
-      els.auth!.classList.add('hidden');
-      els.workspace!.classList.remove('hidden');
-      run();
+    els.unlock!.addEventListener('click', signIn);
+    els.password!.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') signIn();
     });
-    if (state.token) {
-      els.auth!.classList.add('hidden');
-      els.workspace!.classList.remove('hidden');
-      run();
-    }
+    els.signout!.addEventListener('click', signOut);
+
+    // A token from a previous visit is only honoured if the server still trusts it.
+    if (await restoreSession()) enterWorkspace();
+
+    document.querySelectorAll('.section-tab').forEach((b) =>
+      b.addEventListener('click', () => showSection(b.getAttribute('data-section')!))
+    );
+
+    els.userForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (state.me?.role !== 'admin') return;
+      const email = els.uEmail.value.trim();
+      const password = els.uPassword.value;
+      if (!email) { els.userMsg.textContent = 'An email address is required.'; return; }
+      if (password.length < 10) {
+        els.userMsg.textContent = 'Set an initial password of at least 10 characters.';
+        return;
+      }
+      try {
+        const res = await api('/api/users', {
+          method: 'POST',
+          body: JSON.stringify({
+            email,
+            displayName: els.uName.value.trim(),
+            role: els.uRole.value,
+            password,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+        els.userMsg.textContent = `Added ${email} as ${els.uRole.value}.`;
+        els.userForm!.reset();
+        loadUsers();
+      } catch (err) {
+        els.userMsg.textContent = `Could not add: ${(err as Error).message}`;
+      }
+    });
 
     els.q!.addEventListener('input', () => { clearTimeout(debounce); debounce = window.setTimeout(run, 180); });
     els.pillar!.addEventListener('change', run);

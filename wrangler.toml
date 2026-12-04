@@ -1,28 +1,53 @@
-# Cloudflare Pages Configuration
-[env.production]
-name = "zcode-library"
-compatibility_date = "2024-01-01"
+# GOAL — Cloudflare configuration
+# Static site on Pages, API in Pages Functions, data in D1, large assets in R2,
+# embeddings in Vectorize. Everything here runs on the free tier.
 
-# Build command
-[build]
-command = "npm run build"
+name = "goal-ayurveda-library"
+compatibility_date = "2025-01-01"
 pages_build_output_dir = "dist"
 
-# Headers
-[[headers]]
-for = "/*"
-  [headers.values]
-  X-Frame-Options = "DENY"
-  X-Content-Type-Options = "nosniff"
-  Referrer-Policy = "strict-origin-when-cross-origin"
+# ── Bindings ───────────────────────────────────────────────────────
+# D1: editorial database (users, roles, pins, collections, audit)
+[[d1_databases]]
+binding = "DB"
+database_name = "goal-editorial"
+# `wrangler d1 create goal-editorial` prints the id to paste here.
+database_id = "aac9af27-8a64-4057-94bb-9c6cedd3a697"
 
-# Cache static assets
-[[headers]]
-for = "/_assets/*"
-  [headers.values]
-  Cache-Control = "public, max-age=31536000, immutable"
+# R2: large assets (herb imagery, PDFs, full-text exports)
+# NB: "ASSETS" is reserved by Pages, so the binding is BUCKET.
+# Verified 2026-12-04: object put/get round-trip against goal-assets.
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "goal-assets"
 
-[[headers]]
-for = "/data/*"
-  [headers.values]
-  Cache-Control = "public, max-age=3600"
+# ── Vector store ───────────────────────────────────────────────────────
+# Vectorize is the default. To use Pinecone instead:
+#   npx wrangler pages secret put PINECONE_API_KEY
+#   npx wrangler pages secret put PINECONE_HOST   # index host from the console
+#   npx wrangler pages secret put PINECONE_INDEX  # index name
+# Setting PINECONE_API_KEY alone selects Pinecone; unsetting it fails back.
+# Both stores are described in functions/_shared/vector.ts.
+# Zilliz Cloud is the PRIMARY vector store: 5 GB free tier, no dimension ceiling.
+# Vectorize below stays configured as the fail-over — unset ZILLIZ_API_KEY and the
+# site falls back to it with no code change. Both stores must be seeded with the
+# same embedding model (EMBED_MODEL in functions/_shared/embed.ts).
+#
+#   npx wrangler pages secret put ZILLIZ_API_KEY     # 64-hex, from Zlliz-Vector.env
+#   npx wrangler pages secret put ZILLIZ_HOST         # https://in01-….vectordb.zillizcloud.com
+#   npx wrangler pages secret put ZILLIZ_COLLECTION   # goal_semantic
+#
+# Seeded with:  node scripts/seed-zilliz.mjs
+
+[[vectorize]]
+binding = "VECTOR_INDEX"
+index_name = "goal-semantic"
+# `wrangler vectorize create goal-semantic --dimensions=384 --metric=cosine`
+
+# Workers AI: embeds search queries and nightly Zotero deltas into the index
+[ai]
+binding = "AI"
+
+# NB: Cloudflare Pages build settings live in the dashboard (Build command
+# `npm run build`, output directory `dist`). A `[build]` block in this file is
+# rejected by `wrangler pages deploy`.

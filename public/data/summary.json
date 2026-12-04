@@ -1,11 +1,11 @@
 {
-  "totalItems": 2489,
-  "generatedAt": "2026-12-03T18:23:47.743Z",
+  "totalItems": 12505,
+  "generatedAt": "2026-12-03T21:16:03.466Z",
   "byPillar": {
-    "integration": 623,
-    "evidence": 623,
-    "innovation": 616,
-    "explore": 627
+    "integration": 1570,
+    "evidence": 6341,
+    "innovation": 1187,
+    "explore": 3407
   },
   "pagesGenerated": 400,
   "note": "Detail pages generated for the 400 most recent items; all items are searchable."

@@ -1,0 +1,38 @@
+---
+/*
+ * A real 404. Cloudflare Pages serves the root index.html for any unmatched path
+ * by default, which silently turned a broken deep link into the home page. A
+ * 404.html at the root of the deploy replaces that.
+ *
+ * Note the framework's own 404 mechanism cannot be used: this project is
+ * `output: 'static'`, and Astro only routes 404.html when a server is adapting
+ * requests. Writing the file directly is what Pages looks for.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page not found — Global Online Ayurveda Library"
+  description="That page could not be found. Try searching the collection."
+>
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+    <p class="text-xs font-bold uppercase tracking-[0.2em] text-copper-500">404</p>
+    <h1 class="serif mt-3 text-4xl font-bold text-ink dark:text-white">That page could not be found</h1>
+    <p class="mt-4 text-neutral-600 dark:text-neutral-300">
+      The link may be out of date. The collection is best reached through search, which covers every record
+      in the library — keyword and semantic.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/search/"
+        class="rounded-lg bg-teal-800 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-700"
+        >Search the library</a
+      >
+      <a
+        href="/"
+        class="rounded-lg border border-teal-800 px-6 py-2.5 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-50 dark:text-teal-300"
+        >Back to the home page</a
+      >
+    </div>
+  </div>
+</BaseLayout>

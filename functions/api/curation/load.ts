@@ -47,6 +47,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       .then((r) => r.results || []);
 
     const session = await currentUser(request, env);
+    const staff = session && can(session.role, 'curator');
+
+    // The email is the internal identifier; a public card shows a label. The
+    // display_name is set when the account is created, so a team can use a role
+    // ("Editorial Team") or a personal name — their choice, but the choice is
+    // explicit rather than leaking a login.
+    const labelBy = new Map((users || []).map((u) => [u.email, u.display_name]));
+    const fallback = 'G.O.A.L. Editorial Team';
 
     return json({
       configured: true,
@@ -57,13 +65,15 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         pillar: p.pillar || undefined,
         note: p.note || undefined,
         sourceCategory: p.source_category || undefined,
-        addedBy: p.added_by || undefined,
+        addedByLabel: labelBy.get(p.added_by) || fallback,
+        // The email itself only goes to signed-in staff, for attribution.
+        addedBy: staff ? p.added_by || undefined : undefined,
         addedAt: p.added_at || undefined,
         updatedAt: p.updated_at || undefined,
       })),
       collections,
       // The roster is only shared with signed-in curators and admins.
-      users: session && can(session.role, 'curator') ? users : undefined,
+      users: staff ? users : undefined,
       me: session ? { email: session.email, name: session.name, role: session.role } : null,
     });
   } catch (err) {

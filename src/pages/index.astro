@@ -4,6 +4,7 @@ import { ARTICLES, PILLARS, byPillar, type PillarKey } from '../data/articles';
 import { curation, pinsByKey } from '../data/pins';
 import Carousel from '../components/Carousel.astro';
 import ChipRail from '../components/ChipRail.astro';
+import HeroSearch from '../components/HeroSearch.astro';
 import LivePicks from '../components/LivePicks.astro';
 
 const pillarKeys: PillarKey[] = ['explore', 'evidence', 'innovation', 'integration'];
@@ -85,30 +86,12 @@ const pinnedCards = Array.from(pinsByKey.values())
         <strong class="text-ink dark:text-white">human editorial curation</strong> and transparent source governance.
       </p>
 
-      <!-- Search -->
-      <form action="/search/" method="get" class="max-w-2xl mx-auto">
-        <label for="q" class="sr-only">Search the library</label>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <input
-            id="q"
-            name="q"
-            type="search"
-            placeholder="Search papers, topics, or authors…"
-            class="flex-1 px-5 py-4 text-lg rounded-lg border border-teal-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-ink dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-800"
-          />
-          <button
-            type="submit"
-            class="px-8 py-4 rounded-lg bg-teal-800 hover:bg-teal-700 text-white font-medium transition-colors"
-          >
-            Search
-          </button>
-        </div>
-      </form>
+      <!-- Instant search: results while you type, full search on submit -->
+      <HeroSearch />
       <p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
         Semantic search understands meaning, not just keywords — try “digestive fire” or “inflammation”.
       </p>
-    </div>
-  </section>
+</section>
 
   <!-- Category rail: switches which editorial sections are shown -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
@@ -253,12 +236,12 @@ const pinnedCards = Array.from(pinsByKey.values())
         Editorial Process
       </a>
       <a
-      <span
-        class="inline-flex items-center px-6 py-3 rounded-lg border border-copper-200 text-copper-400 dark:text-copper-600 dark:border-neutral-700"
-        title="The editorial console is issued to the curation team; it is not linked from the public site."
+      <a
+        href="/admin/"
+        class="inline-flex items-center px-6 py-3 rounded-lg border border-copper-300 text-copper-700 dark:text-copper-300 dark:border-neutral-700 font-medium hover:bg-copper-50 dark:hover:bg-neutral-700"
       >
-        Editorial console <span class="ml-2 text-xs">(team only)</span>
-      </span>
+        Editorial console <span class="ml-2 text-xs font-normal opacity-70">(team sign-in)</span>
+      </a>
     </div>
   </section>
 

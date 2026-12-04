@@ -147,7 +147,7 @@ async function main() {
     process.exit(1);
   }
 
-  // 3. Commit the whole set.
+  // 3. Commit the whole set. Attribution is the pinner's LABEL, not their login.
   const save = await fetch(`${SITE}/api/curation/save`, {
     method: 'PUT',
     headers: auth,

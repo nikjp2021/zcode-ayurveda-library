@@ -130,7 +130,8 @@ const PILLAR_IMAGE: Record<string, string> = {
         image: PILLAR_IMAGE[pin.pillar] || PILLAR_IMAGE[doc.p] || PILLAR_IMAGE.explore,
         badge: pin.pillar ? String(pin.pillar) : 'Editor pick',
         meta: [doc.y || '', doc.j || ''].filter(Boolean),
-        provenance: pin.addedBy ? `Pinned by ${pin.addedBy}` : 'G.O.A.L. Editorial Team',
+        // A label, never the pinner's login — see functions/api/curation/load.ts.
+        provenance: `Pinned by ${pin.addedByLabel || 'G.O.A.L. Editorial Team'}`,
         impact: pin.impact || doc.b || '',
         href: doc.d ? `https://doi.org/${doc.d}` : (doc.u || '#'),
         cta: doc.d ? 'View DOI' : 'View source',

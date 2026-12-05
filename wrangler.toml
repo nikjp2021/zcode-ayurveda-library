@@ -1,3 +1,17 @@
+# Cloudflare Analytics Engine: the site's own pageview analytics. The dataset
+# (GOAL-SG) and the binding are provisioned in the dashboard; this is how the
+# code reaches them. First-party, no cookies, no third party — see
+# functions/api/analytics.ts.
+#
+# The dataset name is what the API accepts: the dashboard offered "GOAL-SG", and
+# the Pages API refuses it — Analytics Engine dataset names cannot contain a hyphen.
+# The binding keeps the hyphen the dashboard generated, so the Function reads it by
+# bracket notation.
+# A hyphen is not a property name, so the Function reads it by bracket notation; see
+# functions/api/analytics.ts.
+[[analytics_engine_datasets]]
+binding = "GOAL-ANALYTICS"
+dataset = "GOAL_ANALYTICS"
 # GOAL — Cloudflare configuration
 # Static site on Pages, API in Pages Functions, data in D1, large assets in R2,
 # embeddings in Vectorize. Everything here runs on the free tier.

@@ -67,32 +67,61 @@ curl -s 'https://goal-ayurveda-library.pages.dev/' | grep -c 'Handpicked by expe
 
 Expected: `200 6642609`, `True zilliz`, `"ok":true`, and a non-zero count.
 
-## Cloudflare Web Analytics
+## Pageview analytics — Cloudflare Analytics Engine
 
-The site counts its visitors with Cloudflare Web Analytics, already wired in
-`src/layouts/BaseLayout.astro`: a defer-loaded beacon on every page, gated on the
-`PUBLIC_CF_ANALYTICS_TOKEN` env var. No token → no script tag, which is why a build
-without it is clean rather than broken.
+The site counts pageviews with **Cloudflare Analytics Engine**, through its own
+endpoint: `functions/api/analytics.ts`. Dataset `GOAL_ANALYTICS`, bound as
+`GOAL-ANALYTICS` on the Pages project. A visitor's browser posts one pageview on
+load; the Function writes one data point. The beacon is in
+`src/layouts/BaseLayout.astro` and ships on all 1,574 pages.
 
-Chosen because it adds no third party: it is the vendor already serving the site,
-it is cookieless, and it does not fingerprint visitors — so no consent banner is
-required for it.
-
-**One step is left, and it cannot be done from here.** The site token is minted by
-the dashboard, not the API: this project's token lacks the Web Analytics scope and
-the create endpoint answers 405 to it. To finish, once:
+No third party is added, no cookie is set, and nothing identifies a person: the
+payload is a path, the referrer's host, a viewport bucket and a language tag. No
+consent banner is needed and none is shown.
 
 ```
-1. Cloudflare dashboard → the Pages project → Web Analytics → Enable
-2. copy the site token it shows
-3. npx wrangler pages secret put PUBLIC_CF_ANALYTICS_TOKEN
-   (paste the token; it is deliberately a plain env var, not a secret type —
-    secret-type vars are invisible to builds, which is trap 2 above)
-4. npm run build:all && npx wrangler pages deploy dist --project-name goal-ayurveda-library
+index1   the path — the field every question about this data starts with
+blob1    the referrer's host
+blob2    the viewport bucket: phone / tablet / desktop
+blob3    the browser language tag
+blob4    the User-Agent, coarse and truncated
+double1  1, so both COUNT(*) and SUM(double1) work
 ```
 
-The token is public by design — a client-side beacon prints it in the page — so it
-is not a credential and does not belong in a secrets manager.
+To read it:
+
+```bash
+curl -X POST \
+  "https://api.cloudflare.com/client/v4/accounts/<account>/analytics_engine/sql" \
+  -H "Authorization: Bearer $CF_TOKEN" \
+  --data "SELECT index1, blob2, SUM(double1) FROM GOAL_ANALYTICS
+           WHERE index1 LIKE '/archive/%' GROUP BY index1 ORDER BY 3 DESC LIMIT 10"
+```
+
+The SQL endpoint takes the query as a **raw body**, not as JSON — sending
+`{"query": …}` is answered with an SQL parser error, which is a confusing way to be
+told the shape was wrong.
+
+### Two API facts this took to find
+
+1. **The binding is an object, not an array** —
+   `{ "GOAL-ANALYTICS": { dataset: … } }`. The array form the documentation
+   implies is refused with `8000006`, which reads as "invalid JSON type" and says
+   nothing about the actual problem.
+2. **The dataset name cannot contain a hyphen.** The dashboard offers `GOAL-SG`;
+   the Pages API refuses it — Analytics Engine dataset names are alphanumeric and
+   underscore only. So the dataset is `GOAL_ANALYTICS` while the *binding* keeps
+   the hyphen, which is why `analytics.ts` reads it by bracket notation: a hyphen
+   is not a property name.
+
+Re-attach the binding with `node scripts/attach-analytics-binding.mjs`, which
+reads the existing config first and preserves DB, BUCKET, AI and VECTOR_INDEX —
+replacing the config instead would drop them and every write route would 500.
+
+Not used, and why: **Cloudflare Web Analytics.** Its site token is minted only in
+the dashboard; this project's API token answers `405` to the create endpoint and
+the token cannot be read back either. Analytics Engine needed no token at all, so
+of the two dashboard-less options only one was available.
 ## When you change generated data
 
 A Zotero re-sync changes the search index. Then the sequence matters:

@@ -49,30 +49,40 @@ const siteUrl = Astro.site?.toString() || 'https://ayurvedalibrary.org';
   </style>
 
   <!--
-    Cloudflare Web Analytics.
+  <!--
+    First-party pageview beacon.
 
-    Chosen because it is the vendor already hosting the site, so it adds no
-    third party and no cookie banner: it is cookieless and does not fingerprint
-    visitors. The beacon only activates when PUBLIC_CF_ANALYTICS_TOKEN is set —
-    a Pages env var, deliberately public, since a client-side beacon token is
-    printed in the page by design and is not a secret.
-
-    The token cannot be created from the API token this project holds: the API
-    refuses it (405), because that token lacks the Web Analytics scope. It is a
-    one-time dashboard step — Cloudflare dashboard → the Pages project →
-    Web Analytics → Enable — and then:
-      npx wrangler pages secret put PUBLIC_CF_ANALYTICS_TOKEN
-    Set as a plain-text env var, not a secret type: Pages' secret-type vars are
-    invisible to builds, which is trap 2 in docs/knowledge/04-traps.md.
+    One path, not two: Cloudflare Analytics Engine, dataset GOAL-SG, bound as
+    GOAL_ANALYTICS on the Pages project. A visitor's browser posts a pageview to
+    /api/analytics; that Function writes one data point. Cloudflare is already the
+    host, so no third party is added, no cookie is set and nothing identifies a
+    person — the beacon sends a path, the referrer's host, a viewport bucket and
+    the time. No consent banner is needed and no consent banner is shown.
   -->
-  {import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN && (
-    <script
-      defer
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon={JSON.stringify({ token: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN })}
-    />
-  )}
-</head>
+  <script is:inline>
+    (function () {
+      // Fire once per page view. The page is static, so a load event is the whole
+      // story — there is no client-side router to follow.
+      function send() {
+        var w = window.innerWidth || 0;
+        var bucket = w < 640 ? phone : w < 1024 ? tablet : desktop;
+        var body = JSON.stringify({
+          path: location.pathname,
+          referrer: document.referrer ? new URL(document.referrer).host : ,
+          bucket: bucket,
+          lang: navigator.language || ,
+        });
+        // sendBeacon survives the page going away, which a fetch on unload does not.
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(/api/analytics, new Blob([body], { type: application/json }));
+        } else {
+          fetch(/api/analytics, { method: POST, body: body, headers: { Content-Type: application/json }, keepalive: true });
+        }
+      }
+      if (document.readyState === complete) send();
+      else window.addEventListener(load, send);
+    })();
+  </script>
 <body class="bg-cream dark:bg-neutral-900 text-ink dark:text-neutral-100 min-h-screen flex flex-col">
   <!-- Header -->
   <header class="border-b border-teal-100 dark:border-neutral-700 bg-white dark:bg-neutral-800">

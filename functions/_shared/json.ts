@@ -19,6 +19,9 @@ export interface Env {
   ZILLIZ_API_KEY?: string;
   ZILLIZ_HOST?: string;
   ZILLIZ_COLLECTION?: string;
+  /** Zotero — the source collection, for searching the whole group library. */
+  ZOTERO_API_KEY?: string;
+  ZOTERO_LIBRARY_ID?: string;
   /** Force a store instead of inferring it from which credentials are present. */
   VECTOR_PROVIDER?: 'zilliz' | 'vectorize';
   /** Deployment notification is optional; without it the admin must publish manually. */

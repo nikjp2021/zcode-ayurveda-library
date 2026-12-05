@@ -89,11 +89,18 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
             placeholder="Search Zotero items by title, author, tag or abstract…"
             class="min-w-0 flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
           />
-          <select id="f-pillar" class="rounded-lg border border-teal-200 bg-white px-3 py-2.5 text-sm text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
-            <option value="">All pillars</option>
-            {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
-          </select>
+          <button type="button" id="search-all" aria-pressed="false"
+            class="shrink-0 rounded-lg border border-neutral-300 px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:border-copper-300 hover:text-copper-700 dark:border-neutral-600 dark:text-neutral-300">
+            All of Zotero
+          </button>
           <span id="count" class="text-sm text-neutral-500 dark:text-neutral-400"></span>
+          <select id="f-pillar" class="rounded-lg border border-teal-200 bg-white px-3 py-2.5 text-sm text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
+            <option value="">All themes</option>
+            {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
+            <!-- A record nobody has filed into a theme collection. Visible in Zotero,
+                 absent from the site — this filter is how a curator finds one. -->
+            <option value="__uncategorised">Not categorised yet…</option>
+          </select>
         </div>
       </div>
 
@@ -393,6 +400,10 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     audit: [] as any[],
     /** Curation is what the governance rule asks the trail to prove. */
     auditFilter: 'curation',
+    /** When on, a search also queries the whole Zotero group library (49,900 items
+     *  against the 11,399 the nightly sync mirrors), so a record nobody has filed
+     *  into a theme collection can still be found and curated. */
+    searchAll: false,
     /** per-row item counts, from carousel_settings. 8 is governance's number for monthly. */
     settings: {} as Record<string, number>,
     /** Astro post dates and statuses, keyed by Zotero key. */
@@ -866,17 +877,20 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
   function render(results: { doc: any; score: number }[]) {
     els.count!.textContent = `${results.length} item${results.length === 1 ? '' : 's'}`;
     els.results!.innerHTML = results
-      .map(({ doc }) => {
+      .map(({ doc, remote }) => {
         const pinned = state.pins.has(doc.i);
         const chosen = state.selected.has(doc.i);
         const link = doc.d ? `https://doi.org/${escapeHtml(doc.d)}` : escapeHtml(doc.u || '');
         const pin = state.pins.get(doc.i);
         return `
         <article class="flex min-w-0 flex-col rounded-xl border ${chosen ? 'border-teal-800 ring-2 ring-teal-800/30' : 'border-teal-100'} bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800" data-card="${escapeHtml(doc.i)}">
-          <label class="mb-2 flex items-center gap-2 text-sm">
-            <input type="checkbox" data-select="${escapeHtml(doc.i)}" ${chosen ? 'checked' : ''} class="h-4 w-4 accent-teal-800" />
-            <span class="text-neutral-500 dark:text-neutral-400">Select for bulk edit</span>
-          </label>
+          <div class="mb-2 flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" data-select="${escapeHtml(doc.i)}" ${chosen ? 'checked' : ''} class="h-4 w-4 accent-teal-800" />
+              <span class="text-neutral-500 dark:text-neutral-400">Select for bulk edit</span>
+            </label>
+            ${remote ? '<span class="rounded-full border border-copper-300 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-copper-700 dark:text-copper-300">Not categorised</span>' : ''}
+          </div>
           <h3 class="serif text-base font-bold leading-snug text-ink dark:text-white">
             ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="hover:text-teal-800 dark:hover:text-teal-300">${escapeHtml(doc.t)}</a>` : escapeHtml(doc.t)}
           </h3>
@@ -1220,8 +1234,39 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
   /** Governance's monthly number, or the editor's own if they have changed it. */
   const monthlySettings = () => ({ per_year: state.settings.monthly ?? 8 });
 
-  function run() {
-    render(search(els.q!.value, els.pillar!.value));
+  async function run() {
+    const q = els.q!.value.trim();
+    // "Not categorised yet" is a query against the whole library, not a filter on
+    // the local index: by definition those records are not in it.
+    if (els.pillar!.value === '__uncategorised') {
+      render(await searchUncategorised(q));
+      return;
+    }
+    let results = search(q, els.pillar!.value);
+    // With the toggle on, merge hits from the whole Zotero library, minus the ones
+    // already listed locally, so a promoted record is not listed twice.
+    if (state.searchAll) {
+      try {
+        const res = await api('/api/zotero/search?q=' + encodeURIComponent(q) + '&limit=25');
+        const data = res.ok ? await res.json() : null;
+        const have = new Set((state.index.docs as any[]).map((d) => d.i));
+        const extra = ((data && data.results) || []).filter((r: any) => !have.has(r.i));
+        results = results.concat(extra.map((r: any) => ({ doc: r, score: -1, remote: true })));
+      } catch { /* the local index still answers */ }
+    }
+    render(results);
+  }
+
+  /** Records in the group library that no theme collection holds. */
+  async function searchUncategorised(q: string) {
+    try {
+      const res = await api('/api/zotero/search?q=' + encodeURIComponent(q) + '&limit=25');
+      const data = res.ok ? await res.json() : null;
+      const have = new Set((state.index.docs as any[]).map((d) => d.i));
+      return ((data && data.results) || [])
+        .filter((r: any) => !have.has(r.i) && (!r.c || !r.c.length))
+        .map((r: any) => ({ doc: r, score: -1, remote: true }));
+    } catch { return []; }
   }
 
   let debounce: number;
@@ -1294,6 +1339,36 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
 
     els.q!.addEventListener('input', () => { clearTimeout(debounce); debounce = window.setTimeout(run, 180); });
     els.pillar!.addEventListener('change', run);
+
+    // ── full-library search ───────────────────────────────────────
+    const searchAllBtn = document.getElementById('search-all');
+    if (searchAllBtn) {
+      searchAllBtn.addEventListener('click', () => {
+        state.searchAll = !state.searchAll;
+        searchAllBtn.setAttribute('aria-pressed', String(state.searchAll));
+        searchAllBtn.classList.toggle('border-copper-300', state.searchAll);
+        searchAllBtn.classList.toggle('text-copper-700', state.searchAll);
+        searchAllBtn.classList.toggle('bg-copper-50', state.searchAll);
+        run();
+      });
+    }
+
+    /** Merge hits from the whole Zotero library, marked so they are not mistaken
+     *  for synced records. */
+    async function searchZoteroAll() {
+      const q = els.q!.value.trim();
+      if (!state.searchAll) return [];
+      try {
+        const res = await api('/api/zotero/search?q=' + encodeURIComponent(q) + '&limit=25');
+        if (!res.ok) return [];
+        const data = await res.json();
+        if (!data.ok) return [];
+        // Records already in the local index keep their local row rather than
+        // becoming a second one.
+        const have = new Set((state.index.docs as any[]).map((d) => d.i));
+        return (data.results || []).filter((r: any) => !have.has(r.i));
+      } catch { /* the local index still answers */ return []; }
+    }
 
     // ── stack status board ────────────────────────────────────────
     /** Human names for the checks the endpoint runs. */

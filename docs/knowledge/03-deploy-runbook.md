@@ -67,6 +67,32 @@ curl -s 'https://goal-ayurveda-library.pages.dev/' | grep -c 'Handpicked by expe
 
 Expected: `200 6642609`, `True zilliz`, `"ok":true`, and a non-zero count.
 
+## Cloudflare Web Analytics
+
+The site counts its visitors with Cloudflare Web Analytics, already wired in
+`src/layouts/BaseLayout.astro`: a defer-loaded beacon on every page, gated on the
+`PUBLIC_CF_ANALYTICS_TOKEN` env var. No token → no script tag, which is why a build
+without it is clean rather than broken.
+
+Chosen because it adds no third party: it is the vendor already serving the site,
+it is cookieless, and it does not fingerprint visitors — so no consent banner is
+required for it.
+
+**One step is left, and it cannot be done from here.** The site token is minted by
+the dashboard, not the API: this project's token lacks the Web Analytics scope and
+the create endpoint answers 405 to it. To finish, once:
+
+```
+1. Cloudflare dashboard → the Pages project → Web Analytics → Enable
+2. copy the site token it shows
+3. npx wrangler pages secret put PUBLIC_CF_ANALYTICS_TOKEN
+   (paste the token; it is deliberately a plain env var, not a secret type —
+    secret-type vars are invisible to builds, which is trap 2 above)
+4. npm run build:all && npx wrangler pages deploy dist --project-name goal-ayurveda-library
+```
+
+The token is public by design — a client-side beacon prints it in the page — so it
+is not a credential and does not belong in a secrets manager.
 ## When you change generated data
 
 A Zotero re-sync changes the search index. Then the sequence matters:

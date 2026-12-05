@@ -47,6 +47,31 @@ const siteUrl = Astro.site?.toString() || 'https://ayurvedalibrary.org';
     body { font-family: 'Lato', sans-serif; color: var(--ink); }
     h1,h2,h3,h4,.serif { font-family: 'Libre Baskerville', Georgia, serif; }
   </style>
+
+  <!--
+    Cloudflare Web Analytics.
+
+    Chosen because it is the vendor already hosting the site, so it adds no
+    third party and no cookie banner: it is cookieless and does not fingerprint
+    visitors. The beacon only activates when PUBLIC_CF_ANALYTICS_TOKEN is set —
+    a Pages env var, deliberately public, since a client-side beacon token is
+    printed in the page by design and is not a secret.
+
+    The token cannot be created from the API token this project holds: the API
+    refuses it (405), because that token lacks the Web Analytics scope. It is a
+    one-time dashboard step — Cloudflare dashboard → the Pages project →
+    Web Analytics → Enable — and then:
+      npx wrangler pages secret put PUBLIC_CF_ANALYTICS_TOKEN
+    Set as a plain-text env var, not a secret type: Pages' secret-type vars are
+    invisible to builds, which is trap 2 in docs/knowledge/04-traps.md.
+  -->
+  {import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN && (
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN })}
+    />
+  )}
 </head>
 <body class="bg-cream dark:bg-neutral-900 text-ink dark:text-neutral-100 min-h-screen flex flex-col">
   <!-- Header -->

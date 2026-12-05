@@ -4,6 +4,13 @@
  * The admin UI keeps this token in localStorage and sends it as
  * `Authorization: Bearer <token>` on every write endpoint. Tokens are signed
  * with HMAC-SHA256 using AUTH_SECRET and expire after 12 hours.
+ *
+ * Security, in one place:
+ *   password    PBKDF2-SHA256, 100k iterations, a per-user salt
+ *   token       HMAC-SHA256 signed, 12-hour expiry
+ *   throttling  five failures lock one email for fifteen minutes (migration 008)
+ *   disclosure  "no such user" and "wrong password" return the same message
+ *   audit       every attempt, successful or not, writes a row
  */
 
 import type { Env, Session } from '../../_shared/json';
@@ -12,6 +19,21 @@ import { audit, json, preflight, signToken, verifyPassword } from '../../_shared
 interface LoginBody {
   email?: string;
   password?: string;
+}
+
+/**
+ * Record one failed attempt, and set the lockout from the fifth onward.
+ *
+ * A Worker cannot see the client's IP (Cloudflare gives it anycast addresses), so
+ * the count is per email — a counter keyed on the wrong address would lock out
+ * everyone. Each row carries its own expiry, which is what makes the lock
+ * self-healing: nothing has to sweep it for the door to open.
+ */
+async function recordFailure(env: Env, email: string, count: number) {
+  const locked = count >= 5 ? "datetime('now', '+15 minutes')" : "datetime('now', '-1 day')";
+  await env.DB.prepare(
+    `INSERT INTO login_attempts (email, locked_until) VALUES (?, ${locked})`,
+  ).bind(email).run();
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -40,12 +62,41 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // Same message for "no such user" and "wrong password" — don't leak membership.
   const failure = { error: 'Those credentials are not recognised.' };
 
+  // Five failures against one email locks it for a quarter of an hour. Checked
+  // before the password is verified, so a locked address costs no PBKDF2 work.
+  const lock = await env.DB.prepare(
+    `SELECT MAX(locked_until) AS until FROM login_attempts
+       WHERE email = ? AND locked_until > datetime('now')`,
+  ).bind(email).first<{ until: string | null }>();
+  if (lock?.until) {
+    return json(
+      {
+        error: `Too many failed attempts. This email is locked until ${lock.until.slice(11, 16)} — try again then, or ask an administrator to reset the password.`,
+      },
+      429,
+    );
+  }
+
+  // How many failures this address has in the current window, which is what
+  // decides whether the next one is the fifth.
+  const recent = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM login_attempts
+       WHERE email = ? AND failed_at > datetime('now', '-15 minutes')`,
+  ).bind(email).first<{ n: number }>();
+
   if (!row || !row.active || !row.password_hash || !row.password_salt) {
+    await recordFailure(env, email, (recent?.n ?? 0) + 1);
     return json(failure, 401);
   }
 
   const ok = await verifyPassword(password, row.password_salt, row.password_hash);
-  if (!ok) return json(failure, 401);
+  if (!ok) {
+    await recordFailure(env, email, (recent?.n ?? 0) + 1);
+    return json(failure, 401);
+  }
+
+  // A success clears the address: someone who logged in is not under attack.
+  await env.DB.prepare(`DELETE FROM login_attempts WHERE email = ?`).bind(email).run();
 
   const session: Session = {
     email: row.email,

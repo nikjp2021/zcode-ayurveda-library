@@ -46,18 +46,33 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
           placeholder="you@santhigram.org"
           class="flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
         />
-        <input
-          id="password"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Password"
-          class="flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
-        />
+        <div class="relative flex-1">
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            class="w-full rounded-lg border border-teal-200 bg-white px-4 py-2.5 pr-11 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
+          />
+          <!-- A typed password is invisible; a silent typo reads as a broken login. -->
+          <button type="button" id="password-toggle" aria-pressed="false" aria-label="Show password"
+            class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-500 hover:text-teal-800 dark:text-neutral-400 dark:hover:text-teal-300">
+            <svg id="eye-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+              <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <svg id="eye-shut" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hidden h-5 w-5" aria-hidden="true">
+              <path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.8M6.5 8.3A16.6 16.6 0 0 0 2.5 12S6 18 12 18a9.4 9.4 0 0 0 3.2-.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
         <button id="unlock" type="button" class="rounded-lg bg-teal-800 px-6 py-2.5 font-bold text-white transition-colors hover:bg-teal-700">
           Sign in
         </button>
       </div>
-      <p id="auth-msg" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400"></p>
+      <!-- role="alert": a sign-in failure is the one message here that must not
+           be missed. It is red when it says the credentials were refused. -->
+      <p id="auth-msg" role="alert" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400"></p>
     </div>
 
     <!-- Who is signed in -->
@@ -93,6 +108,14 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
             The synced collection is the four theme folders. The rest of Zotero is searchable with “All of Zotero”.
           </p>
         </div>
+
+        <!-- The whole workflow, in the order it happens. Four lines, because this is
+             the question a curator actually asks: what do I do, in steps? -->
+        <ol class="mb-4 space-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+          <li><strong class="text-ink dark:text-white">1. Find the record.</strong> Search the synced collection, or turn on “All of Zotero” for a record nobody has filed yet.</li>
+          <li><strong class="text-ink dark:text-white">2. Promote it if it is uncategorised.</strong> The button on the card copies it into our store. Nothing is changed in Zotero.</li>
+          <li><strong class="text-ink dark:text-white">3. Pin it</strong> to a carousel, or leave it for the archive. Then <strong class="text-ink dark:text-white">4. set its post date</strong> in Edit: the date and status decide whether it appears on the home page or only in the archive.</li>
+        </ol>
         <div class="flex flex-wrap items-center gap-3">
           <input
             id="q"
@@ -488,15 +511,29 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     }
   }
 
+  /** The message under the form: red for a failure, plain for a prompt. */
+  function authSay(msg: string, bad = false) {
+    els.authMsg.textContent = msg;
+    els.authMsg.classList.toggle('text-copper-700', bad);
+    els.authMsg.classList.toggle('dark:text-copper-300', bad);
+    els.authMsg.classList.toggle('font-medium', bad);
+    els.authMsg.classList.toggle('text-neutral-500', !bad);
+    els.authMsg.classList.toggle('dark:text-neutral-400', !bad);
+  }
+
   async function signIn() {
     const email = els.email.value.trim();
     const password = els.password.value;
     if (!email || !password) {
-      els.authMsg.textContent = 'Enter both an email address and a password.';
+      authSay('Enter both an email address and a password.', true);
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      authSay('That does not look like an email address — check for a typo.', true);
       return;
     }
     els.unlock.textContent = 'Signing in…';
-    els.authMsg.textContent = '';
+    authSay('');
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -510,7 +547,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       localStorage.setItem('goal-admin-token', body.token);
       enterWorkspace();
     } catch (err) {
-      els.authMsg.textContent = `Sign-in failed: ${(err as Error).message}`;
+      authSay(`Sign-in failed: ${(err as Error).message}`, true);
     } finally {
       els.unlock.textContent = 'Sign in';
     }
@@ -1012,7 +1049,13 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
           ${pin?.headline ? `<p class="mt-2 rounded bg-copper-100 px-2 py-1 text-xs font-bold text-copper-700 dark:bg-copper-900 dark:text-copper-300">${escapeHtml(pin.headline)}</p>` : ''}
           <div class="mt-auto pt-3">
             ${remote
-              ? `<p class="rounded-lg border border-dashed border-copper-300 px-3 py-2 text-xs leading-relaxed text-copper-700 dark:border-copper-600 dark:text-copper-300">Not in the synced collection yet, so it cannot be pinned or drafted here. Add it to a theme collection in Zotero and the next nightly sync brings it in.</p>`
+              ? `<div class="space-y-2">
+                 <button data-promote="${escapeHtml(doc.i)}"
+                   class="w-full rounded-lg bg-copper-600 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-copper-700">
+                   Promote to the collection
+                 </button>
+                 <p class="text-xs leading-relaxed text-copper-700 dark:text-copper-300">Not in the synced collection yet, so it cannot be pinned or drafted here. Promoting adds it to our store — searchable, pinnable, and editable — without changing anything in Zotero.</p>
+               </div>`
               : `<div class="grid grid-cols-2 gap-2">
                  <button data-pin="${escapeHtml(doc.i)}" data-pillar="${escapeHtml(doc.p || '')}"
                    class="rounded-lg ${pinned ? 'border border-teal-800 text-teal-800' : 'bg-teal-800 text-white'} px-3 py-2 text-sm font-bold transition-colors hover:bg-teal-700 hover:text-white">
@@ -1044,6 +1087,54 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     els.results!.querySelectorAll('[data-edit]').forEach((btn) =>
       btn.addEventListener('click', (e) => openEditor((e.currentTarget as HTMLElement).getAttribute('data-edit')!))
     );
+    els.results!.querySelectorAll('[data-promote]').forEach((btn) =>
+      btn.addEventListener('click', (e) => promoteRecord((e.currentTarget as HTMLButtonElement)))
+    );
+  }
+
+  /**
+   * Make a record that lives only in Zotero a first-class one.
+   *
+   * Four writes happen server-side: D1, the keyword index in R2, its vector, and
+   * an audit row. The button says which step it is on rather than freezing, then
+   * the index is re-read and the search re-run, because a promotion the next
+   * search does not show is a promotion nobody believes happened.
+   */
+  async function promoteRecord(btn: HTMLButtonElement) {
+    const key = btn.getAttribute('data-promote')!;
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = 'Promoting…';
+    searchStatus('Adding this record to the collection…');
+    try {
+      const res = await api('/api/curation/promote', {
+        method: 'POST',
+        body: JSON.stringify({ key }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      // The record is now in D1, so the index the console searches must be read
+      // again — it is what the worker rebuilt server-side.
+      const idx = await fetch('/api/search-index', { cache: 'no-store' });
+      if (idx.ok) state.index = await idx.json();
+      searchStatus(
+        `${body.title} is in the collection.` +
+        (body.indexed ? '' : ' The keyword index could not be refreshed — try the search again shortly.') +
+        (body.embedded ? '' : ' Semantic search for it will follow the nightly pass.'),
+      );
+      btn.textContent = 'Promoted';
+      btn.disabled = true;
+      btn.classList.remove('bg-copper-600', 'hover:bg-copper-700');
+      btn.classList.add('border', 'border-teal-800', 'text-teal-800', 'cursor-default');
+      say('Promoted. It is searchable, pinnable and editable — pin it, then set its post date to place it on the site.');
+      await run();
+    } catch (err) {
+      btn.textContent = original;
+      btn.disabled = false;
+      searchStatus('');
+      say(`Could not promote: ${(err as Error).message}`);
+    }
   }
 
   function togglePin(btn: HTMLElement) {
@@ -1415,9 +1506,28 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     await loadCuration();
 
     els.unlock!.addEventListener('click', signIn);
+    // Enter submits from either field, the way every other form on the web
+    // behaves — only the password box did, which looks like the form is stuck.
+    els.email!.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') signIn();
+    });
     els.password!.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') signIn();
     });
+
+    // Show what was typed: a mistyped password is otherwise indistinguishable
+    // from a wrong one, and the person is left guessing which it was.
+    const pwToggle = document.getElementById('password-toggle');
+    if (pwToggle) {
+      pwToggle.addEventListener('click', () => {
+        const shown = els.password!.type === 'text';
+        els.password!.type = shown ? 'password' : 'text';
+        pwToggle.setAttribute('aria-pressed', String(!shown));
+        pwToggle.setAttribute('aria-label', shown ? 'Show password' : 'Hide password');
+        document.getElementById('eye-open')?.classList.toggle('hidden', !shown);
+        document.getElementById('eye-shut')?.classList.toggle('hidden', shown);
+      });
+    }
     els.signout!.addEventListener('click', signOut);
 
     // A token from a previous visit is only honoured if the server still trusts it.

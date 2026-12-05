@@ -28,6 +28,56 @@ versioned with the code and cannot drift out of a clone.
 The live checks hit the real services rather than re-reading these files, so a
 file that says "all green" cannot make a broken deployment green.
 
+## The hooks, and how they are tested
+
+Three git hooks ship in `D:/Kimi/Zcode-SSG-library/.githooks`, and git is pointed
+at them with `core.hooksPath` — set on the prototype repo, not the workspace root,
+which is not a repository at all.
+
+| Hook | What it does |
+| --- | --- |
+| `pre-commit` | checks the required files exist, runs `tsc --noEmit` in the deployable project, validates the memory links and the ADR sequence |
+| `post-commit` | runs `scripts/record-session.mjs`, which derives the entry from the commits themselves and advances the cursor |
+| `pre-push` | typechecks and memory-checks before code leaves the machine, and warns when the newest session entry lags HEAD |
+
+A hook that has never failed is indistinguishable from one that was never
+installed, so `scripts/test-hooks.mjs` runs all three and reports each exit code,
+and — the half that is usually skipped — **breaks the tree on purpose** and checks
+that the commit is refused. Its result on 2026-12-06, from a clean tree:
+
+```
+✓ core.hooksPath points at the shipped hooks
+✓ pre-commit is present and executable
+✓ post-commit is present and executable
+✓ pre-push is present and executable
+✓ pre-commit runs and exits 0
+✓ pre-push runs and exits 0
+✓ post-commit fired on the test commit
+✓ post-commit wrote a new session entry   15 → 16 entries
+✓ the entry records the test commit
+✓ the cursor advanced
+✓ the entry was derived, not hand-written
+✓ pre-commit refuses a broken TypeScript build
+✓ the refused commit is not in the log
+✓ the tree is restored after the refusal
+
+14/14 checks passed — all green
+```
+
+Writing that test found two faults worth recording, both of which are now fixed:
+
+1. **`git config core.hooksPath` read from the wrong directory returns nothing.**
+   The workspace root is not a git repository, so reading the setting there reads
+   as "unset" even though it is set. Read it from the repo that owns it.
+2. **`HEAD~1` is not a safe rewind.** The first version of the test rewound with
+   `HEAD~1` after a commit it had not confirmed — so when the commit itself
+   failed, the rewind removed a real commit instead. Rewind to a recorded hash,
+   and only when the commit succeeded.
+
+And a Windows trap that cost a cycle: `execSync` runs `cmd.exe`, where
+`2>/dev/null || true` is not syntax, so a cleanup command written with bash
+redirection silently never ran. Keep shell redirection out of anything this
+repo runs on Windows.
 ## What gets recorded, and where
 
 | Record | File | Updated by |

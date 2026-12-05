@@ -276,7 +276,46 @@ what the working ones have that the broken ones lack. Here the broken one was th
 only handler that read data the build no longer produces — which is why it alone
 failed.
 
-## 17. A grid item overflows its track without `min-w-0`
+## 18. One rejected promise kills every button on the page
+
+`loadCuration()` (module scope) called `drawSettings()`, which was declared
+**inside** `init()`. The name did not resolve there. `loadCuration()` rejected,
+`init()` stopped before it reached the line that wires `#unlock`, and every
+control on the admin console — Sign in, search, pin, mass-edit, CSV — was dead on
+arrival, with no error shown anywhere. A user reported it as "login not working";
+it had nothing to do with login.
+
+The failure mode is the trap. A rejected promise produces no console error the page
+can render, and "the button does nothing" is indistinguishable from "the module
+never got that far". Three separate defects were chased as separate bugs before
+the single one above them was found.
+
+**How to tell:** click a control and see whether *anything* happens — a validation
+message, a label change, a fetch. If nothing happens, the listener was never
+wired; find the rejection before touching handlers. The cheap proof of a live
+handler is to click with **empty fields**: the validation message is the tell.
+
+**How to prevent:** wire listeners before any `await`, and grep every function
+declared inside `init()` for references from module scope. Verify in a browser,
+not against the built output — parsing `dist/` reads template literals as markup
+and misleads.
+## 19. `--project-name` creates a site rather than choosing one
+
+A deploy was attempted with `--project-name goal-app`. That name appears nowhere in
+the project; the Pages project is `goal-ayurveda-library`, from `wrangler.toml`.
+The flag does not fail on an unknown project — **it creates one**, and publishes
+there, leaving the real site running the old build at the URL everyone already
+has. It failed only because `CLOUDFLARE_API_TOKEN` was not exported to that shell.
+
+A missing credential was the only thing standing between a typo and a live second
+site, which is not a control.
+
+**How to prevent:** name the project from `wrangler.toml`, never from memory, and
+verify a deploy by checking the live bundle hash rather than reading wrangler's
+“Deployment complete”. Also note the project has **no Git integration**
+(`source: undefined`) — pushing to GitHub does not deploy, so a green push proves
+nothing about what is live.
+## 20. A grid item overflows its track without `min-w-0`
 
 **Symptom:** the page scrolls sideways, and cards or panels sit offscreen to the
 right. On a full-width window it is invisible; in a narrow pane it is unusable.

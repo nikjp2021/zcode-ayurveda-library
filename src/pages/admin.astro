@@ -75,6 +75,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
         <button data-section="search" class="section-tab rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white">Search & pin</button>
         <button data-section="users" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">People & roles</button>
         <button data-section="audit" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">Audit trail</button>
+        <button data-section="status" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">Stack status</button>
         <button data-section="settings" class="section-tab rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">Carousel counts</button>
       </div>
 
@@ -302,6 +303,42 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       </div>
 
       <!-- Audit trail -->
+      <!-- Stack status: a live check of everything, plus its history so a snapshot
+           can be read against the one before it rather than in isolation. -->
+      <div id="panel-status" class="hidden rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-ink dark:text-white">Stack status</h2>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+              Every service the site depends on, checked from inside the deployment. Recording a check
+              appends it to the history below, so the question that matters — better or worse than last
+              time — has an answer.
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button id="status-run" type="button" class="rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">Check now</button>
+            <button id="status-record" type="button" class="rounded-lg border border-teal-800 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-neutral-700">Check & record</button>
+          </div>
+        </div>
+
+        <p id="status-summary" class="mt-4 text-sm text-neutral-600 dark:text-neutral-300"></p>
+        <div id="status-grid" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <p id="status-msg" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400"></p>
+
+        <h3 class="mt-8 text-sm font-bold text-ink dark:text-white">History</h3>
+        <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+          Newest first. The <em>change</em> column is each snapshot against the one before it.
+        </p>
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-teal-200 text-xs uppercase tracking-wide text-neutral-500 dark:border-neutral-600 dark:text-neutral-400">
+              <tr><th class="py-2 pr-3">When</th><th class="py-2 pr-3">Pass</th><th class="py-2 pr-3">Time</th><th class="py-2">Change</th></tr>
+            </thead>
+            <tbody id="status-rows" class="divide-y divide-teal-50 dark:divide-neutral-700"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div id="panel-audit" class="hidden rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
         <h2 class="text-lg font-bold text-ink dark:text-white">Editorial audit trail</h2>
         <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
@@ -387,6 +424,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     userbar: $('userbar'), meName: $('me-name'), meRole: $('me-role'), signout: $('signout'),
     panelUsers: $('panel-users'), panelAudit: $('panel-audit'), sectionSearch: $('section-search'),
     userRows: $('user-rows'), auditRows: $('audit-rows'), userMsg: $('user-msg'),
+    panelSettings: $('panel-settings'), panelStatus: $('panel-status'),
     auditCount: $('audit-count'),
     userForm: $('user-form') as HTMLFormElement | null,
     uEmail: $('u-email') as HTMLInputElement, uName: $('u-name') as HTMLInputElement,
@@ -493,6 +531,10 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     els.sectionSearch?.classList.toggle('hidden', !isSearch);
     els.panelUsers?.classList.toggle('hidden', !(name === 'users' && state.me?.role === 'admin'));
     els.panelAudit?.classList.toggle('hidden', name !== 'audit');
+    els.panelSettings?.classList.toggle('hidden', name !== 'settings');
+    // The status board is admin-only: the checks are operational, and an audit of
+    // the infrastructure is not something every curator needs.
+    els.panelStatus?.classList.toggle('hidden', !(name === 'status' && state.me?.role === 'admin'));
     document.querySelectorAll('.section-tab').forEach((b) => {
       const active = b.getAttribute('data-section') === name;
       b.classList.toggle('bg-teal-800', active);
@@ -1186,6 +1228,87 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
 
     els.q!.addEventListener('input', () => { clearTimeout(debounce); debounce = window.setTimeout(run, 180); });
     els.pillar!.addEventListener('change', run);
+
+    // ── stack status board ────────────────────────────────────────
+    /** Human names for the checks the endpoint runs. */
+    const STATUS_LABELS: Record<string, string> = {
+      d1: 'D1 editorial database',
+      nightly: 'Nightly sync (last run)',
+      r2: 'R2 keyword index',
+      zilliz: 'Zilliz vectors',
+      embeddings: 'Workers AI embeddings',
+      generation: 'NVIDIA generation',
+    };
+
+    function paintStatus(data: { results: Record<string, { ok: boolean; value?: string; detail?: string; ms?: number }>; okCount: number; failCount: number; checked: number; ms: number }) {
+      const grid = document.getElementById('status-grid');
+      const summary = document.getElementById('status-summary');
+      if (!grid) return;
+      const entries = Object.entries(data.results);
+      grid.innerHTML = entries.map(([k, v]) => `
+        <div class="rounded-lg border ${v.ok ? 'border-teal-200 bg-teal-50 dark:border-teal-800 dark:bg-neutral-900' : 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-neutral-900'} p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-ink dark:text-white">${escapeHtml(STATUS_LABELS[k] || k)}</span>
+            <span class="text-xs font-bold ${v.ok ? 'text-teal-800 dark:text-teal-300' : 'text-red-700 dark:text-red-300'}">${v.ok ? 'OK' : 'FAIL'}</span>
+          </div>
+          <p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">${escapeHtml(v.value || '')}${v.detail ? ` · ${escapeHtml(v.detail)}` : ''}</p>
+          ${typeof v.ms === 'number' ? `<p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">${v.ms} ms</p>` : ''}
+        </div>`).join('');
+      if (summary) {
+        summary.textContent = `${data.okCount} of ${data.checked} checks passed, whole sweep in ${data.ms} ms.`;
+      }
+    }
+
+    async function loadStatusHistory() {
+      const rows = document.getElementById('status-rows');
+      if (!rows) return;
+      try {
+        const res = await fetch('/api/status?history=30', { cache: 'no-store' });
+        const data = await res.json();
+        const snaps = data.snapshots || [];
+        rows.innerHTML = snaps.length ? snaps.map((s: any) => `
+          <tr>
+            <td class="py-1.5 pr-3 text-xs text-neutral-500 dark:text-neutral-400">${escapeHtml(s.runAt)}</td>
+            <td class="py-1.5 pr-3 text-xs ${s.fail ? 'text-red-700 dark:text-red-300' : 'text-teal-800 dark:text-teal-300'}">${s.ok}/${s.ok + s.fail}</td>
+            <td class="py-1.5 pr-3 text-xs text-neutral-500 dark:text-neutral-400">${s.ms} ms</td>
+            <td class="py-1.5 text-xs">
+              ${s.delta ? Object.entries(s.delta).map(([k, v]) =>
+                `<span class="mr-2 rounded-full border px-2 py-0.5 ${
+                  String(v).indexOf('broke') >= 0 ? 'border-red-300 text-red-700 dark:text-red-300'
+                  : String(v).indexOf('recovered') >= 0 ? 'border-teal-300 text-teal-800 dark:text-teal-300'
+                  : 'border-neutral-300 text-neutral-600 dark:border-neutral-600 dark:text-neutral-300'}">
+                  ${escapeHtml(STATUS_LABELS[k] || k)}: ${escapeHtml(String(v))}</span>`).join('')
+                : '<span class="text-neutral-400">no change</span>'}
+            </td>
+          </tr>`).join('')
+          : '<tr><td colspan="4" class="py-4 text-neutral-500">No checks recorded yet — "Check & record" starts the history.</td></tr>';
+      } catch { rows.innerHTML = '<tr><td colspan="4" class="py-4 text-neutral-500">Could not load history.</td></tr>'; }
+    }
+
+    async function runStatus(record: boolean) {
+      const msg = document.getElementById('status-msg');
+      const runBtn = document.getElementById('status-run');
+      const recBtn = document.getElementById('status-record');
+      if (runBtn) (runBtn as HTMLButtonElement).disabled = true;
+      if (recBtn) (recBtn as HTMLButtonElement).disabled = true;
+      if (msg) msg.textContent = 'Checking every service…';
+      try {
+        const res = await fetch('/api/status' + (record ? '?record=1' : ''), { cache: 'no-store' });
+        const data = await res.json();
+        if (data.error && !data.results) { if (msg) msg.textContent = data.error; return; }
+        paintStatus(data);
+        if (msg) msg.textContent = data.recorded ? 'Recorded in the history below.' : '';
+        loadStatusHistory();
+      } catch (err) {
+        if (msg) msg.textContent = 'Check failed: ' + (err as Error).message;
+      } finally {
+        if (runBtn) (runBtn as HTMLButtonElement).disabled = false;
+        if (recBtn) (recBtn as HTMLButtonElement).disabled = false;
+      }
+    }
+
+    document.getElementById('status-run')?.addEventListener('click', () => runStatus(false));
+    document.getElementById('status-record')?.addEventListener('click', () => runStatus(true));
     // The pillar select applies immediately, so the carousel one does too —
     // otherwise it looks inert until something else is clicked.
     els.bulkSlot!.addEventListener('change', () => bulkAction('slot'));

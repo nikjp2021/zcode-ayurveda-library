@@ -34,7 +34,7 @@ The deployable project is this repo. The workspace root is **not** the project.
 | `migrations/` | D1 migrations, applied by hand — see §4 |
 | `scripts/` | Build and operational scripts — see §6 |
 | `docs/knowledge/` | The long-form companion: architecture, traps, credentials, and how the AI and data layers work |
-| `docs/GOVERNANCE-deck.pptx` | The team-facing deck — ten slides, non-technical, rebuilt by `node scripts/build-deck.mjs` |
+| `docs/GOAL-how-it-works.pptx` | The team-facing deck — ten slides, non-technical, rebuilt by `node scripts/build-deck.mjs` |
 | `dist/` | Build output, gitignored |
 | `GOVERNANCE.md` | This file |
 

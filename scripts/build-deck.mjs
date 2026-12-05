@@ -250,6 +250,6 @@ function slideNumber(s, n) {
     { x: M, y: 5.2, w: 10.0, h: 0.9, fontSize: 20, fontFace: BODY_FONT, color: 'BFD8D8', margin: 0 });
 }
 
-pres.writeFile({ fileName: 'D:/Kimi/Zcode-SSG-library/prototype/zcode-library/docs/GOVERNANCE-deck.pptx' })
+pres.writeFile({ fileName: 'D:/Kimi/Zcode-SSG-library/prototype/zcode-library/docs/GOAL-how-it-works.pptx' })
   .then(() => console.log('deck written'))
   .catch((e) => { console.error(e); process.exit(1); });

@@ -558,7 +558,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
         const data = await res.json();
         (data.pins || []).forEach((p: Pin) => state.pins.set(p.key, p));
         (data.settings || []).forEach((s: { slot: string; per_year: number }) => {
-          state.settings[s.slot] = s.per_year;
+          state.settings[s.slot] = s.perYear;
         });
       }
     } catch { /* start empty */ }
@@ -573,6 +573,51 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
         });
       }
     } catch { /* none set yet */ }
+    drawSettings();
+  }
+
+  /**
+   * Reset a user's password and hand it to them.
+   *
+   * No SMTP: the point is that an admin can issue a credential without it
+   * travelling through a server we do not run. The browser opens the admin's own
+   * mail client with the address and password already filled in, so the admin
+   * decides whether and how to send it. The password is changed server-side
+   * either way, so a generated secret that is never mailed is still a valid reset.
+   */
+  function makePassword(): string {
+    // No look-alike characters (0/O, 1/l/I): these get read aloud and retyped.
+    const alphabet = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint8Array(14);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+  }
+
+  async function resetPassword(email: string) {
+    const msg = document.getElementById('user-msg');
+    const password = makePassword();
+    if (msg) msg.textContent = `Resetting the password for ${email}…`;
+    try {
+      const res = await api('/api/users', { method: 'PATCH', body: JSON.stringify({ email, password }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      const subject = encodeURIComponent('Your G.O.A.L. editorial console password');
+      const text = encodeURIComponent([
+        'Hello,',
+        '',
+        'Your password for the G.O.A.L. editorial console has been reset.',
+        '',
+        '    ' + password,
+        '',
+        'This message was sent to you by an administrator. If you did not expect it,',
+        'contact the G.O.A.L. team.',
+      ].join('\n'));
+      window.location.href = `mailto:${email}?subject=${subject}&body=${text}`;
+      if (msg) msg.textContent = `Password reset for ${email} — your mail app should open with the new one.`;
+      loadUsers();
+    } catch (err) {
+      if (msg) msg.textContent = `Could not reset: ${(err as Error).message}`;
+    }
   }
 
   async function saveCuration() {
@@ -652,6 +697,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
         <td class="py-2 pr-3 text-xs text-neutral-500 dark:text-neutral-400">${escapeHtml(u.last_login_at || '—')}</td>
         <td class="py-2">
           <button data-user-toggle="${escapeHtml(u.email)}" class="mr-2 text-sm font-bold text-teal-800 hover:underline dark:text-teal-300">${u.active ? 'Pause' : 'Restore'}</button>
+          <button type="button" data-user-reset="${escapeHtml(u.email)}" class="mr-2 text-sm font-bold text-copper-700 hover:underline dark:text-copper-300">Reset password</button>
           ${isAdmin ? '' : `<button data-user-remove="${escapeHtml(u.email)}" class="text-sm font-bold text-crimson-500 hover:underline">Remove</button>`}
         </td>
       </tr>`;
@@ -1293,7 +1339,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       if (recBtn) (recBtn as HTMLButtonElement).disabled = true;
       if (msg) msg.textContent = 'Checking every service…';
       try {
-        const res = await fetch('/api/status' + (record ? '?record=1' : ''), { cache: 'no-store' });
+        const res = await api('/api/status' + (record ? '?record=1' : ''), { cache: 'no-store' });
         const data = await res.json();
         if (data.error && !data.results) { if (msg) msg.textContent = data.error; return; }
         paintStatus(data);
@@ -1308,6 +1354,81 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     }
 
     document.getElementById('status-run')?.addEventListener('click', () => runStatus(false));
+
+    // ── carousel counts ───────────────────────────────────────────
+    /** Governance's number for Monthly Highlights, and its ±20% band. */
+    const MONTHLY_BASE = 8;
+    const MONTHLY_LO = Math.floor(MONTHLY_BASE * 0.8);   // 6
+    const MONTHLY_HI = Math.ceil(MONTHLY_BASE * 1.2);    // 9
+    const ROW_LABELS: Record<string, string> = {
+      monthly: 'Monthly Highlights', editorial: 'Editorial Picks',
+      explore: 'Explore Ayurveda', evidence: 'Connect Evidence',
+      innovation: 'Drive Innovation', integration: 'Promote Integration',
+    };
+
+    function drawSettings() {
+      const grid = document.getElementById('settings-grid');
+      const note = document.getElementById('settings-note');
+      if (!grid) return;
+      grid.innerHTML = SLOTS.map((slot) => {
+        const isMonthly = slot === 'monthly';
+        const value = state.settings[slot] ?? (isMonthly ? MONTHLY_BASE : 12);
+        const lo = isMonthly ? MONTHLY_LO : 1;
+        const hi = isMonthly ? MONTHLY_HI : 40;
+        const out = !isMonthly && value >= lo && value <= hi;
+        return `<label class="text-sm">
+          <span class="font-bold text-ink dark:text-white">${ROW_LABELS[slot] || slot}</span>
+          ${isMonthly ? '<span class="ml-1 text-xs text-neutral-500">governance: 8 ±20%</span>' : ''}
+          <input type="number" data-setting-slot="${slot}" min="${lo}" max="${hi}" value="${value}"
+            class="mt-1 w-full rounded-lg border ${out ? '' : 'border-red-400'} border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+          <span class="mt-0.5 block text-xs text-neutral-500 dark:text-neutral-400">${lo}–${hi} items per year</span>
+        </label>`;
+      }).join('');
+      if (note) {
+        note.textContent = 'Monthly Highlights carries a governance number: eight items, two per pillar. The band of six to nine is what an editor may flex to — set outside it and the row breaks its own rule. The other rows have no governance number.';
+      }
+    }
+
+    /** Numbers this row is allowed to hold. */
+    const SLOTS = ['monthly', 'editorial', 'explore', 'evidence', 'innovation', 'integration'];
+
+    async function saveSettings() {
+      const msg = document.getElementById('settings-msg');
+      const settings = SLOTS.map((slot) => ({
+        slot,
+        perYear: Number((document.querySelector(`[data-setting-slot="${slot}"]`) as HTMLInputElement)?.value || 0),
+      }));
+      const bad = settings.find((s) => !Number.isInteger(s.perYear) || s.perYear < 1);
+      if (bad) { if (msg) msg.textContent = `"${ROW_LABELS[bad.slot]}" needs a whole number of 1 or more.`; return; }
+      const monthly = settings.find((s) => s.slot === 'monthly');
+      if (monthly && (monthly.perYear < MONTHLY_LO || monthly.perYear > MONTHLY_HI)) {
+        if (msg) msg.textContent = `Monthly Highlights must stay within ${MONTHLY_LO}–${MONTHLY_HI} (8 ±20%).`;
+        return;
+      }
+      if (msg) msg.textContent = 'Saving…';
+      try {
+        const res = await api('/api/curation/settings', { method: 'PUT', body: JSON.stringify({ settings }) });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+        (body.saved ? SLOTS : []).forEach((slot) => {
+          const v = settings.find((s2) => s2.slot === slot);
+          if (v) state.settings[slot] = v.perYear;
+        });
+        if (msg) msg.textContent = `Saved ${body.saved ?? settings.length} carousel count(s).`;
+        drawSettings();
+      } catch (err) {
+        if (msg) msg.textContent = `Save failed: ${(err as Error).message}`;
+      }
+    }
+
+    document.getElementById('settings-save')?.addEventListener('click', saveSettings);
+
+    // Reset buttons live in a table that is re-rendered, so delegate.
+    document.addEventListener('click', (e) => {
+      const el = e.target as HTMLElement;
+      const btn = el && el.closest ? el.closest('[data-user-reset]') : null;
+      if (btn) resetPassword(btn.getAttribute('data-user-reset')!);
+    });
     document.getElementById('status-record')?.addEventListener('click', () => runStatus(true));
     // The pillar select applies immediately, so the carousel one does too —
     // otherwise it looks inert until something else is clicked.

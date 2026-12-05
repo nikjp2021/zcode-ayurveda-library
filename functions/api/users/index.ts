@@ -103,7 +103,13 @@ export const onRequestPatch: PagesFunction<Env> = async ({ request, env }) => {
   if (!target) return json({ error: 'No such user.' }, 404);
 
   // Guard the last admin against demotion or deactivation.
-  if (target.role === 'admin' && (body?.role !== 'admin' || body?.active === false)) {
+  // Only a change that actually demotes or deactivates may be refused. A
+  // password-only patch carries no role, so testing role !== 'admin' would
+  // refuse every password reset for the last administrator — which is exactly
+  // the account most likely to need one.
+  const demotes = body?.role !== undefined && body.role !== target.role;
+  const deactivates = body?.active === false;
+  if (target.role === 'admin' && (demotes || deactivates)) {
     if ((await adminCount(env)) <= 1) {
       return json({ error: 'The last administrator cannot be demoted or deactivated.' }, 409);
     }

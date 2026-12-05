@@ -14,6 +14,7 @@ root is not a git repository — knowledge written there is lost to a fresh clon
 | which credential file holds what | [05-credentials.md](05-credentials.md) |
 | how governance is enforced | [06-governance.md](06-governance.md) |
 | the architecture | [01-architecture.md](01-architecture.md) |
+| how the AI and data layers work, from the code | [07-ai-and-data.md](07-ai-and-data.md) |
 
 `npm run preflight` compares GOVERNANCE.md's LIVE STATE block against the live
 services and fails when they disagree — so this directory is checked for existence,

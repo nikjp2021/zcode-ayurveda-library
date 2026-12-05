@@ -70,7 +70,7 @@ function checkKnowledgeBase() {
   const rootFiles = ['AGENTS.md', 'GOVERNANCE.md'];
   const knowledgeFiles = [
     '00-README.md', '01-architecture.md', '02-services.md',
-    '03-deploy-runbook.md', '04-traps.md', '05-credentials.md', '06-governance.md',
+    '03-deploy-runbook.md', '04-traps.md', '05-credentials.md', '06-governance.md', '07-ai-and-data.md',
   ];
   const missing = [
     ...rootFiles.filter((f) => !existsSync(path.join(ROOT, f))).map((f) => f + ' (repo root)'),

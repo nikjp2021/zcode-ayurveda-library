@@ -33,7 +33,7 @@ The deployable project is this repo. The workspace root is **not** the project.
 | `workers/zotero-sync/`, `workers/vector-sync/` | The two nightly cron Workers |
 | `migrations/` | D1 migrations, applied by hand — see §4 |
 | `scripts/` | Build and operational scripts — see §6 |
-| `docs/knowledge/` | The long-form companion: architecture, traps, credentials |
+| `docs/knowledge/` | The long-form companion: architecture, traps, credentials, and how the AI and data layers work |
 | `dist/` | Build output, gitignored |
 | `GOVERNANCE.md` | This file |
 
@@ -118,11 +118,11 @@ R2_BUCKET            goal-assets
 R2_INDEX_KEY         search/docs.json
 ZILLIZ_COLLECTION    goal_semantic
 ZILLIZ_CLUSTER       in01-37185a2436ef50a (gcp-asia-southeast1)
-ZILLIZ_ENTITIES      11399
+ZILLIZ_ENTITIES      11429
 VECTORIZE_INDEX      goal-semantic
 D1_PINS              14
 D1_POST_DATES        0
-D1_ZOTERO_ITEMS      11399
+D1_ZOTERO_ITEMS      11429
 CURATED_ARTICLES     23
 ZOTERO_GROUP         4545912
 ```
@@ -135,6 +135,7 @@ ZOTERO_GROUP         4545912
 | a deploy step or the branch | §6, §7, and `docs/knowledge/03-deploy-runbook.md` |
 | a credential location | §3 and `docs/knowledge/05-credentials.md` |
 | anything that just broke | `docs/knowledge/04-traps.md` — symptom, cause, the check that catches it |
+| how the AI or data layers work | `docs/knowledge/07-ai-and-data.md` — written from the code |
 | a migration | §5 and this file's migration list |
 
 `npm run preflight` catches drift **after** it has misled a session. The rule

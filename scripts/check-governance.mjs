@@ -28,7 +28,9 @@ export async function checkGovernance(record, token) {
   }
 
   const md = readFileSync(file, 'utf8');
-  const block = /```\n(PAGES_PROJECT[\s\S]*?)```/.exec(md);
+  // \r? because the file is written with CRLF line endings on Windows, and a plain
+  // \n anchor silently fails to match.
+  const block = /```\r?\n(PAGES_PROJECT[\s\S]*?)```/.exec(md);
   if (!block) {
     record('governance: LIVE STATE', 'FAIL', 'no LIVE STATE block found',
       'Add a fenced block beginning with PAGES_PROJECT.');

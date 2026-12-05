@@ -197,8 +197,8 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
                 </label>
                 <label class="text-sm">Status
                   <select id="edit-post-status" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
-                    <option value="archive">Archive</option>
-                    <option value="featured">Featured post</option>
+                    <option value="archive">Archive — archive only</option>
+                    <option value="featured">Featured — on the home page</option>
                   </select>
                 </label>
                 <label class="text-sm">Carousel
@@ -210,7 +210,8 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
                 </label>
               </div>
               <p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-                Archive — in the archive only. Featured — appears in the home-page carousel named here.
+                <strong>Archive</strong> keeps it in the archive only and takes it off the home page.
+                <strong>Featured</strong> puts it in the carousel named beside this. Both take effect when you save.
               </p>
             </div>
             <div class="sm:col-span-2">
@@ -978,8 +979,13 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       els.editZoteroDate.textContent = (zRec && zRec.y) ? String(zRec.y) : 'unknown';
     }
     els.editPostDate!.value = posted && posted.postDate ? posted.postDate.slice(0, 7) : '';
-    els.editPostStatus!.value = posted ? posted.status : 'archive';
-    els.editPostSlot!.value = posted && posted.slot ? posted.slot : 'editorial';
+    // The stored status is the record of intent, but the pin is the truth of what
+    // is on the home page — a record can be pinned without ever having had a
+    // status set. Derive from the pin, and let the stored status only fill in the
+    // carousel when the pin does not name one.
+    const pinnedNow = state.pins.get(key);
+    els.editPostStatus!.value = pinnedNow ? 'featured' : (posted ? posted.status : 'archive');
+    els.editPostSlot!.value = (pinnedNow && pinnedNow.slot) || (posted && posted.slot) || 'editorial';
 
     // A record with no pin has no editorial data yet, which used to present as
     // an editor with every field blank and no explanation. The generated
@@ -1030,11 +1036,25 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     // The Astro post date and status, kept beside the pin rather than inside it.
     const postDate = els.editPostDate!.value || null;
     const status = els.editPostStatus!.value;
-    state.postDates[key] = {
-      postDate,
-      status,
-      slot: status === 'featured' ? (els.editPostSlot!.value || 'editorial') : null,
-    };
+    const slot = status === 'featured' ? (els.editPostSlot!.value || 'editorial') : null;
+    state.postDates[key] = { postDate, status, slot };
+
+    // Status has to *do* something, or it is a drawer that saves and is never read
+    // — which is what it was until now. The two states map onto the two records
+    // that already exist:
+    //
+    //   Featured → the record carries a pin with the chosen slot, so it appears in
+    //              that carousel on the home page.
+    //   Archive  → the pin is removed, so it lives in the archive only.
+    //
+    // Both are ordinary pin operations, so nothing new has to be read at build
+    // time: the home page and the archive already read pins.
+    if (status === 'featured') {
+      const pin = state.pins.get(key) || { key, addedAt: new Date().toISOString() };
+      state.pins.set(key, { ...pin, slot, pillar: pin.pillar || els.editPillar!.value || undefined });
+    } else if (status === 'archive') {
+      state.pins.delete(key);
+    }
     els.panelEdit!.classList.add('hidden');
     els.saveMsg!.textContent = `Record ${key} updated (unsaved — click Save & publish).`;
     syncSelection();

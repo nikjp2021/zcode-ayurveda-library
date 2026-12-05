@@ -557,6 +557,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     els.panelUsers?.classList.toggle('hidden', !(name === 'users' && state.me?.role === 'admin'));
     els.panelAudit?.classList.toggle('hidden', name !== 'audit');
     els.panelSettings?.classList.toggle('hidden', name !== 'settings');
+    if (name === 'settings') drawSettings();
     // The status board is admin-only: the checks are operational, and an audit of
     // the infrastructure is not something every curator needs.
     els.panelStatus?.classList.toggle('hidden', !(name === 'status' && state.me?.role === 'admin'));
@@ -573,6 +574,73 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     if (name === 'users') loadUsers();
     if (name === 'audit') loadAudit();
   }
+
+  /** Governance's number for Monthly Highlights, and its ±20% band. */
+  const MONTHLY_BASE = 8;
+  const MONTHLY_LO = Math.floor(MONTHLY_BASE * 0.8);   // 6
+  const MONTHLY_HI = Math.ceil(MONTHLY_BASE * 1.2);    // 9
+  const ROW_LABELS: Record<string, string> = {
+    monthly: 'Monthly Highlights', editorial: 'Editorial Picks',
+    explore: 'Explore Ayurveda', evidence: 'Connect Evidence',
+    innovation: 'Drive Innovation', integration: 'Promote Integration',
+  };
+
+  function drawSettings() {
+    const grid = document.getElementById('settings-grid');
+    const note = document.getElementById('settings-note');
+    if (!grid) return;
+    grid.innerHTML = SLOTS.map((slot) => {
+      const isMonthly = slot === 'monthly';
+      const value = state.settings[slot] ?? (isMonthly ? MONTHLY_BASE : 12);
+      const lo = isMonthly ? MONTHLY_LO : 1;
+      const hi = isMonthly ? MONTHLY_HI : 40;
+      const out = !isMonthly && value >= lo && value <= hi;
+      return `<label class="text-sm">
+        <span class="font-bold text-ink dark:text-white">${ROW_LABELS[slot] || slot}</span>
+        ${isMonthly ? '<span class="ml-1 text-xs text-neutral-500">governance: 8 ±20%</span>' : ''}
+        <input type="number" data-setting-slot="${slot}" min="${lo}" max="${hi}" value="${value}"
+          class="mt-1 w-full rounded-lg border ${out ? '' : 'border-red-400'} border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
+        <span class="mt-0.5 block text-xs text-neutral-500 dark:text-neutral-400">${lo}–${hi} items per year</span>
+      </label>`;
+    }).join('');
+    if (note) {
+      note.textContent = 'Monthly Highlights carries a governance number: eight items, two per pillar. The band of six to nine is what an editor may flex to — set outside it and the row breaks its own rule. The other rows have no governance number.';
+    }
+  }
+
+  /** Numbers this row is allowed to hold. */
+  const SLOTS = ['monthly', 'editorial', 'explore', 'evidence', 'innovation', 'integration'];
+  document.getElementById('settings-save')?.addEventListener('click', saveSettings);
+
+  async function saveSettings() {
+    const msg = document.getElementById('settings-msg');
+    const settings = SLOTS.map((slot) => ({
+      slot,
+      perYear: Number((document.querySelector(`[data-setting-slot="${slot}"]`) as HTMLInputElement)?.value || 0),
+    }));
+    const bad = settings.find((s) => !Number.isInteger(s.perYear) || s.perYear < 1);
+    if (bad) { if (msg) msg.textContent = `"${ROW_LABELS[bad.slot]}" needs a whole number of 1 or more.`; return; }
+    const monthly = settings.find((s) => s.slot === 'monthly');
+    if (monthly && (monthly.perYear < MONTHLY_LO || monthly.perYear > MONTHLY_HI)) {
+      if (msg) msg.textContent = `Monthly Highlights must stay within ${MONTHLY_LO}–${MONTHLY_HI} (8 ±20%).`;
+      return;
+    }
+    if (msg) msg.textContent = 'Saving…';
+    try {
+      const res = await api('/api/curation/settings', { method: 'PUT', body: JSON.stringify({ settings }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      (body.saved ? SLOTS : []).forEach((slot) => {
+        const v = settings.find((s2) => s2.slot === slot);
+        if (v) state.settings[slot] = v.perYear;
+      });
+      if (msg) msg.textContent = `Saved ${body.saved ?? settings.length} carousel count(s).`;
+      drawSettings();
+    } catch (err) {
+      if (msg) msg.textContent = `Save failed: ${(err as Error).message}`;
+    }
+  }
+
 
   // ── load / save ─────────────────────────────────────────────────
   async function loadCuration() {
@@ -598,7 +666,6 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
         });
       }
     } catch { /* none set yet */ }
-    drawSettings();
   }
 
   /**
@@ -913,7 +980,11 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       : state.searchAll
         ? 'all of Zotero (49,900)'
         : 'the synced collection (11,399)';
-    els.count!.textContent = `${results.length} of ${scope}${remoteCount(results) ? ' · ' + remoteCount(results) + ' not yet categorised' : ''}`;
+    // The tail only means something when uncategorised rows are mixed in; under
+    // the "not categorised" filter every row already is one.
+    els.count!.textContent = `${results.length} of ${scope}${
+      !uncategorised && remoteCount(results) ? ' · ' + remoteCount(results) + ' not yet categorised' : ''
+    }`;
     els.results!.innerHTML = results
       .map(({ doc, remote }) => {
         const pinned = state.pins.has(doc.i);
@@ -1520,71 +1591,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
 
     // ── carousel counts ───────────────────────────────────────────
     /** Governance's number for Monthly Highlights, and its ±20% band. */
-    const MONTHLY_BASE = 8;
-    const MONTHLY_LO = Math.floor(MONTHLY_BASE * 0.8);   // 6
-    const MONTHLY_HI = Math.ceil(MONTHLY_BASE * 1.2);    // 9
-    const ROW_LABELS: Record<string, string> = {
-      monthly: 'Monthly Highlights', editorial: 'Editorial Picks',
-      explore: 'Explore Ayurveda', evidence: 'Connect Evidence',
-      innovation: 'Drive Innovation', integration: 'Promote Integration',
-    };
 
-    function drawSettings() {
-      const grid = document.getElementById('settings-grid');
-      const note = document.getElementById('settings-note');
-      if (!grid) return;
-      grid.innerHTML = SLOTS.map((slot) => {
-        const isMonthly = slot === 'monthly';
-        const value = state.settings[slot] ?? (isMonthly ? MONTHLY_BASE : 12);
-        const lo = isMonthly ? MONTHLY_LO : 1;
-        const hi = isMonthly ? MONTHLY_HI : 40;
-        const out = !isMonthly && value >= lo && value <= hi;
-        return `<label class="text-sm">
-          <span class="font-bold text-ink dark:text-white">${ROW_LABELS[slot] || slot}</span>
-          ${isMonthly ? '<span class="ml-1 text-xs text-neutral-500">governance: 8 ±20%</span>' : ''}
-          <input type="number" data-setting-slot="${slot}" min="${lo}" max="${hi}" value="${value}"
-            class="mt-1 w-full rounded-lg border ${out ? '' : 'border-red-400'} border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
-          <span class="mt-0.5 block text-xs text-neutral-500 dark:text-neutral-400">${lo}–${hi} items per year</span>
-        </label>`;
-      }).join('');
-      if (note) {
-        note.textContent = 'Monthly Highlights carries a governance number: eight items, two per pillar. The band of six to nine is what an editor may flex to — set outside it and the row breaks its own rule. The other rows have no governance number.';
-      }
-    }
-
-    /** Numbers this row is allowed to hold. */
-    const SLOTS = ['monthly', 'editorial', 'explore', 'evidence', 'innovation', 'integration'];
-
-    async function saveSettings() {
-      const msg = document.getElementById('settings-msg');
-      const settings = SLOTS.map((slot) => ({
-        slot,
-        perYear: Number((document.querySelector(`[data-setting-slot="${slot}"]`) as HTMLInputElement)?.value || 0),
-      }));
-      const bad = settings.find((s) => !Number.isInteger(s.perYear) || s.perYear < 1);
-      if (bad) { if (msg) msg.textContent = `"${ROW_LABELS[bad.slot]}" needs a whole number of 1 or more.`; return; }
-      const monthly = settings.find((s) => s.slot === 'monthly');
-      if (monthly && (monthly.perYear < MONTHLY_LO || monthly.perYear > MONTHLY_HI)) {
-        if (msg) msg.textContent = `Monthly Highlights must stay within ${MONTHLY_LO}–${MONTHLY_HI} (8 ±20%).`;
-        return;
-      }
-      if (msg) msg.textContent = 'Saving…';
-      try {
-        const res = await api('/api/curation/settings', { method: 'PUT', body: JSON.stringify({ settings }) });
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
-        (body.saved ? SLOTS : []).forEach((slot) => {
-          const v = settings.find((s2) => s2.slot === slot);
-          if (v) state.settings[slot] = v.perYear;
-        });
-        if (msg) msg.textContent = `Saved ${body.saved ?? settings.length} carousel count(s).`;
-        drawSettings();
-      } catch (err) {
-        if (msg) msg.textContent = `Save failed: ${(err as Error).message}`;
-      }
-    }
-
-    document.getElementById('settings-save')?.addEventListener('click', saveSettings);
 
     // Reset buttons live in a table that is re-rendered, so delegate.
     document.addEventListener('click', (e) => {

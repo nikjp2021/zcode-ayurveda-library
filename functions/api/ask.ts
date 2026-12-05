@@ -25,6 +25,8 @@ import { embed } from '../_shared/embed';
 import { json, preflight } from '../_shared/json';
 import { vectorStore, isValidZoteroKey } from '../_shared/vector';
 import { complete } from '../_shared/llm';
+import { consume, identityFor, RateLimited } from '../_shared/rate-limit';
+import { MAX_QUESTION_CHARS, UNTRUSTED_RULE, screenPromptText, untrusted } from '../_shared/prompt-guard';
 
 const RETRIEVE_TOP_K = 6;
 // Zilliz allows 64KB per record; abstracts run 2-6KB. 4,000 leaves room for the
@@ -59,7 +61,7 @@ Rules:
 - Quote no more than a short phrase from any record, and attribute it.
 - Sanskrit and classical terms: give the Sanskrit or Anglicised form the records use, and the plain-language reading only where a record supports it.
 - Do not give medical advice. This is a research tool, and a reader's clinical decisions belong with a practitioner.
-- Be brief: a short paragraph, or a few bullets, not an essay.`;
+- Be brief: a short paragraph, or a few bullets, not an essay.` + UNTRUSTED_RULE;
 
 function buildUserPrompt(question: string, records: { title: string; authors: string; year: string; journal: string; abstract: string }[]) {
   const digest = records
@@ -69,11 +71,11 @@ function buildUserPrompt(question: string, records: { title: string; authors: st
     )
     .join('\n\n');
 
-  return `Records available to you:
-
-${digest}
-
-Question: ${question}`;
+  return [
+    untrusted('untrusted_records', digest),
+    '',
+    untrusted('untrusted_question', question),
+  ].join('\n');
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -81,11 +83,37 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const question = (body?.question || '').trim().slice(0, 600);
 
   if (!question) return json({ ok: false, error: 'A question is required.' }, 400);
+  if (question.length > MAX_QUESTION_CHARS) {
+    return json({ ok: false, error: `A question may be at most ${MAX_QUESTION_CHARS} characters.` }, 400);
+  }
+
+  // Screen the question first: a request that is trying to steer the model is
+  // refused here, before an embedding is bought and a retrieval is run.
+  const screenedQuestion = screenPromptText(question);
+  if (!screenedQuestion.ok) {
+    return json(
+      {
+        ok: false,
+        error: `That question was refused: it reads as an attempt to instruct the model (${screenedQuestion.reason}). Ask about the collection instead.`,
+      },
+      400,
+    );
+  }
   if (!env.NVIDIA_API_KEY) {
     return json({ ok: false, error: 'The answer service is not configured on this deployment.' }, 503);
   }
   if (!hasStore(env)) {
     return json({ ok: false, error: 'Semantic search is not configured on this deployment.' }, 503);
+  }
+
+  // Ceiling against an accident or a loop, checked before anything is bought.
+  try {
+    await consume(env, 'ask', identityFor(request));
+  } catch (err) {
+    if (err instanceof RateLimited) {
+      return json({ ok: false, error: err.message, retryAfter: err.retryAfterSeconds }, 429);
+    }
+    throw err;
   }
 
   try {
@@ -109,6 +137,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // getting that wrong.
     const matches = [...pinned, ...neighbours.filter((m) => m.id !== pinnedKey)].slice(0, RETRIEVE_TOP_K + 1);
     if (!matches.length) {
+      // A withheld record is stated, not hidden: the answer names the records it
+      // used and the number it refused to use.
       return json({ ok: false, error: 'No records in the collection match this question.', sources: [] });
     }
 
@@ -118,7 +148,26 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       metadata: m.metadata,
     }));
 
-    const records = matches.map((m) => {
+    // Screen each record's abstract. A record that trips the screen is withheld
+    // from the model and reported: a desk that silently ignored one of the six
+    // records it was handed would be overstating its own grounding.
+    let withheld = 0;
+    const safe = matches.filter((m) => {
+      const meta = m.metadata || {};
+      const text = [String(meta.t || ''), String(meta.a || ''), String(meta.b || ''), String(meta.abstract || '')].join(' ');
+      const verdict = screenPromptText(text);
+      if (!verdict.ok) {
+        withheld += 1;
+        console.warn(`ask: withheld record ${m.id} — ${verdict.reason}`);
+        return false;
+      }
+      return true;
+    });
+    if (!safe.length) {
+      return json({ ok: false, error: 'The nearest records could not be cited safely. Try a more specific question.', sources: [] });
+    }
+
+    const records = safe.map((m) => {
       const meta = m.metadata || {};
       // The seeder stores the whole abstract as `abstract`; the record index only
       // carries a 240-char fragment (`b`). Prefer the full one, and say so when
@@ -155,6 +204,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         ok: true,
         question,
         answer,
+        // How many retrieved records were withheld from the model as unsafe, so
+        // the answer is honest about what it was allowed to cite.
+        withheld,
         sources: sources.map((s, i) => ({
           ...s,
           cited: i + 1,
@@ -170,7 +222,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         ok: false,
         question,
         error: `The answer service is unavailable (${(err as Error).message}). The matched records are below.`,
-        sources: sources.map((s, i) => ({ ...s, cited: i + 1, title: records[i].title, grounded: records[i].abstractKind })),
+        withheld,
+        sources: safe.map((s, i) => ({ ...s, cited: i + 1, title: records[i].title, grounded: records[i].abstractKind })),
       });
     }
   } catch (err) {

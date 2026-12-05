@@ -17,6 +17,8 @@ import { can, currentUser, json, preflight } from '../../_shared/json';
 import { embed } from '../../_shared/embed';
 import { vectorStore } from '../../_shared/vector';
 import { complete } from '../../_shared/llm';
+import { consume, identityFor, RateLimited } from '../../_shared/rate-limit';
+import { MAX_RECORD_CHARS, UNTRUSTED_RULE, screenPromptText, stripControlChars, untrusted } from '../../_shared/prompt-guard';
 
 const MAX_ABSTRACT_CHARS = 4000;
 
@@ -30,7 +32,7 @@ Rules:
 - No medical advice, no prescription, no dosage.
 - No preamble, no "this record examines". Start with the finding.
 - Plain language, but keep the technical term where it matters: "Rasna Saptaka
-  Kashaya", "PAC-QOL", "double-dummy".`;
+  Kashaya", "PAC-QOL", "double-dummy".` + UNTRUSTED_RULE;
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const session = await currentUser(request, env);
@@ -40,6 +42,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
   if (!env.NVIDIA_API_KEY) {
     return json({ error: 'Drafting is not configured on this deployment.' }, 503);
+  }
+
+  try {
+    await consume(env, 'draft', identityFor(request, session.email));
+  } catch (err) {
+    if (err instanceof RateLimited) {
+      return json({ error: err.message, retryAfter: err.retryAfterSeconds }, 429);
+    }
+    throw err;
   }
   if (!env.ZILLIZ_API_KEY && !env.VECTOR_INDEX) {
     return json({ error: 'Retrieval is not configured on this deployment.' }, 503);
@@ -76,7 +87,21 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       });
     }
 
-    const abstract = target.abstract.slice(0, MAX_ABSTRACT_CHARS);
+    // The abstract is third-party text, and it is the whole input here. One that
+    // reads as an instruction is refused rather than drafted from: an editor
+    // would otherwise be handed a note written by whoever deposited the record.
+    const screened = screenPromptText(target.abstract);
+    if (!screened.ok) {
+      return json(
+        {
+          error: `This record was withheld from drafting: its text reads as an attempt to instruct the model (${screened.reason}).`,
+          key,
+        },
+        400,
+      );
+    }
+
+    const abstract = stripControlChars(target.abstract).slice(0, Math.min(MAX_ABSTRACT_CHARS, MAX_RECORD_CHARS));
 
     // Neighbouring records are supporting context, never the subject: the draft
     // describes THIS record, and the sources list shows what was nearby so the
@@ -95,11 +120,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         { role: 'system', content: SYSTEM },
         {
           role: 'user',
-          content:
+          // One untrusted block: title, authors, journal and abstract together,
+          // because the record is one piece of third-party text and splitting it
+          // would only invent boundaries inside it.
+          content: untrusted(
+            'untrusted_text',
             `Title: ${title}\n` +
             `Authors: ${authors}\n` +
             `Journal: ${target.publication || ''} ${target.year ? `(${target.year})` : ''}\n\n` +
             `Abstract:\n${abstract}`,
+          ),
         },
       ],
       maxTokens: 900,

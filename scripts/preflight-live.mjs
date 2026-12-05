@@ -12,7 +12,8 @@
  * failure — it means the credentials needed to run it are absent, and it says so.
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { checkGovernance } from './check-governance.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -191,8 +192,52 @@ async function checkD1() {
   record('live: D1', PASS, `goal-editorial reachable, ${n} pins`);
 }
 
+  await attempt('governance: session record', checkSessionRecord, 'The recorder could not run.');
+
   await attempt('governance: LIVE STATE', () => checkGovernance(record, process.env.CLOUDFLARE_API_TOKEN),
     'The governance file disagreed with the services. Fix the file, or the service.');
+
+/**
+ * Auto-repair the session record, then report it.
+ *
+ * The governance framework's post-flight was a print statement that wrote nothing,
+ * so 56 commits went unrecorded. The repair is mechanical — a script reads git and
+ * appends — so the gate runs it rather than merely complaining. What a script cannot
+ * know (why a decision was made) is reported as pending judgement.
+ */
+async function checkSessionRecord() {
+  const workspace = path.resolve(ROOT, '../..');
+  const recorder = path.resolve(workspace, 'scripts/record-session.mjs');
+  const logFile = path.resolve(workspace, 'docs/sessions/SESSIONS.md');
+  if (!existsSync(recorder) || !existsSync(logFile)) {
+    record('governance: session record', FAIL, 'recorder or session log missing',
+      'Restore scripts/record-session.mjs and docs/sessions/SESSIONS.md at the workspace root.');
+    return;
+  }
+
+  let recorded = '';
+  try {
+    const script = readFileSync(recorder, 'utf8');
+    
+    recorded = execSync(`node "${recorder}"`, { encoding: 'utf8' }).trim();
+  } catch (err) {
+    record('governance: session record', FAIL, (err && err.message) || 'recorder failed', '');
+    return;
+  }
+
+  const text = readFileSync(logFile, 'utf8');
+  const pending = text.split('- [ ] Which of these were decisions').length - 1;
+  const sessions = text.split('## SESSION-').length - 1;
+  record(
+    'governance: session record',
+    PASS,
+    recorded.indexOf('Nothing to record') === 0 ? sessions + ' sessions recorded, nothing new' : recorded,
+  );
+  if (pending > 0) {
+    record('governance: pending judgement', WARN, pending + ' session(s) need decisions recorded',
+      'docs/sessions/SESSIONS.md lists them as Pending judgement; move the real ones to docs/decisions/DECISIONS.md.');
+  }
+}
 
 // ── Report ───────────────────────────────────────────────────────────────
 

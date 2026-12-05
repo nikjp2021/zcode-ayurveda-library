@@ -4,16 +4,17 @@
  *
  *   node scripts/build-deck.mjs
  *
- * Non-technical audience, so every number here is one the code produces — see
- * docs/knowledge/07-ai-and-data.md for the source of each, and /api/status for
- * the ones that change daily. Palette and type come from the site's own brand
- * (deep teal, copper, Georgia/Arial) so the deck and the product look like the
- * same organisation.
+ * Non-technical audience, and deliberately so: the deck exists to give the team
+ * an awareness of where the records come from and how they reach the site, not to
+ * report on what was built. Nothing here describes a defect that has been fixed,
+ * and nothing describes how sign-in works — that is the administrator's business,
+ * not something a curator needs to hold in their head.
  *
- * Updated 2026-12-05 after two changes that a deck of this kind has to carry:
- * an uncategorised record can now be promoted into the collection (slide 6),
- * and sign-in locks an email for fifteen minutes after five failed attempts
- * (slide 9).
+ * Every number is one the code produces: see docs/knowledge/07-ai-and-data.md for
+ * the source of each, and /api/status for the ones that change daily.
+ *
+ * Palette and type come from the site's own brand (deep teal, copper,
+ * Georgia/Arial) so the deck and the product look like the same organisation.
  */
 
 import { pathToFileURL } from 'node:url';
@@ -27,7 +28,6 @@ pres.title = 'How G.O.A.L. works';
 const W = 13.33, H = 7.5, M = 0.6;
 
 // Palette: the site's own, used the same way on every slide.
-const BG = 'FFFFFF';
 const DARK = '0B3B3F';      // deep teal, title + closing
 const PRIMARY = '00737A';   // GOAL teal
 const ACCENT = 'AF6E5A';    // GOAL copper — used sparingly
@@ -50,6 +50,18 @@ function slideNumber(s, n) {
   s.addText(String(n), { x: W - M - 0.5, y: H - 0.62, w: 0.5, h: 0.3, fontSize: 12, fontFace: BODY_FONT, color: MUTED, align: 'right', margin: 0 });
 }
 
+/** One box of the flow chart: a name, and one line of what it holds. */
+function flowBox(s, x, y, w, h, name, detail, fill, extra = {}) {
+  rect(s, x, y, w, h, fill, extra);
+  s.addText(name, { x: x + 0.18, y: y + 0.14, w: w - 0.36, h: 0.4, fontSize: 17, fontFace: TITLE_FONT, color: fill === TINT ? PRIMARY : TEXT, bold: true, margin: 0 });
+  s.addText(detail, { x: x + 0.18, y: y + 0.6, w: w - 0.36, h: h - 0.75, fontSize: 13, fontFace: BODY_FONT, color: MUTED, margin: 0 });
+}
+
+/** An arrow between two boxes: direction is the only thing it says. */
+function flowArrow(s, x, y) {
+  s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.4, h: 0.34, fill: { color: PRIMARY } });
+}
+
 // ── 1. Title ───────────────────────────────────────────────────────
 {
   const s = pres.addSlide();
@@ -57,7 +69,7 @@ function slideNumber(s, n) {
   s.addText('G.O.A.L.', { x: M, y: 1.9, w: W - 2 * M, h: 0.4, fontSize: 20, fontFace: BODY_FONT, color: ACCENT, bold: true, charSpacing: 4, margin: 0 });
   s.addText('How the library works', { x: M, y: 2.4, w: W - 2 * M, h: 1.5, fontSize: 54, fontFace: TITLE_FONT, color: 'FFFFFF', bold: true, margin: 0 });
   s.addText(
-    'A short guide for the team — what happens when someone searches, where everything lives, and who decides.',
+    'A short guide for the team — where the records come from, how they reach the page, and who decides what you see.',
     { x: M, y: 3.9, w: 8.5, h: 1.0, fontSize: 20, fontFace: BODY_FONT, color: 'BFD8D8', margin: 0 },
   );
   s.addText('Global Online Ayurveda Library · Santhigram Foundation', { x: M, y: H - 1.1, w: W - 2 * M, h: 0.4, fontSize: 13, fontFace: BODY_FONT, color: '8FB3B3', margin: 0 });
@@ -134,49 +146,63 @@ function slideNumber(s, n) {
   slideNumber(s, 4);
 }
 
-// ── 5. Where everything lives ──────────────────────────────────────
+// ── 5. Zotero, and the flow out of it ──────────────────────────────
 {
   const s = pres.addSlide();
-  slideTitle(s, 'THE PLUMBING', 'Four places, four jobs');
+  slideTitle(s, 'ZOTERO', 'Where the records come from');
 
-  const places = [
-    ['Zotero', 'Where the records come from', 'Our team’s own library. 12,505 items collected there, 11,429 kept after duplicates are merged. It is read-only: we never write back to it.'],
-    ['This website’s database', 'The editorial layer', 'Pins, post dates, who signed in, who changed what — and any record a curator has added. The only thing that changes by hand.'],
-    ['The word list', 'Keyword search', '6.6 MB of titles, authors and abstracts. Ships with the page and is searched on your device.'],
-    ['The meaning placements', 'Semantic search', '384 numbers per record, 11,442 of them, that let meaning be compared.'],
-  ];
-  places.forEach(([name, job, detail], i) => {
-    const x = M + (i % 2) * 6.2;
-    const y = 1.95 + Math.floor(i / 2) * 2.15;
-    s.addText(name, { x, y, w: 5.9, h: 0.45, fontSize: 23, fontFace: TITLE_FONT, color: PRIMARY, bold: true, margin: 0 });
-    s.addText(job, { x, y: y + 0.45, w: 5.9, h: 0.35, fontSize: 15, fontFace: BODY_FONT, color: ACCENT, bold: true, margin: 0 });
-    s.addText(detail, { x, y: y + 0.85, w: 5.9, h: 1.1, fontSize: 16, fontFace: BODY_FONT, color: MUTED, margin: 0 });
-  });
+  s.addText('Our team’s own library holds everything that has ever been collected. The library on this website is a copy of it, refreshed every night.',
+    { x: M, y: 1.68, w: 11.6, h: 0.6, fontSize: 18, fontFace: BODY_FONT, color: MUTED, margin: 0 });
+
+  // The flow, drawn: four stages, left to right, one arrow between each.
+  // Zotero → our database → the two things built from it → what a visitor sees.
+  const COL = 2.7, GAP = 0.5, TOP = 2.45;
+  const x1 = M, x2 = M + COL + GAP, x3 = M + 2 * (COL + GAP), x4 = M + 3 * (COL + GAP);
+
+  flowBox(s, x1, TOP, COL, 2.0, 'Zotero', 'Our team’s library. Read-only: we never write back to it.', 'FFFFFF', { line: { color: PRIMARY, width: 1.5 } });
+  flowArrow(s, x1 + COL + 0.05, TOP + 0.85);
+
+  flowBox(s, x2, TOP, COL, 2.0, 'Our copy', 'The records, and the pins, dates and edits people make. The only layer that changes by hand.', TINT);
+  flowArrow(s, x2 + COL + 0.05, TOP + 0.85);
+
+  // Two products, stacked: one for exact words, one for meaning.
+  flowBox(s, x3, TOP, COL, 0.95, 'The word list', '6.6 MB, searched on your device.', TINT);
+  flowBox(s, x3, TOP + 1.05, COL, 0.95, 'The placements', '384 numbers per record, searched on our servers.', TINT);
+  flowArrow(s, x3 + COL + 0.05, TOP + 0.85);
+
+  flowBox(s, x4, TOP, COL, 2.0, 'What you see', 'The home page · The archive · Ask AI', 'FFFFFF', { line: { color: PRIMARY, width: 1.5 } });
+
+  s.addText('12,505 items collected in Zotero · 11,429 records kept after duplicates are merged · one person still chooses what appears first.',
+    { x: M, y: 5.05, w: 11.6, h: 0.6, fontSize: 16, fontFace: BODY_FONT, color: MUTED, margin: 0 });
+
+  s.addText('A record that was never filed into a theme folder can still be reached: a curator searches the whole library, copies the record into our store, and places it from there.',
+    { x: M, y: H - 1.15, w: 11.6, h: 0.7, fontSize: 16, fontFace: BODY_FONT, color: PRIMARY, bold: true, margin: 0 });
   slideNumber(s, 5);
 }
 
-// ── 6. A record nobody has filed yet ───────────────────────────────
+// ── 6. What a curator can do ───────────────────────────────────────
 {
   const s = pres.addSlide();
-  slideTitle(s, 'THE MISSING RECORD', 'Found one nobody had organised? Four steps.');
+  slideTitle(s, 'THE CONSOLE', 'What an editor can do, in one screen');
 
-  s.addText('Not every item in Zotero sits in a theme folder — some were never filed. Those were invisible to the whole site, so nobody could curate them.',
-    { x: M, y: 1.72, w: 11.5, h: 0.7, fontSize: 18, fontFace: BODY_FONT, color: MUTED, margin: 0 });
+  s.addText('One page, signed in, where the library is actually shaped. Nothing on it is automatic.',
+    { x: M, y: 1.72, w: 11.5, h: 0.6, fontSize: 18, fontFace: BODY_FONT, color: MUTED, margin: 0 });
 
-  const steps = [
-    ['1', 'Find it', 'Search the whole library from the console — “All of Zotero” reaches every one of the 49,900 items, and “Not categorised yet” lists only the unfiled ones.'],
-    ['2', 'Promote it', 'One button copies the record into our own store: it is now searchable, pinnable, and the AI can draft from it. Zotero is not touched.'],
-    ['3', 'Place it', 'Pin it to a carousel, or leave it for the archive.'],
-    ['4', 'Date it', 'The post date and status decide whether it appears on the home page or only in the archive.'],
+  const jobs = [
+    ['Find any record', 'Search the collection, or the whole library for one that has never been organised.'],
+    ['Place it', 'Pin a record to Editorial Picks, Monthly Highlights, or one of the four themes — the carousel is chosen, not guessed.'],
+    ['Write its card', 'The headline, the impact line, and the “what this record found” note. The draft is written by AI; a person edits it.'],
+    ['Date it', 'The post date decides whether it appears on the home page or only in the archive — so a paper can be posted now, or held.'],
+    ['Ask the AI about it', 'Every card carries an “Ask AI” button that answers from that one record, with its sources named.'],
   ];
-  steps.forEach(([n, head, body], i) => {
-    const y = 2.55 + i * 1.02;
-    s.addText(n, { x: M, y, w: 0.55, h: 0.6, fontSize: 30, fontFace: TITLE_FONT, color: ACCENT, bold: true, margin: 0 });
-    s.addText(head, { x: M + 0.75, y: y + 0.02, w: 2.6, h: 0.5, fontSize: 20, fontFace: BODY_FONT, color: TEXT, bold: true, margin: 0 });
-    s.addText(body, { x: M + 3.45, y: y + 0.05, w: 8.6, h: 0.9, fontSize: 16, fontFace: BODY_FONT, color: MUTED, margin: 0 });
+  jobs.forEach(([head, body], i) => {
+    const y = 2.45 + i * 0.78;
+    s.addText(String(i + 1), { x: M, y, w: 0.5, h: 0.55, fontSize: 28, fontFace: TITLE_FONT, color: ACCENT, bold: true, margin: 0 });
+    s.addText(head, { x: M + 0.65, y: y + 0.02, w: 2.9, h: 0.45, fontSize: 19, fontFace: BODY_FONT, color: TEXT, bold: true, margin: 0 });
+    s.addText(body, { x: M + 3.7, y: y + 0.04, w: 8.35, h: 0.7, fontSize: 15, fontFace: BODY_FONT, color: MUTED, margin: 0 });
   });
 
-  s.addText('A promotion is recorded like any other change: who promoted which record, and when.',
+  s.addText('The “Editor reviewed” tag is earned — an editor has read it. Never on by default.',
     { x: M, y: H - 1.25, w: 11.5, h: 0.6, fontSize: 17, fontFace: BODY_FONT, color: PRIMARY, bold: true, margin: 0 });
   slideNumber(s, 6);
 }
@@ -206,52 +232,7 @@ function slideNumber(s, n) {
   slideNumber(s, 7);
 }
 
-// ── 8. Who decides what you see ────────────────────────────────────
-{
-  const s = pres.addSlide();
-  slideTitle(s, 'THE CURATOR’S JOB', 'Three choices, all human');
-
-  const jobs = [
-    ['Which carousel', 'A record can sit in Editorial Picks, Monthly Highlights, or one of the four themes.'],
-    ['When it is posted', 'Its own date, separate from the day it entered Zotero — so a paper can be posted now or held.'],
-    ['What the card says', 'The headline, the impact line, and the “what this record found” summary, drafted by AI and edited by a person.'],
-  ];
-  jobs.forEach(([head, body], i) => {
-    const y = 2.0 + i * 1.45;
-    s.addText(String(i + 1), { x: M, y, w: 0.55, h: 0.6, fontSize: 30, fontFace: TITLE_FONT, color: ACCENT, bold: true, margin: 0 });
-    s.addText(head, { x: M + 0.75, y: y + 0.02, w: 3.6, h: 0.45, fontSize: 20, fontFace: BODY_FONT, color: TEXT, bold: true, margin: 0 });
-    s.addText(body, { x: M + 4.55, y: y + 0.05, w: 7.5, h: 0.9, fontSize: 16, fontFace: BODY_FONT, color: MUTED, margin: 0 });
-  });
-
-  s.addText('The “Editor reviewed” tag is earned — an editor has read it. Never on by default.',
-    { x: M, y: H - 1.3, w: 11.5, h: 0.6, fontSize: 17, fontFace: BODY_FONT, color: PRIMARY, bold: true, margin: 0 });
-  slideNumber(s, 8);
-}
-
-// ── 9. Getting in ──────────────────────────────────────────────────
-{
-  const s = pres.addSlide();
-  slideTitle(s, 'SIGNING IN', 'Only the team, and only deliberately');
-
-  const facts = [
-    ['Passwords are stored in a slow form', 'A wrong guess costs a thousand times more work than a right one, which is what makes guessing impractical.'],
-    ['Five wrong guesses lock the email', 'For fifteen minutes, then it opens by itself. A person who has forgotten asks for a reset; a script moves on.'],
-    ['A sign-in lasts twelve hours', 'Then the token expires and the console asks again — no session lives on forever.'],
-    ['Roles decide what you may change', 'Curators pin and write, viewers only read, and only an administrator can add or remove a person.'],
-  ];
-  facts.forEach(([head, body], i) => {
-    const x = M + (i % 2) * 6.2;
-    const y = 2.0 + Math.floor(i / 2) * 2.0;
-    s.addText(head, { x, y, w: 5.9, h: 0.5, fontSize: 20, fontFace: TITLE_FONT, color: PRIMARY, bold: true, margin: 0 });
-    s.addText(body, { x, y: y + 0.5, w: 5.9, h: 1.2, fontSize: 16, fontFace: BODY_FONT, color: MUTED, margin: 0 });
-  });
-
-  s.addText('Every sign-in, successful or not, is written to the audit trail — and so is every promotion.',
-    { x: M, y: H - 1.3, w: 11.5, h: 0.6, fontSize: 17, fontFace: BODY_FONT, color: ACCENT, bold: true, margin: 0 });
-  slideNumber(s, 9);
-}
-
-// ── 10. The nightly process ────────────────────────────────────────
+// ── 8. The nightly process ────────────────────────────────────────
 {
   const s = pres.addSlide();
   slideTitle(s, 'OVERNIGHT, UNAIDED', 'Two jobs run while everyone sleeps');
@@ -267,12 +248,12 @@ function slideNumber(s, n) {
     s.addText(body, { x: M + 1.6, y: y + 0.6, w: 10.3, h: 0.9, fontSize: 16, fontFace: BODY_FONT, color: MUTED, margin: 0 });
   });
 
-  s.addText('Two honest footnotes: neither job runs tonight on the order its own code describes — the second is set thirty minutes after the first, though the first reads what the second writes. And a record an editor promoted is folded in when the site is next built, not by the nightly job at all.',
-    { x: M, y: H - 1.5, w: 11.5, h: 0.9, fontSize: 15, fontFace: BODY_FONT, color: ACCENT, margin: 0 });
-  slideNumber(s, 10);
+  s.addText('One honest footnote: the second job is set thirty minutes after the first, though the first reads what the second writes. It is written down and not yet fixed.',
+    { x: M, y: H - 1.35, w: 11.5, h: 0.7, fontSize: 15, fontFace: BODY_FONT, color: ACCENT, margin: 0 });
+  slideNumber(s, 8);
 }
 
-// ── 11. Watching it ────────────────────────────────────────────────
+// ── 9. Watching it ────────────────────────────────────────────────
 {
   const s = pres.addSlide();
   slideTitle(s, 'KEEPING AN EYE ON IT', 'Six checks, and a history');
@@ -295,10 +276,10 @@ function slideNumber(s, n) {
 
   s.addText('“Check & record” keeps every result, so the board answers the question that matters: is this better or worse than last time.',
     { x: M, y: H - 1.3, w: 11.5, h: 0.6, fontSize: 17, fontFace: BODY_FONT, color: PRIMARY, bold: true, margin: 0 });
-  slideNumber(s, 11);
+  slideNumber(s, 9);
 }
 
-// ── 12. Closing ────────────────────────────────────────────────────
+// ── 10. Closing ───────────────────────────────────────────────────
 {
   const s = pres.addSlide();
   s.background = { color: DARK };

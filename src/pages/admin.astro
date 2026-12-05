@@ -82,18 +82,24 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       <!-- Search -->
       <div id="section-search" class="space-y-6">
       <div class="rounded-xl border border-teal-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+        <!-- Scope is stated, not implied. "60 items" meant nothing without knowing
+             which collection the 60 came from, so the number and its scope are one
+             phrase, and the toggle is labelled with what turning it on costs. -->
+        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <p id="search-scope" class="text-sm font-medium text-teal-800 dark:text-teal-300">
+            Searching the synced collection — 11,399 records
+          </p>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">
+            The synced collection is the four theme folders. The rest of Zotero is searchable with “All of Zotero”.
+          </p>
+        </div>
         <div class="flex flex-wrap items-center gap-3">
           <input
             id="q"
             type="search"
-            placeholder="Search Zotero items by title, author, tag or abstract…"
+            placeholder="Search by title, author, tag or abstract…"
             class="min-w-0 flex-1 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-teal-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
           />
-          <button type="button" id="search-all" aria-pressed="false"
-            class="shrink-0 rounded-lg border border-neutral-300 px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:border-copper-300 hover:text-copper-700 dark:border-neutral-600 dark:text-neutral-300">
-            All of Zotero
-          </button>
-          <span id="count" class="text-sm text-neutral-500 dark:text-neutral-400"></span>
           <select id="f-pillar" class="rounded-lg border border-teal-200 bg-white px-3 py-2.5 text-sm text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white">
             <option value="">All themes</option>
             {Object.entries(PILLARS).map(([k, p]) => <option value={k}>{p.name}</option>)}
@@ -101,7 +107,14 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
                  absent from the site — this filter is how a curator finds one. -->
             <option value="__uncategorised">Not categorised yet…</option>
           </select>
+          <button type="button" id="search-all" aria-pressed="false"
+            class="shrink-0 rounded-lg border border-neutral-300 px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:border-copper-300 hover:text-copper-700 dark:border-neutral-600 dark:text-neutral-300">
+            All of Zotero
+          </button>
+          <span id="count" class="text-sm text-neutral-500 dark:text-neutral-400"></span>
         </div>
+        <!-- A remote search takes a moment; a frozen box reads as a dead one. -->
+        <p id="search-status" class="mt-2 hidden text-sm text-copper-700 dark:text-copper-300" role="status" aria-live="polite"></p>
       </div>
 
       <!-- Action bar: bulk, mass-edit, CSV -->
@@ -874,8 +887,33 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     return (pillar ? scored.filter((s) => s.doc.p === pillar) : scored).slice(0, 60);
   }
 
-  function render(results: { doc: any; score: number }[]) {
-    els.count!.textContent = `${results.length} item${results.length === 1 ? '' : 's'}`;
+  /**
+   * The live status line under the search box.
+   *
+   * A remote search takes a moment, and a search box that simply stops updating
+   * reads as a dead one. Whatever is happening — waiting on Zotero, found
+   * something outside the synced collection, could not reach it — is said here.
+   */
+  function searchStatus(msg: string) {
+    const el = document.getElementById('search-status');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle('hidden', !msg);
+  }
+
+  function remoteCount(results: { remote?: boolean }[]) {
+    return results.filter((r) => r.remote).length;
+  }
+
+  function render(results: { doc: any; score: number; remote?: boolean }[]) {
+    // "60 items" was meaningless without knowing which collection. Say both.
+    const uncategorised = els.pillar!.value === '__uncategorised';
+    const scope = uncategorised
+      ? 'not categorised in Zotero'
+      : state.searchAll
+        ? 'all of Zotero (49,900)'
+        : 'the synced collection (11,399)';
+    els.count!.textContent = `${results.length} of ${scope}${remoteCount(results) ? ' · ' + remoteCount(results) + ' not yet categorised' : ''}`;
     els.results!.innerHTML = results
       .map(({ doc, remote }) => {
         const pinned = state.pins.has(doc.i);
@@ -901,14 +939,18 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
           </p>
           ${doc.b ? `<p class="mt-2 line-clamp-2 text-sm text-neutral-600 dark:text-neutral-300">${escapeHtml(doc.b)}</p>` : ''}
           ${pin?.headline ? `<p class="mt-2 rounded bg-copper-100 px-2 py-1 text-xs font-bold text-copper-700 dark:bg-copper-900 dark:text-copper-300">${escapeHtml(pin.headline)}</p>` : ''}
-          <div class="mt-auto grid grid-cols-2 gap-2 pt-3">
-            <button data-pin="${escapeHtml(doc.i)}" data-pillar="${escapeHtml(doc.p || '')}"
-              class="rounded-lg ${pinned ? 'border border-teal-800 text-teal-800' : 'bg-teal-800 text-white'} px-3 py-2 text-sm font-bold transition-colors hover:bg-teal-700 hover:text-white">
-              ${pinned ? 'Unpin' : 'Pin'}
-            </button>
-            <button data-edit="${escapeHtml(doc.i)}" class="rounded-lg border border-neutral-300 px-3 py-2 text-sm font-bold text-neutral-700 hover:border-teal-800 dark:border-neutral-600 dark:text-neutral-300">
-              Edit
-            </button>
+          <div class="mt-auto pt-3">
+            ${remote
+              ? `<p class="rounded-lg border border-dashed border-copper-300 px-3 py-2 text-xs leading-relaxed text-copper-700 dark:border-copper-600 dark:text-copper-300">Not in the synced collection yet, so it cannot be pinned or drafted here. Add it to a theme collection in Zotero and the next nightly sync brings it in.</p>`
+              : `<div class="grid grid-cols-2 gap-2">
+                 <button data-pin="${escapeHtml(doc.i)}" data-pillar="${escapeHtml(doc.p || '')}"
+                   class="rounded-lg ${pinned ? 'border border-teal-800 text-teal-800' : 'bg-teal-800 text-white'} px-3 py-2 text-sm font-bold transition-colors hover:bg-teal-700 hover:text-white">
+                   ${pinned ? 'Unpin' : 'Pin'}
+                 </button>
+                 <button data-edit="${escapeHtml(doc.i)}" class="rounded-lg border border-neutral-300 px-3 py-2 text-sm font-bold text-neutral-700 hover:border-teal-800 dark:border-neutral-600 dark:text-neutral-300">
+                   Edit
+                 </button>
+               </div>`}
           </div>
         </article>`;
       })
@@ -1239,20 +1281,35 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     // "Not categorised yet" is a query against the whole library, not a filter on
     // the local index: by definition those records are not in it.
     if (els.pillar!.value === '__uncategorised') {
-      render(await searchUncategorised(q));
+      searchStatus('Searching all of Zotero for records no theme collection holds\u2026');
+      const unfiled = await searchUncategorised(q);
+      searchStatus(
+        unfiled.length
+          ? unfiled.length + ' found \u2014 none of these are in the synced collection.'
+          : 'No unfiled records match.',
+      );
+      render(unfiled);
       return;
     }
     let results = search(q, els.pillar!.value);
     // With the toggle on, merge hits from the whole Zotero library, minus the ones
     // already listed locally, so a promoted record is not listed twice.
     if (state.searchAll) {
+      let added = 0;
+      searchStatus('Searching all of Zotero \u2014 49,900 records\u2026');
       try {
         const res = await api('/api/zotero/search?q=' + encodeURIComponent(q) + '&limit=25');
         const data = res.ok ? await res.json() : null;
         const have = new Set((state.index.docs as any[]).map((d) => d.i));
         const extra = ((data && data.results) || []).filter((r: any) => !have.has(r.i));
+        added = extra.length;
         results = results.concat(extra.map((r: any) => ({ doc: r, score: -1, remote: true })));
       } catch { /* the local index still answers */ }
+      searchStatus(
+        added
+          ? added + ' more, from outside the synced collection.'
+          : 'Nothing more outside the synced collection.',
+      );
     }
     render(results);
   }
@@ -1266,7 +1323,10 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       return ((data && data.results) || [])
         .filter((r: any) => !have.has(r.i) && (!r.c || !r.c.length))
         .map((r: any) => ({ doc: r, score: -1, remote: true }));
-    } catch { return []; }
+    } catch {
+      searchStatus('Could not reach Zotero. The synced collection is still searchable.');
+      return [];
+    }
   }
 
   let debounce: number;
@@ -1346,9 +1406,17 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       searchAllBtn.addEventListener('click', () => {
         state.searchAll = !state.searchAll;
         searchAllBtn.setAttribute('aria-pressed', String(state.searchAll));
+        searchAllBtn.textContent = state.searchAll ? 'Searching all of Zotero' : 'All of Zotero';
         searchAllBtn.classList.toggle('border-copper-300', state.searchAll);
         searchAllBtn.classList.toggle('text-copper-700', state.searchAll);
         searchAllBtn.classList.toggle('bg-copper-50', state.searchAll);
+        searchAllBtn.classList.toggle('border-neutral-300', !state.searchAll);
+        const scope = document.getElementById('search-scope');
+        if (scope) {
+          scope.textContent = state.searchAll
+            ? 'Searching all of Zotero — 49,900 records'
+            : 'Searching the synced collection — 11,399 records';
+        }
         run();
       });
     }

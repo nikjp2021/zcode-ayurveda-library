@@ -315,7 +315,32 @@ verify a deploy by checking the live bundle hash rather than reading wrangler's
 “Deployment complete”. Also note the project has **no Git integration**
 (`source: undefined`) — pushing to GitHub does not deploy, so a green push proves
 nothing about what is live.
-## 20. A grid item overflows its track without `min-w-0`
+## 21. A binding PATCH that round-trips `deployment_configs` clears every secret
+
+The project was configured through one PATCH that read `deployment_configs` from the
+API and wrote it back, `env_vars` included. GET **deliberately omits secret values**
+— secret vars are write-only, so the API returns `{ "NVIDIA_API_KEY": { "type":
+"secret_text" } }` with no value. Writing that object back wrote each name with an
+*empty* value: the names stayed, the values were cleared, and `/api/status` reported
+Zilliz, NVIDIA and — with them — semantic search and Ask AI as **"secrets not set"**.
+The stack went 6/6 to 4/6 on a deploy that reported success.
+
+Two further traps stacked on top of it:
+
+- **A secret change does not take effect until a redeploy.** The values were written
+  correctly and the board still read 4/6, because env vars are baked into a
+  deployment. Always redeploy after a secret or binding change, then re-check.
+- **A regex that truncates a key corrupts it silently.** The Zilliz key is 104 hex
+  characters; matching `[0-9a-f]{64}` produced a 64-character value that Zilliz
+  answers 401 to. The output is a plausible-looking key and an authentication
+  failure that reads as a stale credential, not a parsing bug.
+
+**What to do:** `node scripts/restore-pages-secrets.mjs` re-sets all six from the
+files in 05-credentials.md and preserves the bindings, then
+`npx wrangler pages deploy dist`. `scripts/attach-analytics-binding.mjs` now refuses
+to write `env_vars` at all — adding a binding must never be able to unset a
+credential, and the two are not separable in one PATCH.
+## 22. A grid item overflows its track without `min-w-0`
 
 **Symptom:** the page scrolls sideways, and cards or panels sit offscreen to the
 right. On a full-width window it is invisible; in a narrow pane it is unusable.

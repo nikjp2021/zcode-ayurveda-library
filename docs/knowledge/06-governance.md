@@ -91,6 +91,38 @@ repo runs on Windows.
 The last row is the one that was missing, and the one that mattered: nothing
 recorded the live state, so nothing could notice when the live state changed.
 
+## The flights are runnable, and they can fail
+
+Both were checked by running them, not by reading them.
+
+**Preflight** (`npm run preflight`) — 14 checks, and it found two things worth
+having found: the 6.6 MB generated index riding along inside `dist/` on every
+deploy, and the pending-judgement backlog. Its newest check,
+`live: deployment status`, asks the deployment itself rather than the local
+credential files — the distinction that mattered when the Pages secrets were
+wiped and every local check stayed green while Ask AI was down.
+
+**Postflight** (`npm run postflight`) — it was *interactive only*, so every
+unattended run blocked on `read` and never finished; and it had no live check of
+any kind, so it recorded success over a broken site. Now, when nothing is typed
+into it, it derives the entry from git, checks the deployment, and refuses to
+report success when a service is down.
+
+Proved in both directions rather than assumed:
+
+```
+unhealthy deployment → the site reports a service down
+                          zilliz = secrets not set
+                          generation = secret not set
+                        The deployment is not healthy — see above.    exit 1
+
+healthy deployment   → all services report ok                        exit 0
+```
+
+One caveat found while proving it: the check first grepped for `"ok":true`, which
+matches *any* healthy service on a board with two down — a guard that reports
+green is worse than no guard. It now fails on the top-level flag, which the
+endpoint sets to `okCount === checked`.
 ## The rule that keeps this true
 
 > If a commit changes a service identifier, a deploy step, or a credential

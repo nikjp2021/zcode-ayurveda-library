@@ -20,7 +20,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORKSPACE = path.resolve(ROOT, '../..');
-const SITE = 'https://goal-ayurveda-library.pages.dev';
+// Overridable so the check can be proved against a site that reports unhealthy
+// without touching the real one — a guard that has never failed is not a guard.
+const SITE = process.env.GOAL_SITE || 'https://goal-ayurveda-library.pages.dev';
 
 const PASS = 'PASS';
 const WARN = 'WARN';
@@ -157,6 +159,32 @@ async function checkLiveEndpoint(label, url, kind, expected) {
   }
 }
 
+/**
+ * The deployment's own view of itself.
+ *
+ * Every other check here probes a service with a credential held in this
+ * workspace. That is the wrong credential for the question "can the site do its
+ * job", and it is why a wiped Pages secret went unnoticed for a whole session:
+ * the preflight read 6/6 from the local Zilliz key while /api/status answered
+ * 4/6 with "secrets not set" and Ask AI was down.
+ *
+ * /api/status runs inside the Worker and can only see the Worker's bindings and
+ * secrets. If it says a service is unconfigured, the deployment is broken no
+ * matter how healthy the local credential files are.
+ */
+async function checkDeployStatus() {
+  const res = await fetch(`${SITE}/api/status`, { cache: 'no-store' });
+  if (res.status !== 200) throw new Error(`/api/status returned HTTP ${res.status}`);
+  const body = await res.json();
+  if (!body.ok) throw new Error(body.error || 'the deployment reports itself unhealthy');
+  const entries = Object.entries(body.checks || body.results || {});
+  const notOk = entries.filter(([, v]) => v && (v.ok === false || v.status === 'fail'));
+  if (notOk.length) {
+    const names = notOk.map(([k, v]) => `${k}=${v.status || v.value || 'not ok'}`).join(', ');
+    throw new Error(`${notOk.length} check(s) not ok: ${names}`);
+  }
+  record('live: deployment status', PASS, `${entries.length} service check(s) report ok from inside the Worker`);
+}
 async function checkZilliz() {
   const { zillizConfig } = await import('./zilliz-credentials.mjs');
   const { apiKey, host, collection } = zillizConfig();
@@ -271,6 +299,12 @@ async function main() {
 
   await attempt('live: Pages production branch', checkPagesProductionBranch,
     'Set the Pages production branch to master, or check out the production branch.');
+  // First, and independently: what the deployment says about itself. If a Pages
+  // secret is missing this fails even though every local credential file is fine,
+  // which is exactly the failure the old ordering hid.
+  await attempt('live: deployment status', checkDeployStatus,
+    'A Pages secret or binding is missing: run node scripts/restore-pages-secrets.mjs, deploy, then re-check.');
+
   await attempt('live: Zilliz', checkZilliz,
     'See docs/knowledge/05-credentials.md — the credential file is Zlliz-Vector.env (two Ls, no I).');
   await attempt('live: D1', checkD1,

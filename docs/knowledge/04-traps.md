@@ -365,6 +365,28 @@ would be a lie the reader cannot detect.
 **How to catch it:** point a stub at the page and delay `/api/search-index` to a
 few seconds, then click at one second. A local stub that answers instantly hides
 this class of bug completely, which is why it shipped.
+## 25. A panel nested inside a hidden panel is 0x0, and every class check says fine
+
+The Carousel counts panel was written inside `#panel-users`, which is `display:none`
+for non-admins. `showSection('settings')` removed `hidden` from the settings panel
+correctly — and its parent was still `display:none`, so the panel measured 0x0 and
+rendered nothing. Six inputs existed in the DOM; none of them were on screen. It was
+reported three times as "empty" and "fixed" twice, because every check asked
+`classList.contains('hidden')` on the panel itself and got the right answer to the
+wrong question.
+
+**A class test is not a visibility test.** What settles it:
+
+- `getBoundingClientRect()` — a 0x0 rect is a panel that renders nothing.
+- the **ancestor chain** — walk up and print each ancestor's `display` and height.
+- `document.elementFromPoint()` at the panel's centre — is the panel the topmost
+  element there, or is something covering it?
+
+**The static guard:** `scripts/check-panels.mjs` parses the built HTML and fails if
+any `panel-` id opens inside another `panel-` id. It runs in `build:all` and in the
+pre-commit hook, and it is the cheap version of the browser measurement — a panel
+nested in a hidden panel can never be shown, so it is a structural error rather than
+a styling one. Verified against the original defect before being trusted.
 ## 24. A grid item overflows its track without `min-w-0`
 
 **Symptom:** the page scrolls sideways, and cards or panels sit offscreen to the

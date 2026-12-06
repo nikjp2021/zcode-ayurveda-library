@@ -425,6 +425,8 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
   }
 
   const state = {
+    // The section on screen, so a boot-time showSection cannot undo the person's choice.
+    section: 'search',
     token: localStorage.getItem('goal-admin-token') || '',
     me: null as { email: string; name: string; role: 'admin' | 'curator' | 'viewer' } | null,
     index: null as any,
@@ -566,7 +568,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     document.querySelectorAll('[data-section="users"]').forEach((b) =>
       b.classList.toggle('hidden', state.me.role !== 'admin'),
     );
-    showSection('search');
+    showSection(state.section);
     if (state.me.role !== 'curator' && state.me.role !== 'admin') {
       els.save.disabled = true;
       els.save.title = 'Your role is read-only';
@@ -589,6 +591,10 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
   }
 
   function showSection(name: string) {
+    // Remember the choice. A click that arrives while the console is still booting
+    // must survive the boot: enterWorkspace() re-runs showSection, and without this
+    // it would quietly return the person to search and hide what they opened.
+    state.section = name;
     const isSearch = name === 'search';
     els.sectionSearch?.classList.toggle('hidden', !isSearch);
     els.panelUsers?.classList.toggle('hidden', !(name === 'users' && state.me?.role === 'admin'));

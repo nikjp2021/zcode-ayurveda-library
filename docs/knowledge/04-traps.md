@@ -387,7 +387,30 @@ any `panel-` id opens inside another `panel-` id. It runs in `build:all` and in 
 pre-commit hook, and it is the cheap version of the browser measurement — a panel
 nested in a hidden panel can never be shown, so it is a structural error rather than
 a styling one. Verified against the original defect before being trusted.
-## 24. A grid item overflows its track without `min-w-0`
+## 26. `process.env` does not exist in a Worker, and the deploy says so quietly
+
+A CORS fix added `process.env.SITE_ORIGIN` to a Pages Function. workerd has no
+`process`, so the reference threw `ReferenceError: process is not defined` at module
+scope — which takes the **whole Function** down. The deploy did not fail cleanly; it
+printed `Failed to publish your Function` at the end of an otherwise green run and
+left the previous version serving.
+
+So the change looked *ignored* rather than broken: CORS still answered `*` after a
+successful deploy, and the only way to tell was reading the whole output instead of
+the summary line.
+
+Two rules from it. In a Worker, configuration comes from the request, the binding,
+or a value set on `globalThis` — never `process.env`. And when a change appears to
+have no effect, check that the Functions bundle published at all before debugging
+the code.
+
+## 27. An audit can fail on its own footprints
+
+A security audit that fires 121 requests at a rate-limited route and then asks the
+same route for a normal answer gets a 429 for its trouble and reports the site as
+broken. That is the audit's own doing. The real-question probe now treats a 429 as a
+skip and says so, rather than failing or passing quietly.
+## 28. A grid item overflows its track without `min-w-0`
 
 **Symptom:** the page scrolls sideways, and cards or panels sit offscreen to the
 right. On a full-width window it is invisible; in a narrow pane it is unusable.

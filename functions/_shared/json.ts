@@ -39,11 +39,29 @@ export function json(body: unknown, status = 200, extraHeaders: Record<string, s
   });
 }
 
+/**
+ * The origin this API serves, and the one CORS will trust. Override it for a
+ * test by setting it on globalThis before the module loads.
+ *
+ * No `process.env`: workerd has no `process`, so referencing one throws
+ * "ReferenceError: process is not defined" at module scope — which takes the whole
+ * Function down and leaves the previous version serving, so the change looks
+ * ignored rather than broken. That is exactly how a CORS fix sat unpublished for
+ * one deploy before the deploy output said so.
+ */
+const SITE_ORIGIN = ((globalThis as { SITE_ORIGIN?: string }).SITE_ORIGIN) as string
+  || 'https://goal-ayurveda-library.pages.dev';
+
 export function preflight(): Response {
   return new Response(null, {
     status: 204,
     headers: {
-      'Access-Control-Allow-Origin': '*',
+      // Our own origin only. A wildcard here meant any site could call these
+      // routes from a visitor's browser, which is how an attacker's page reads a
+      // response it should not have; the routes are all called by this site's own
+      // pages. Set SITE_ORIGIN to move it, and note the preflight cache above:
+      // browsers keep this answer for a day, so a change takes effect on the next.
+      'Access-Control-Allow-Origin': SITE_ORIGIN,
       'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Access-Control-Max-Age': '86400',

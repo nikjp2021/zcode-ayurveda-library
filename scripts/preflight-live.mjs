@@ -302,6 +302,22 @@ async function main() {
   // First, and independently: what the deployment says about itself. If a Pages
   // secret is missing this fails even though every local credential file is fine,
   // which is exactly the failure the old ordering hid.
+  // After the deployment says it is healthy, prove the controls that healthy
+  // implies. A green board with a wildcard CORS, or a credential in the client
+  // bundle, is not a protected site — and this is the check that says so.
+  if (process.env.GOAL_SKIP_AUDIT !== '1') {
+    await attempt(
+      'security: injection, auth, CORS, rate limits',
+      async () => {
+        const { execFileSync } = await import('node:child_process');
+        execFileSync(process.execPath, [path.join(ROOT, 'scripts/security-audit.mjs')], {
+          stdio: 'inherit', env: { ...process.env, GOAL_SITE: SITE },
+        });
+      },
+      'Run npm run security:audit and fix the failing check before deploying.',
+    );
+  }
+
   await attempt('live: deployment status', checkDeployStatus,
     'A Pages secret or binding is missing: run node scripts/restore-pages-secrets.mjs, deploy, then re-check.');
 

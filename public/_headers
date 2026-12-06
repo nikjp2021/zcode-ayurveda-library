@@ -12,7 +12,10 @@
 
 /api/*
   Cache-Control: no-store
-  Access-Control-Allow-Origin: *
+  # Same-origin only. A wildcard here meant any site could call the API from a
+  # visitor's browser, which is how an attacker's page reads a response it should
+  # not have. Every route on this API is called by this site's own pages.
+  Access-Control-Allow-Origin: https://goal-ayurveda-library.pages.dev
   Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS
   Access-Control-Allow-Headers: Content-Type, Authorization
 /*.html

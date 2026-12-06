@@ -130,13 +130,23 @@ async function main() {
     console.log(`also published as ${stableKey}`);
   }
 
-  // Keep the deploy lean: only the inline meta and the docs for local scripts.
-  for (const file of ['search-index.json', 'search-docs.json']) {
-    const full = path.join(ROOT, 'dist', 'data', file);
+  // Keep the deploy lean: the big index is served from R2 by /api/search-index,
+  // so shipping it with the page put 6.6 MB on every deploy for no reader.
+  //
+  // Trim it in BOTH places. dist/data is what gets uploaded, and public/data is
+  // what the next `astro build` copies back into dist/data — trimming only the
+  // dist copy let the file reappear on the following build, which is exactly what
+  // the preflight caught.
+  const trims = [
+    path.join(ROOT, 'dist', 'data', 'search-index.json'),
+    path.join(ROOT, 'dist', 'data', 'search-docs.json'),
+    path.join(ROOT, 'public', 'data', 'search-docs.json'),
+  ];
+  for (const full of trims) {
     if (!existsSync(full)) continue;
     const mb = (statSync(full).size / 1024 / 1024).toFixed(2);
     unlinkSync(full);
-    console.log(`removed dist/data/${file} from the deploy (${mb} MB)`);
+    console.log(`removed ${full.replace(ROOT, '')} from the deploy (${mb} MB)`);
   }
 }
 

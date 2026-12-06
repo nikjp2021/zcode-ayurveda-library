@@ -340,7 +340,32 @@ files in 05-credentials.md and preserves the bindings, then
 `npx wrangler pages deploy dist`. `scripts/attach-analytics-binding.mjs` now refuses
 to write `env_vars` at all — adding a binding must never be able to unset a
 credential, and the two are not separable in one PATCH.
-## 22. A grid item overflows its track without `min-w-0`
+## 23. A console wired after a 6.6 MB download is dead until it lands
+
+`init()` fetched `/api/search-index` first and wired every listener *after* it
+resolved. On a live connection that download is seconds, so for those seconds
+Sign in did nothing at all — no validation message, no "Signing in…", no error —
+and the Carousel counts tab opened an empty panel. It reads as a broken console,
+and nothing on screen says it is loading. Reported 2026-12-06 as "empty, doesn’t
+work on live"; it worked fine against a local stub, which is the only reason it
+survived that long.
+
+**The cause is ordering, not the code.** Nothing in the wiring needs the index —
+the handlers need `state.index` only when they *run*, and by then it is either
+there or the run says it is not. So `wireUi()` runs first, `loadCuration()` and
+`restoreSession()` follow (both small), and `hydrateIndex()` takes the big
+download last, in the open.
+
+Two things the fix needed beyond reordering: `search()` returns an empty list with
+no throw while `state.index` is null, and `render()` says **"Loading the record
+index…"** instead of "0 of the synced collection" — zero results *before* anything
+loaded is indistinguishable from zero results *after* searching, and the second
+would be a lie the reader cannot detect.
+
+**How to catch it:** point a stub at the page and delay `/api/search-index` to a
+few seconds, then click at one second. A local stub that answers instantly hides
+this class of bug completely, which is why it shipped.
+## 24. A grid item overflows its track without `min-w-0`
 
 **Symptom:** the page scrolls sideways, and cards or panels sit offscreen to the
 right. On a full-width window it is invisible; in a narrow pane it is unusable.

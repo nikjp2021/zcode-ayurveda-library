@@ -963,6 +963,12 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
    * that was deliberately left out of the deploy.
    */
   function search(query: string, pillar: string) {
+    // Before the index arrives there is nothing to score. Say so rather than
+    // throwing on a null, because the console is live from the first second now.
+    if (!state.index) {
+      els.count!.textContent = 'Loading the record index…';
+      return [];
+    }
     const docs = state.index.docs as any[];
     const terms = tokenize(query);
 
@@ -1010,6 +1016,14 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
   }
 
   function render(results: { doc: any; score: number; remote?: boolean }[]) {
+    // Before the index lands there are zero results because nothing has loaded,
+    // not because nothing matched — and "0 of the synced collection" says the
+    // second, which is a lie the reader has no way to detect.
+    if (!state.index) {
+      els.results!.innerHTML = '';
+      els.count!.textContent = 'Loading the record index\u2026';
+      return;
+    }
     // "60 items" was meaningless without knowing which collection. Say both.
     const uncategorised = els.pillar!.value === '__uncategorised';
     const scope = uncategorised
@@ -1493,18 +1507,8 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
 
   let debounce: number;
   // ── init ────────────────────────────────────────────────────────
-  async function init() {
-    // The record index is served from R2 by /api/search-index.
-    try {
-      const res = await fetch('/api/search-index', { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      state.index = await res.json();
-    } catch (err) {
-      els.count!.textContent = 'Record index unavailable: ' + (err as Error).message;
-      return;
-    }
-    await loadCuration();
-
+  /** Every listener on the console, in one place, wired before any fetch. */
+  function wireUi() {
     els.unlock!.addEventListener('click', signIn);
     // Enter submits from either field, the way every other form on the web
     // behaves — only the password box did, which looks like the form is stuck.
@@ -1530,19 +1534,6 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     }
     els.signout!.addEventListener('click', signOut);
 
-    // A token from a previous visit is only honoured if the server still trusts it.
-    if (await restoreSession()) {
-      enterWorkspace();
-      // The archive links here as /admin/?key=ZZZ so an editor can act on the
-      // record they were just looking at. Open its editor directly.
-      const openKey = new URLSearchParams(location.search).get("key");
-      if (openKey) {
-        state.selected.clear();
-        state.selected.add(openKey);
-        openEditor(openKey);
-        syncSelection();
-      }
-    }
 
     document.querySelectorAll('.section-tab').forEach((b) =>
       b.addEventListener('click', () => showSection(b.getAttribute('data-section')!))
@@ -1743,6 +1734,51 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
       reader.onload = () => applyCsv(String(reader.result));
       reader.readAsText(file);
     });
+  }
+
+  /**
+   * The record index, fetched last and in the open.
+   *
+   * 6.6 MB from R2, which on a live connection is seconds. Everything above works
+   * without it, so it happens after signing in rather than blocking it — and the
+   * search says what it is waiting for, because a console that looks frozen for
+   * three seconds reads as a console that is broken.
+   */
+  async function hydrateIndex() {
+    if (state.index) return;
+    if (state.me) searchStatus('Loading the record index — 6.6 MB, one moment…');
+    try {
+      const res = await fetch('/api/search-index', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      state.index = await res.json();
+      searchStatus('');
+      drawSettings();
+      run();
+    } catch (err) {
+      searchStatus('');
+      els.count!.textContent = 'Record index unavailable: ' + (err as Error).message;
+    }
+  }
+
+  async function init() {
+    wireUi();
+    await loadCuration();
+
+    // A token from a previous visit is only honoured if the server still trusts it.
+    if (await restoreSession()) {
+      enterWorkspace();
+      // The archive links here as /admin/?key=ZZZ so an editor can act on the
+      // record they were just looking at. Open its editor directly.
+      const openKey = new URLSearchParams(location.search).get('key');
+      if (openKey) {
+        state.selected.clear();
+        state.selected.add(openKey);
+        openEditor(openKey);
+        syncSelection();
+      }
+    }
+
+    await hydrateIndex();
   }
 
   if (document.readyState === 'loading') {

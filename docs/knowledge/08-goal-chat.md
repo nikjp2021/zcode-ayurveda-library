@@ -64,32 +64,64 @@ button sends its key precisely so this does not happen.
 
 ## 3. Neighbours — how the six are chosen
 
+**Two things decide them, and the second was added after the curator's feedback.**
+
+**(a) What is embedded.** When a card's ASK AI button sends a key, the neighbour
+query is built from the **record's own text** — title, authors, journal, abstract —
+not from the visitor's question. "Tell me about <title>" is the title in the
+visitor's words; the record's own fields are the title in the authors' words, and
+they live in the same embedding space. Measured on the live semantic endpoint
+before the change:
+
 ```
-const RETRIEVE_TOP_K = 6;
-
-const [pinned, neighbours] = await Promise.all([
-  pinnedKey ? store.getByKey([pinnedKey]) : Promise.resolve([]),
-  store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK)),
-]);
-const matches = [...pinned, ...neighbours.filter((m) => m.id !== pinnedKey)]
-  .slice(0, RETRIEVE_TOP_K + 1);
+vrischika visha — question: 0.68 "a review of the book Arbuda chikitsa…"
+                record text: 0.834 the record, then
+                              0.770 "Comprehensive Ayurvedic Management of a
+                                    Post-Scorpion Envenomation"
+                              0.753 "Management of scorpion bite through
+                                    Ayurveda"
+Matanaga Lila  — question: 0.67 "Sindhu Prakrit…"
+                record text: 0.629 "Hastyayurveda — a complete treatise
+                              on elephants"
 ```
 
-- **Top 6** by cosine similarity, over the whole collection in one query.
-- **The pinned record is fetched separately and prepended** — it is `[1]` no
-  matter what its similarity would have been, and it displaces the lowest-ranked
-  neighbour rather than displacing none.
-- **Deduplication happens in memory, not in the store's filter.** The filter
-  field differs per store (`zkey` on Zilliz, the bare id on Vectorize), and one
-  duplicate row is cheaper than getting that wrong — a real bug class, recorded
-  in the code rather than fixed by trial.
-- **`maxTopK` is honoured**: `Math.min(6, store.maxTopK)`, so the Vectorize
-  fail-over (cap 20) and Zilliz (cap 16384) both work.
-- With no pin, all six slots are neighbours. With a pin it is **one record plus six
-neighbours — seven sources**, because the slice is `RETRIEVE_TOP_K + 1`. Verified
-against the live endpoint: a pinned question returned 7 sources, an unpinned one 6.
+With no key, the question is embedded, exactly as before.
 
----
+**(b) A relevance floor.** Cosine neighbours below `NEIGHBOUR_FLOOR` (0.68) are
+dropped and counted, and the response reports how many were dropped. A reader
+shown five unrelated papers with no explanation is worse off than one told
+"nothing else was close".
+
+```
+const above = deduped.filter((m) => m.score >= NEIGHBOUR_FLOOR);
+const belowFloor = deduped.length - above.length;
+const neighbours = above.slice(0, RETRIEVE_TOP_K);
+const matches = [...pinned, ...neighbours].slice(0, RETRIEVE_TOP_K + 1);
+```
+
+**The pinned record is never floored** — a card's ASK AI button means the reader
+asked about that record, so it is `[1]` whatever anything else scores.
+
+### What this fixed, measured on the curator's four cases
+
+| case | before | after |
+|---|---|---|
+| `#3` Susruta | one pinned record, generic neighbours | `[1]` the record, then **0.793 "Susruta, the pioneer urologist of antiquity"**, 0.788 "Susruta and Ancient Indian Neurosurgery", 0.770 "The surgical achievements of ancient India: Sushruta" — the eminence family, `belowFloor = 0` |
+| `#4` vrischika visha | neighbours were "a review of the book Arbuda chikitsa…" and other **chikitsa** reviews — the curator's exact complaint | `[1]` the record, then 0.793 "Post-Scorpion Envenomation", 0.774 "Ayurvedic approaches to scorpion stings", 0.768 "Management of scorpion bite through Ayurveda" |
+| `#1` Fountain of Youth | 5 junk neighbours at 0.52 ("Ushapaana", "wellness tourism") | `[1]` only, `belowFloor = 5`, and the answer says it is a citation-only record |
+| `#2` Matanaga Lila | 5 junk neighbours at 0.58 | `[1]` only, `belowFloor = 5` — **not fixed**, see below |
+
+### The one case cosine cannot fix, and why
+
+For `#2`, the genuinely relevant record ("Hastyayurveda — a complete treatise on
+elephants") scores **0.629**, while the junk ("Vata dosha infographic") scores
+**0.624**. No floor separates those two numbers. The signal that separates them
+is the **word "elephant" in the title**, which is a keyword fact, not a meaning
+fact — exactly the curator's point: *"Elephant care can be found by title"*.
+
+The floor is therefore left at 0.68, which keeps `#4` and `#3` clean and drops the
+junk in `#1`/`#2`, and the keyword path is the acknowledged next piece rather than
+a number tuned until the symptoms go away.
 
 ## 4. What is sent to the model
 
@@ -206,7 +238,9 @@ a long conversation cannot crowd the records out of the window.
 | `key` malformed | **ignored**, not an error — the question proceeds unpinned | gate 7 |
 | nothing retrieved | `ok:false` *No records in the collection match this question.* with `sources: []` | retrieval |
 | a record trips the injection screen | **withheld** from the model, counted, and reported in `withheld`; if all six trip, `ok:false` *could not be cited safely* | screen |
-| abstract missing | record is title-and-citation only; still cited, still listed | digest |
+| abstract missing | `abstractKind: 'none'`, `noAbstract: true`, and the digest states *[no abstract is held for this record in the collection — only its citation is available]*. Still `[n]`, still cited, still listed. Rarer than it sounds: a 240-char **fragment** counts as an abstract, so `'none'` means neither full nor fragment | digest |
+| no close neighbours | `[1]` only, `belowFloor` counts what was dropped, and the panel says *the only record in the collection on the subject — nothing else sits close enough* rather than *no articles found* | floor |
+| neighbours were related but far | `belowFloor > 0`; the panel says how many were held back, and the heading reads *Records used (n) · n not shown* | floor |
 | abstract is a 240-char fragment | `grounded: 'fragment'` in the response; the model is not told it has a full paper | digest |
 | model returns reasoning | one pinned retry at temperature 0; if it recurs the answer is shown anyway and the reader sees it | `complete()` |
 | generation fails (network, 5xx, timeout) | `ok:false` **with sources**, error names the failure | catch |

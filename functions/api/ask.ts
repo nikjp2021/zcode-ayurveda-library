@@ -32,6 +32,16 @@ const RETRIEVE_TOP_K = 6;
 // Zilliz allows 64KB per record; abstracts run 2-6KB. 4,000 leaves room for the
 // rest of the prompt and a two-paragraph answer.
 const MAX_ABSTRACT_CHARS = 4000;
+/**
+ * A cosine neighbour below this is not a neighbour.
+ *
+ * Measured on the curator's four cases: the useful records land 0.75–0.83 and
+ * the padding lands 0.52–0.65. A floor at 0.68 keeps the first family and drops
+ * the second, and the dropped count is reported rather than hidden — a reader
+ * shown five unrelated papers with no explanation is worse off than one told
+ * "nothing else was close".
+ */
+const NEIGHBOUR_FLOOR = 0.68;
 
 interface AskBody {
   question?: string;
@@ -67,7 +77,9 @@ function buildUserPrompt(question: string, records: { title: string; authors: st
   const digest = records
     .map(
       (r, i) =>
-        `[${i + 1}] ${r.title} — ${r.authors}${r.year ? ` (${r.year})` : ''}${r.journal ? `, ${r.journal}` : ''}\n${r.abstract}`,
+        // An absent abstract is stated in the digest. A record the model is told
+        // nothing about is one it will either invent around or answer thinly.
+        `[${i + 1}] ${r.title} — ${r.authors}${r.year ? ` (${r.year})` : ''}${r.journal ? `, ${r.journal}` : ''}\n${r.abstract || '[no abstract is held for this record in the collection — only its citation is available]'}`,
     )
     .join('\n\n');
 
@@ -121,25 +133,58 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // here so the store's filter expression can never be handed a breakout.
     const pinnedKey = typeof body?.key === 'string' && isValidZoteroKey(body.key) ? body.key : null;
 
-    // 1. Embed — the same model that seeded the index.
-    const { vectors } = await embed(env, [question]);
+    // 1. The record a card was clicked on, fetched first because everything
+    //    else depends on it.
+    const store = vectorStore(env);
+    const pinned = pinnedKey ? await store.getByKey([pinnedKey]) : [];
+
+    // 2. Embed — and WHAT is embedded is the fix for the curator's four cases.
+    //    A card's ASK AI button asks "tell me about <title>", which is the title
+    //    in the visitor's words. The record's own title, authors, journal and
+    //    abstract are the title in the authors' words, and they live in the same
+    //    embedding space. Retrieving on the record's text finds its subject
+    //    family; retrieving on the question finds whatever the question's
+    //    phrasing happens to sit near.
+    const pinnedMeta = pinned.length ? (pinned[0].metadata || {}) : {};
+    const recordText = pinned.length
+      ? [
+          String(pinnedMeta.t || ''),
+          String(pinnedMeta.a || ''),
+          String(pinnedMeta.j || ''),
+          // The full abstract when the store holds one, the fragment otherwise.
+          String(pinnedMeta.abstract || pinnedMeta.b || ''),
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : '';
+    const neighbourQuery = pinned.length && recordText ? recordText : question;
+    const { vectors } = await embed(env, [neighbourQuery]);
     const vector = vectors[0];
 
-    // 2. Retrieve, with the pinned record first.
-    const store = vectorStore(env);
-    const [pinned, neighbours] = await Promise.all([
-      pinnedKey ? store.getByKey([pinnedKey]) : Promise.resolve([]),
-      store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK)),
-    ]);
+    // 3. Retrieve the neighbours, then apply the relevance floor to them. The
+    //    pinned record is never floored: a card's ASK AI button means the reader
+    //    asked about that record, so it is [1] whatever anything else scores.
+    const raw = await store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK));
     // The pinned record is de-duplicated out of the neighbours rather than
     // filtered server-side: the filter field name differs per store (`zkey` on
     // Zilliz, the bare id on Vectorize), and one duplicate row is cheaper than
     // getting that wrong.
-    const matches = [...pinned, ...neighbours.filter((m) => m.id !== pinnedKey)].slice(0, RETRIEVE_TOP_K + 1);
+    const deduped = raw.filter((m) => m.id !== pinnedKey);
+    const above = deduped.filter((m) => m.score >= NEIGHBOUR_FLOOR);
+    const belowFloor = deduped.length - above.length;
+    const neighbours = above.slice(0, RETRIEVE_TOP_K);
+    const matches = [...pinned, ...neighbours].slice(0, RETRIEVE_TOP_K + 1);
     if (!matches.length) {
       // A withheld record is stated, not hidden: the answer names the records it
       // used and the number it refused to use.
-      return json({ ok: false, error: 'No records in the collection match this question.', sources: [] });
+      // The floor also produces this shape when a record is pinned but has no
+      // close neighbours — which is information, not a failure, and the message
+      // says so rather than "no records match".
+      const message = pinned.length
+        ? 'That record has no close neighbours in the collection — nothing else sits within ' +
+          NEIGHBOUR_FLOOR + ' of its subject. The record itself is below.'
+        : 'No records in the collection match this question.';
+      return json({ ok: false, error: message, sources: [], belowFloor });
     }
 
     const sources = matches.map((m) => ({
@@ -185,7 +230,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         abstract: hasFull
           ? full.slice(0, MAX_ABSTRACT_CHARS)
           : fragment.slice(0, MAX_ABSTRACT_CHARS),
-        abstractKind: hasFull ? 'full' : 'fragment',
+        // 'none' is a real state, not a failure: a record with no abstract in the
+        // collection still has a title, a citation, and neighbours. It is reported
+        // so the panel can say so, and the digest says so so the model is not left
+        // to guess or to go thin.
+        abstractKind: full ? 'full' : fragment ? 'fragment' : 'none',
+        noAbstract: !full && !fragment,
       };
     });
 
@@ -204,6 +254,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         ok: true,
         question,
         answer,
+        // Neighbours dropped for being too far away, and records with no abstract,
+        // so the answer is honest about what it was allowed to cite.
+        belowFloor,
+        noAbstract: records.some((r) => r.noAbstract),
         // How many retrieved records were withheld from the model as unsafe, so
         // the answer is honest about what it was allowed to cite.
         withheld,
@@ -222,6 +276,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         ok: false,
         question,
         error: `The answer service is unavailable (${(err as Error).message}). The matched records are below.`,
+        belowFloor,
+        noAbstract: records.some((r) => r.noAbstract),
         withheld,
         sources: safe.map((s, i) => ({ ...s, cited: i + 1, title: records[i].title, grounded: records[i].abstractKind })),
       });

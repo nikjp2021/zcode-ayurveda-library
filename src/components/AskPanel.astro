@@ -151,14 +151,14 @@ const SUGGESTIONS = [
       if (data.ok) {
         status.textContent = '';
         answer.innerHTML = `<p class="whitespace-pre-wrap rounded-lg bg-cream p-4 text-ink dark:bg-neutral-900 dark:text-white">${linkify(formatMarkdown(data.answer))}</p>`;
-        renderSources(data.sources || []);
+        renderSources(data.sources || [], data);
         history.push({ question: q, answer: data.answer });
         if (history.length > 4) history.shift();
       } else {
         // A generation failure still returns the matched records, so say what
         // happened and show them rather than leaving a blank panel.
         status.textContent = data.error || 'Something went wrong.';
-        renderSources(data.sources || []);
+        renderSources(data.sources || [], data);
       }
     } catch (err) {
       status.textContent = 'Could not reach the answer service: ' + err.message;
@@ -197,13 +197,37 @@ const SUGGESTIONS = [
     if (stageTimer) clearTimeout(stageTimer);
   }
 
-  function renderSources(list) {
+  function renderSources(list, opts) {
+    const o = opts || {};
+    // Nothing at all. Say what was tried, rather than implying the collection is
+    // empty — and point at the only real next step a reader has.
     if (!list.length) {
-      sources.innerHTML = '<p class="text-sm text-neutral-500 dark:text-neutral-400">No records in the collection match this question.</p>';
+      sources.innerHTML =
+        '<p class="text-sm text-neutral-500 dark:text-neutral-400">' +
+        (o.error || 'Nothing in the collection answers that question.') +
+        ' If it is a record you expected to find, it may not be filed into a theme collection yet — an editor can reach it with “All of Zotero”.' +
+        '</p>';
       return;
     }
+    // One record and no neighbours is a real answer, not a failure. This is the
+    // case that used to read as “No articles found” while showing one article.
+    const tail = [];
+    if (o.belowFloor) {
+      tail.push(o.belowFloor + ' more were related but not closely enough to show');
+    } else if (list.length === 1) {
+      tail.push('the only record in the collection on the subject — nothing else sits close enough');
+    }
+    if (o.noAbstract) {
+      tail.push('this record carries no abstract in the collection, so the answer is drawn from its citation alone');
+    }
+    const note = tail.length
+      ? '<p class="mb-2 text-xs text-neutral-500 dark:text-neutral-400">(' + tail.join('; ') + '.)</p>'
+      : '';
     sources.innerHTML =
-      `<h3 class="text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Records used (${list.length})</h3>` +
+      '<h3 class="text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Records used (' +
+      list.length +
+      (o.belowFloor ? ' · ' + o.belowFloor + ' not shown' : '') + ')</h3>' +
+      note +
       list.map((s) => {
         const m = s.metadata || {};
         const meta = [m.y, m.j].filter(Boolean).join(' · ');

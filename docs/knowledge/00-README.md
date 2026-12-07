@@ -16,6 +16,7 @@ root is not a git repository — knowledge written there is lost to a fresh clon
 | the architecture | [01-architecture.md](01-architecture.md) |
 | how the AI and data layers work, from the code | [07-ai-and-data.md](07-ai-and-data.md) |
 | how ASK AI decides what to answer, and every edge case | [08-goal-chat.md](08-goal-chat.md) |
+| how every record is classified against the curator glossary | [docs/curation/corpus-classification.md](../curation/corpus-classification.md) |
 
 `npm run preflight` compares GOVERNANCE.md's LIVE STATE block against the live
 services and fails when they disagree — so this directory is checked for existence,

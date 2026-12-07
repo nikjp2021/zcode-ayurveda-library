@@ -1,0 +1,764 @@
+{
+ "generated": "2026-12-07",
+ "source": "Master Glossary.html",
+ "count": 58,
+ "categories": [
+  "Classical Samhita",
+  "Classical Manuscript",
+  "Classical Text",
+  "Veterinary Ayurveda",
+  "Plant Science",
+  "Rasashastra Text",
+  "Branch",
+  "Medicinal Plant",
+  "Formulation",
+  "Clinical Concept"
+ ],
+ "entries": [
+  {
+   "id": "GOAL-001",
+   "category": "Classical Samhita",
+   "term": "Charaka Samhita",
+   "aliases": [
+    "Caraka Saṃhitā",
+    "Caraka Samhita",
+    "Agnivesha Tantra",
+    "Brihat Trayi",
+    "Kayachikitsa",
+    "Internal Medicine"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-002",
+   "category": "Classical Samhita",
+   "term": "Sushruta Samhita",
+   "aliases": [
+    "Suśruta Saṃhitā",
+    "Sushrut Samhita",
+    "Brihat Trayi",
+    "Shalya Tantra",
+    "Shalakya Tantra",
+    "Ayurvedic Surgery"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-003",
+   "category": "Classical Samhita",
+   "term": "Ashtanga Hridayam",
+   "aliases": [
+    "Aṣṭāṅga Hṛdayam",
+    "Ashtanga Hridaya",
+    "Vagbhata",
+    "Brihat Trayi",
+    "Ashtanga Sangraha"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-004",
+   "category": "Classical Samhita",
+   "term": "Ashtanga Sangraha",
+   "aliases": [
+    "Aṣṭāṅga Saṅgraha",
+    "Vriddha Vagbhata",
+    "Brihat Trayi",
+    "Ashtanga Hridayam"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-005",
+   "category": "Classical Samhita",
+   "term": "Madhava Nidana",
+   "aliases": [
+    "Mādhava Nidāna",
+    "Madhava Nidanam",
+    "Rugvinishchaya",
+    "Laghu Trayi",
+    "Nidana",
+    "Ayurvedic Diagnostics"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-006",
+   "category": "Classical Samhita",
+   "term": "Sharangadhara Samhita",
+   "aliases": [
+    "Śārṅgadhara Saṃhitā",
+    "Sarangadhara Samhita",
+    "Laghu Trayi",
+    "Bhaishajya Kalpana",
+    "Ayurvedic Pharmaceutics"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-007",
+   "category": "Classical Samhita",
+   "term": "Bhavaprakasha",
+   "aliases": [
+    "Bhāvaprakāśa",
+    "Bhavaprakasha Nighantu",
+    "Bhavamishra",
+    "Laghu Trayi",
+    "Dravyaguna"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-008",
+   "category": "Classical Manuscript",
+   "term": "Bower Manuscript",
+   "aliases": [
+    "Navanitakam",
+    "Nāvanītaka",
+    "Early Ayurvedic Manuscript",
+    "Gupta Medical Manuscript"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-009",
+   "category": "Classical Text",
+   "term": "Kashyapa Samhita",
+   "aliases": [
+    "Kāśyapa Saṃhitā",
+    "Vriddha Jivakiya Tantra",
+    "Kaumarabhritya",
+    "Ayurvedic Pediatrics"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-010",
+   "category": "Classical Text",
+   "term": "Bhela Samhita",
+   "aliases": [
+    "Bhelā Saṃhitā",
+    "Bhela Tantra",
+    "Atreya Tradition",
+    "Kayachikitsa"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-011",
+   "category": "Classical Text",
+   "term": "Harita Samhita",
+   "aliases": [
+    "Hārīta Saṃhitā",
+    "Atreya Tradition",
+    "Kayachikitsa"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-012",
+   "category": "Classical Text",
+   "term": "Chakradatta",
+   "aliases": [
+    "Cakradatta",
+    "Chikitsa Sangraha",
+    "Chakrapanidatta",
+    "Clinical Therapeutics"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-013",
+   "category": "Classical Text",
+   "term": "Sahasrayogam",
+   "aliases": [
+    "Sahasrayoga",
+    "Kerala Ayurveda Formulary",
+    "Traditional Formulations"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-014",
+   "category": "Classical Text",
+   "term": "Chikitsamanjari",
+   "aliases": [
+    "Cikitsāmañjarī",
+    "Kerala Ayurveda Tradition",
+    "Clinical Manual"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-015",
+   "category": "Veterinary Ayurveda",
+   "term": "Matanga Lila",
+   "aliases": [
+    "Mātaṅgalīlā",
+    "Nilakantha",
+    "Hastyayurveda",
+    "Gajashastra",
+    "Gajachikitsa",
+    "Elephant Ayurveda",
+    "Pashu Ayurveda"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-016",
+   "category": "Veterinary Ayurveda",
+   "term": "Hastyayurveda",
+   "aliases": [
+    "Hastyāyurveda",
+    "Palakapya",
+    "Matanga Lila",
+    "Gajashastra",
+    "Gajachikitsa",
+    "Elephant Medicine",
+    "Pashu Ayurveda"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-017",
+   "category": "Veterinary Ayurveda",
+   "term": "Shalihotra",
+   "aliases": [
+    "Śālihotra",
+    "Shalihotra Samhita",
+    "Ashva Chikitsa",
+    "Ashvayurveda",
+    "Ashvashastra",
+    "Equine Ayurveda",
+    "Horse Medicine",
+    "Pashu Ayurveda"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-018",
+   "category": "Veterinary Ayurveda",
+   "term": "Ashva Chikitsa",
+   "aliases": [
+    "Aśvacikitsā",
+    "Nakula",
+    "Shalihotra",
+    "Ashvayurveda",
+    "Equine Medicine",
+    "Pashu Ayurveda"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-019",
+   "category": "Plant Science",
+   "term": "Vrikshayurveda",
+   "aliases": [
+    "Vṛkṣāyurveda",
+    "Surapala",
+    "Upavana Vinoda",
+    "Krishi Parashara",
+    "Ayurvedic Botany",
+    "Plant Science"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-020",
+   "category": "Rasashastra Text",
+   "term": "Rasaratna Samuchchaya",
+   "aliases": [
+    "Rasaratnasamuccaya",
+    "Vagbhata (Rasashastra)",
+    "Rasashastra",
+    "Iatrochemistry",
+    "Mineral Medicine"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-021",
+   "category": "Rasashastra Text",
+   "term": "Rasavaiseshika Sutra",
+   "aliases": [
+    "Rasavaiśeṣika Sūtra",
+    "Bhadanta Nagarjuna",
+    "Dravyaguna Philosophy",
+    "Rasa Theory"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-022",
+   "category": "Branch",
+   "term": "Kayachikitsa",
+   "aliases": [
+    "Kāyacikitsā",
+    "Internal Medicine",
+    "General Medicine",
+    "Chikitsa"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-023",
+   "category": "Branch",
+   "term": "Panchakarma",
+   "aliases": [
+    "Pañcakarma",
+    "Shodhana",
+    "Bio-purification",
+    "Vamana",
+    "Virechana",
+    "Basti",
+    "Nasya",
+    "Raktamokshana"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-024",
+   "category": "Branch",
+   "term": "Dravyaguna",
+   "aliases": [
+    "Dravyaguṇa",
+    "Dravyaguna Vijnana",
+    "Ayurvedic Pharmacology",
+    "Materia Medica",
+    "Nighantu"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-025",
+   "category": "Branch",
+   "term": "Bhaishajya Kalpana",
+   "aliases": [
+    "Bhaiṣajya Kalpanā",
+    "Ayurvedic Pharmaceutics",
+    "Drug Preparation",
+    "Sneha Kalpana",
+    "Kashaya Kalpana"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-026",
+   "category": "Branch",
+   "term": "Rasashastra",
+   "aliases": [
+    "Rasaśāstra",
+    "Ayurvedic Alchemy",
+    "Iatrochemistry",
+    "Herbomineral Formulations",
+    "Bhasma"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-027",
+   "category": "Branch",
+   "term": "Shalya Tantra",
+   "aliases": [
+    "Śalya Tantra",
+    "Ayurvedic Surgery",
+    "Kshara Sutra",
+    "Agnikarma"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-028",
+   "category": "Branch",
+   "term": "Shalakya Tantra",
+   "aliases": [
+    "Śālākya Tantra",
+    "Netra Chikitsa",
+    "ENT and Ophthalmology",
+    "Urdhvanga Chikitsa"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-029",
+   "category": "Branch",
+   "term": "Kaumarabhritya",
+   "aliases": [
+    "Kaumārabhṛtya",
+    "Bala Chikitsa",
+    "Ayurvedic Pediatrics and Neonatology"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-030",
+   "category": "Branch",
+   "term": "Prasuti Tantra &amp; Stri Roga",
+   "aliases": [
+    "Prasūti Tantra",
+    "Strī Roga",
+    "Ayurvedic Obstetrics and Gynecology",
+    "Women&#39;s Health"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-031",
+   "category": "Branch",
+   "term": "Agada Tantra",
+   "aliases": [
+    "Agadatantra",
+    "Visha Chikitsa",
+    "Ayurvedic Toxicology"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-032",
+   "category": "Branch",
+   "term": "Swasthavritta",
+   "aliases": [
+    "Svasthavṛtta",
+    "Dinacharya",
+    "Ritucharya",
+    "Sadvritta",
+    "Preventive Medicine",
+    "Daily Regimen"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-033",
+   "category": "Branch",
+   "term": "Pashu Ayurveda",
+   "aliases": [
+    "Paśu Āyurveda",
+    "Mrigayurveda",
+    "Veterinary Ayurveda",
+    "Gajashastra",
+    "Ashvayurveda",
+    "Gavayurveda"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-034",
+   "category": "Medicinal Plant",
+   "term": "Haridra",
+   "aliases": [
+    "Haridrā",
+    "Curcuma longa",
+    "Turmeric",
+    "Nisha",
+    "Rajani",
+    "Kanchani"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-035",
+   "category": "Medicinal Plant",
+   "term": "Ashwagandha",
+   "aliases": [
+    "Aśvagandhā",
+    "Withania somnifera",
+    "Indian Ginseng",
+    "Winter Cherry",
+    "Vajigandha"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-036",
+   "category": "Medicinal Plant",
+   "term": "Guduchi",
+   "aliases": [
+    "Guḍūcī",
+    "Tinospora cordifolia",
+    "Amrita",
+    "Giloy",
+    "Madhuparni"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-037",
+   "category": "Medicinal Plant",
+   "term": "Amalaki",
+   "aliases": [
+    "Āmalakī",
+    "Phyllanthus emblica",
+    "Emblica officinalis",
+    "Amla",
+    "Indian Gooseberry",
+    "Dhatri"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-038",
+   "category": "Medicinal Plant",
+   "term": "Brahmi",
+   "aliases": [
+    "Brāhmī",
+    "Bacopa monnieri",
+    "Water Hyssop",
+    "Medhya Rasayana"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-039",
+   "category": "Medicinal Plant",
+   "term": "Mandukaparni",
+   "aliases": [
+    "Maṇḍūkaparṇī",
+    "Centella asiatica",
+    "Gotu Kola",
+    "Indian Pennywort",
+    "Medhya Rasayana"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-040",
+   "category": "Medicinal Plant",
+   "term": "Shatavari",
+   "aliases": [
+    "Śatāvarī",
+    "Asparagus racemosus",
+    "Wild Asparagus",
+    "Narayani"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-041",
+   "category": "Medicinal Plant",
+   "term": "Yashtimadhu",
+   "aliases": [
+    "Yaṣṭimadhu",
+    "Glycyrrhiza glabra",
+    "Licorice",
+    "Madhuka"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-042",
+   "category": "Medicinal Plant",
+   "term": "Nimba",
+   "aliases": [
+    "Nimba",
+    "Azadirachta indica",
+    "Neem",
+    "Arishta"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-043",
+   "category": "Medicinal Plant",
+   "term": "Tulasi",
+   "aliases": [
+    "Tulasī",
+    "Ocimum tenuiflorum",
+    "Ocimum sanctum",
+    "Holy Basil",
+    "Surasa"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-044",
+   "category": "Medicinal Plant",
+   "term": "Shunthi / Ardraka",
+   "aliases": [
+    "Śuṇṭhī",
+    "Ārdraka",
+    "Zingiber officinale",
+    "Ginger",
+    "Dry Ginger",
+    "Vishwabheshaja"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-045",
+   "category": "Medicinal Plant",
+   "term": "Pippali",
+   "aliases": [
+    "Pippalī",
+    "Piper longum",
+    "Long Pepper",
+    "Magadhi"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-046",
+   "category": "Medicinal Plant",
+   "term": "Maricha",
+   "aliases": [
+    "Marica",
+    "Piper nigrum",
+    "Black Pepper",
+    "Vellaja"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-047",
+   "category": "Medicinal Plant",
+   "term": "Guggulu",
+   "aliases": [
+    "Guggulu",
+    "Commiphora wightii",
+    "Commiphora mukul",
+    "Indian Bdellium"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-048",
+   "category": "Medicinal Plant",
+   "term": "Shilajatu",
+   "aliases": [
+    "Śilājatu",
+    "Shilajit",
+    "Asphaltum punjabianum",
+    "Mineral Pitch"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-049",
+   "category": "Formulation",
+   "term": "Triphala",
+   "aliases": [
+    "Triphalā",
+    "Haritaki",
+    "Bibhitaki",
+    "Amalaki",
+    "Vara"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-050",
+   "category": "Formulation",
+   "term": "Trikatu",
+   "aliases": [
+    "Trikaṭu",
+    "Shunthi",
+    "Maricha",
+    "Pippali",
+    "Tryushana"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-051",
+   "category": "Formulation",
+   "term": "Dashamoola",
+   "aliases": [
+    "Daśamūla",
+    "Dashamula",
+    "Brihat Panchamoola",
+    "Laghu Panchamoola"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-052",
+   "category": "Formulation",
+   "term": "Chyawanprash",
+   "aliases": [
+    "Cyavanaprāśa",
+    "Chyavanaprasha",
+    "Avaleha",
+    "Rasayana"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-053",
+   "category": "Clinical Concept",
+   "term": "Tridosha",
+   "aliases": [
+    "Tridoṣa",
+    "Dosha",
+    "Vata",
+    "Pitta",
+    "Kapha"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-054",
+   "category": "Clinical Concept",
+   "term": "Prakriti",
+   "aliases": [
+    "Prakṛti",
+    "Deha Prakriti",
+    "Manasa Prakriti",
+    "Ayurvedic Constitution",
+    "Phenotype"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-055",
+   "category": "Clinical Concept",
+   "term": "Agni &amp; Ama",
+   "aliases": [
+    "Agni",
+    "Jatharagni",
+    "Mandagni",
+    "Āma",
+    "Digestive Fire",
+    "Metabolic Toxins"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-056",
+   "category": "Clinical Concept",
+   "term": "Rasayana",
+   "aliases": [
+    "Rasāyana",
+    "Rejuvenation Therapy",
+    "Immunomodulation",
+    "Geriatrics",
+    "Medhya Rasayana"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-057",
+   "category": "Clinical Concept",
+   "term": "Prameha",
+   "aliases": [
+    "Prameha",
+    "Madhumeha",
+    "Diabetes Mellitus",
+    "Metabolic Disorder"
+   ],
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-058",
+   "category": "Clinical Concept",
+   "term": "Amavata",
+   "aliases": [
+    "Āmavāta",
+    "Sandhivata",
+    "Vatarakta",
+    "Rheumatoid Arthritis",
+    "Osteoarthritis",
+    "Gout"
+   ],
+   "status": "Active"
+  }
+ ]
+}

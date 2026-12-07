@@ -27,6 +27,7 @@ import { vectorStore, isValidZoteroKey } from '../_shared/vector';
 import { complete } from '../_shared/llm';
 import { consume, identityFor, RateLimited } from '../_shared/rate-limit';
 import { MAX_QUESTION_CHARS, UNTRUSTED_RULE, screenPromptText, untrusted } from '../_shared/prompt-guard';
+import { expand, fold, GLOSSARY, englishKeywords, matchesIn } from '../_shared/glossary';
 
 const RETRIEVE_TOP_K = 6;
 // Zilliz allows 64KB per record; abstracts run 2-6KB. 4,000 leaves room for the
@@ -99,6 +100,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ok: false, error: `A question may be at most ${MAX_QUESTION_CHARS} characters.` }, 400);
   }
 
+    // Expand the question with the curator's glossary before anything is embedded.
+    // "visha" and "Visha Chikitsa" are the same concept to a reader and different
+    // vectors to a model; the glossary is the curated map between them.
+    const expanded = expand(question);
+
   // Screen the question first: a request that is trying to steer the model is
   // refused here, before an embedding is bought and a retrieval is run.
   const screenedQuestion = screenPromptText(question);
@@ -157,14 +163,116 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
           .filter(Boolean)
           .join('\n')
       : '';
-    const neighbourQuery = pinned.length && recordText ? recordText : question;
+    // Expanded on both sides. Unpinned: the question, expanded. Pinned: the record's
+    // own text, expanded — which is what reaches the sibling records a human would
+    // expect, for the same reason.
+    const neighbourSource = pinned.length && recordText ? recordText : question;
+    const neighbourQuery = expand(neighbourSource).text;
+
+    // A second retrieval on the glossary aliases ALONE, when any matched. The
+    // measurement that forced this is in git: aliases appended to a title lower
+    // the title's own score (0.943 → 0.845 for Matanga Lila, with the elephant
+    // treatise still absent), while the same aliases on their own surface the
+    // concept family (0.760 "Ayurveda for Animals", 0.759 and 0.754
+    // "Hastyayurveda — a complete treatise on elephants", 0.735 "India's
+    // Veterinary Ayurveda"). Two queries, one collection: the second costs one
+    // embedding and one search against a free tier already paying for the first.
+    const glossaryHits = matchesIn(question).concat(matchesIn(neighbourSource));
+    // The concept query carries a few ENGLISH words from the matched entries'
+    // aliases. Four measurements on the live endpoint forced this shape, in order:
+    //
+    //   aliases whole            -> generic "Ayurveda" records at 0.77, no elephant
+    //                              record in the top six
+    //   the Sanskrit compounds    -> the same: "Gajachikitsa" and "Hastyayurveda"
+    //                              carry almost no signal to an English embedder
+    //   all English keywords      -> dilute to 0.66, nothing above the floor
+    //   two of them               -> 0.703 "Hastyayurveda - a complete treatise on
+    //                              elephants", 0.692 "Animal-based medicines"
+    //
+    // The rule that yields those two: English words of six letters or more that
+    // appear in the aliases of at least TWO matched entries. A word two entries
+    // use is the subject; a word one entry uses is its spelling. A curator-supplied
+    // English-gloss column would make this exact rather than inferred, and is worth
+    // Built backwards from the question's own English words, through a reverse
+    // index into the glossary. Measured on the live endpoint, for the elephant case:
+    //
+    //   "elephant" alone            -> 0.588, below the floor
+    //   "elephant; medicine"        -> 0.703 "Hastyayurveda - a complete treatise
+    //                                  on elephants", 0.692 "Animal-based medicines"
+    //   all eight English keywords  -> 0.66, dilutes past the floor
+    //
+    // So: the question's English words pick the entries, the entries' English
+    // words pick the query, and "medicine" arrives from GOAL-016 even though the
+    // question never says it. A curator-supplied English-gloss column would make
+    // this exact rather than inferred, and is worth asking for.
+    const questionWords = [...new Set(
+      fold(question)
+        .split(' ')
+        .filter((w) => w.length >= 6),
+    )];
+    // Entries named directly, plus any whose aliases name one of those words.
+    const reached = matchesIn(question).concat(
+      GLOSSARY.filter((e) =>
+        questionWords.some((w) => e.aliases.some((a) => fold(a).indexOf(w) > -1)),
+      ),
+    );
+    // Only the words the text does not already say, so the concept query adds
+    // vocabulary rather than repeating the title.
+    // At most two words, and why that number is measured rather than chosen:
+    //
+    //   "elephant; medicine"                  -> 0.703, the treatise  (the target)
+    //   "elephant; pashu; medicine; hasty"    -> 0.678, the treatise
+    //   "elephant; pashu"                     -> 0.665, no treatise
+    //   eight English keywords                -> 0.66, nothing above the floor
+    //
+    // Each extra transliterated word costs about a hundredth, so the ceiling here
+    // is the vocabulary, not the retrieval. Cross-entry frequency is the best
+    // signal available without a curator-supplied English gloss: "elephant" and
+    // "medicine" are what GOAL-015 and GOAL-016 share, while a transliteration
+    // belongs to one entry. Two words, most shared first.
+    const wordCount = new Map<string, Set<string>>();
+    for (const e of reached) {
+      for (const w of englishKeywords([e])) {
+        if (!wordCount.has(w)) wordCount.set(w, new Set());
+        wordCount.get(w)!.add(e.id);
+      }
+    }
+    const conceptWords = [...wordCount.entries()]
+      .sort((a, b) => b[1].size - a[1].size || b[0].length - a[0].length)
+      .slice(0, 2)
+      .map(([w]) => w);
+    const conceptText = conceptWords.join('; ');
+    const conceptResults = conceptText
+      ? await store.query((await embed(env, [conceptText])).vectors[0], Math.min(RETRIEVE_TOP_K, store.maxTopK))
+      : [];
+
     const { vectors } = await embed(env, [neighbourQuery]);
     const vector = vectors[0];
 
     // 3. Retrieve the neighbours, then apply the relevance floor to them. The
     //    pinned record is never floored: a card's ASK AI button means the reader
     //    asked about that record, so it is [1] whatever anything else scores.
-    const raw = await store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK));
+    //
+    //    Both pools, merged before the floor: a concept hit and a text hit are the
+    //    same kind of evidence and are judged by the same threshold. The higher of
+    //    the two scores survives, so a record found well by either query is not
+    //    demoted by the other.
+    const byId = new Map();
+    for (const m of conceptResults) {
+      const prev = byId.get(m.id);
+      if (!prev || m.score > prev.score) byId.set(m.id, m);
+    }
+    const textHits = await store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK));
+    for (const m of textHits) {
+      const prev = byId.get(m.id);
+      if (!prev || m.score > prev.score) byId.set(m.id, m);
+    }
+    const raw = [...byId.values()].sort((a, b) => b.score - a.score);
+
+    // The expansion is reported, not hidden: the response says which glossary
+    // entries widened the search, so a curator can see the mechanism working and
+    // correct the glossary when it over-reaches.
+    const glossaryUsed = [...new Set([...expanded.used, ...glossaryHits].map((e) => e.id))];
     // The pinned record is de-duplicated out of the neighbours rather than
     // filtered server-side: the filter field name differs per store (`zkey` on
     // Zilliz, the bare id on Vectorize), and one duplicate row is cheaper than
@@ -257,6 +365,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         // Neighbours dropped for being too far away, and records with no abstract,
         // so the answer is honest about what it was allowed to cite.
         belowFloor,
+        glossaryUsed,
         noAbstract: records.some((r) => r.noAbstract),
         // How many retrieved records were withheld from the model as unsafe, so
         // the answer is honest about what it was allowed to cite.

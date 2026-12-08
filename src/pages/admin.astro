@@ -201,6 +201,28 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
                rather than looking like a bug. -->
           <p id="edit-hint" class="mb-3 hidden rounded-lg border border-copper-200 bg-copper-50 px-3 py-2 text-xs text-copper-800 dark:border-copper-800 dark:bg-neutral-900 dark:text-copper-300"></p>
           <div class="grid gap-3 sm:grid-cols-2">
+            <!-- What the record itself says — read-only, straight from the Zotero
+                 fields. A headline written from the abstract is checked against
+                 these, so they belong beside the editor, not one hop away. -->
+            <div class="sm:col-span-2 rounded-lg border border-teal-200 bg-teal-50 p-3 dark:border-neutral-700 dark:bg-neutral-900">
+              <p class="mb-2 text-xs font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">
+                From the collection — read-only
+              </p>
+              <dl class="grid grid-cols-2 gap-3">
+                <div>
+                  <dt class="text-xs text-neutral-500 dark:text-neutral-400">Date</dt>
+                  <dd id="edit-zotero-date" class="font-mono text-sm text-ink dark:text-white">—</dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-neutral-500 dark:text-neutral-400">Year</dt>
+                  <dd id="edit-zotero-year" class="font-mono text-sm text-ink dark:text-white">—</dd>
+                </div>
+              </dl>
+              <p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+                The publication date and year as recorded in the Zotero collection — here so you can double-check
+                the content. Not editable here.
+              </p>
+            </div>
             <label class="text-sm">Headline
               <input id="edit-headline" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
             </label>
@@ -225,14 +247,13 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
               <input id="edit-note" class="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-ink dark:border-neutral-600 dark:bg-neutral-800 dark:text-white" />
             </label>
 
-            <!-- Zotero holds one date — when the record entered the library. This is
-                 the *Astro post date*: when it is posted here, which is a separate
+            <!-- Zotero's publication date is shown read-only above. This is the
+                 *Astro post date*: when it is posted here, which is a separate
                  decision. Status says where it lands. -->
             <div class="sm:col-span-2 rounded-lg border border-copper-200 bg-copper-50 p-3 dark:border-copper-800 dark:bg-neutral-900">
               <p class="mb-2 text-xs text-copper-800 dark:text-copper-300">
-                <strong>Zotero added this record on <span id="edit-zotero-date" class="font-mono"></span></strong>
-                — that is when it entered the library, not when it is posted here.
-                Set the post date below, or leave it blank to use Zotero's.
+                <strong>Astro post date</strong> — when this record is posted here, a separate decision from when it
+                was published. Set it below, or leave it blank to use the date Zotero added the record.
               </p>
               <div class="grid gap-3 sm:grid-cols-3">
                 <label class="text-sm">Astro post date
@@ -271,8 +292,6 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
                 <input id="edit-reviewed" type="checkbox" class="h-4 w-4 accent-teal-800" />
                 Editor reviewed — this draft may be published
               </label>
-            </label>
-            </label>
           </div>
           <button id="edit-apply" class="mt-3 rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700">Apply to record</button>
         </div>
@@ -472,6 +491,7 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     editPostStatus: $('edit-post-status') as HTMLSelectElement,
     editPostSlot: $('edit-post-slot') as HTMLSelectElement,
     editZoteroDate: $('edit-zotero-date'),
+    editZoteroYear: $('edit-zotero-year'),
     editFindings: $('edit-findings') as HTMLTextAreaElement,
     editReviewed: $('edit-reviewed') as HTMLInputElement,
     userbar: $('userbar'), meName: $('me-name'), meRole: $('me-role'), signout: $('signout'),
@@ -1212,12 +1232,16 @@ const CAROUSEL_SLOTS: { value: string; label: string }[] = [
     state.editing = key;
     els.editKey!.textContent = key;
 
-    // Zotero's own date for this record — the only date the source data holds.
+    // What Zotero itself holds for this record, shown read-only above the
+    // editor: the publication date and the year it was published.
     const doc0 = (state.index.docs as any[]) || [];
     const zRec = Array.prototype.slice.call(doc0).find((d: any) => d.i === key);
     const posted = state.postDates[key];
     if (els.editZoteroDate) {
-      els.editZoteroDate.textContent = (zRec && zRec.y) ? String(zRec.y) : 'unknown';
+      els.editZoteroDate.textContent = (zRec && zRec.pd) ? String(zRec.pd) : (zRec && zRec.y ? String(zRec.y) : 'unknown');
+    }
+    if (els.editZoteroYear) {
+      els.editZoteroYear.textContent = (zRec && zRec.y) ? String(zRec.y) : 'unknown';
     }
     els.editPostDate!.value = posted && posted.postDate ? posted.postDate.slice(0, 7) : '';
     // The stored status is the record of intent, but the pin is the truth of what

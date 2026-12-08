@@ -48,6 +48,10 @@ function toLean(item) {
     t: (item.title || '').slice(0, 300),
     a: (item.metadata?.authors || []).slice(0, 6),
     y: item.metadata?.year ?? null,
+    // The publication date exactly as Zotero holds it ("2026-11-17", or a bare
+    // "2026") — the console shows it read-only beside the year, so the curator
+    // can check content against the source without opening Zotero.
+    pd: (item.metadata?.publicationDate || '').slice(0, 40),
     j: (item.metadata?.publication || '').slice(0, 120),
     g: (item.metadata?.tags || []).slice(0, 12),
     p: item.pillar || null,
@@ -134,7 +138,8 @@ async function buildSearchIndex() {
   // The combined payload is no longer written: with the whole library synced it
   // is ~10 MB, and nothing reads it now that the page uses search-meta.json and
   // /api/search-index. Keeping it would put 10 MB in public/ and on the deploy.
-  // Only the two split files emitted below are real outputs.
+  // Only the two split files emitted below are real outputs — so the size
+  // report below reads the docs payload it just wrote, not search-index.json.
 
   // Split what ships to the browser from what the build consumes.
   //   search-index.json  — full payload, kept for the other build scripts
@@ -149,9 +154,10 @@ async function buildSearchIndex() {
   );
   await fs.writeFile(path.join(OUTPUT_DIR, 'search-docs.json'), JSON.stringify({ docs: payload.docs }));
 
-  const bytes = (await fs.stat(INDEX_FILE)).size;
+  const docsFile = path.join(OUTPUT_DIR, 'search-docs.json');
+  const bytes = (await fs.stat(docsFile)).size;
   console.log(`\nIndex built: ${docs.length} docs, ${Object.keys(inverted).length} terms`);
-  console.log(`Payload size: ${(bytes / 1024 / 1024).toFixed(2)} MB → ${INDEX_FILE}`);
+  console.log(`Docs payload: ${(bytes / 1024 / 1024).toFixed(2)} MB → ${docsFile}`);
   {
   // The full payload is intentionally ~10 MB for the whole library, and it is
   // NOT what ships to the browser: search-meta.json (meta + facets) is rendered

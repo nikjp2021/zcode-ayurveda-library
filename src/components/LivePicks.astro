@@ -226,7 +226,8 @@ const PILLAR_IMAGE: Record<string, string> = {
           askInput.value = `Tell me about "${cardTitle}"`;
           askInput.dataset.askKey = btn.getAttribute('data-ask-key') || '';
           askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          askInput.focus();
+          // See AskAiLink.astro on preventScroll — one scroll, not two.
+          askInput.focus({ preventScroll: true });
         }
       });
     });

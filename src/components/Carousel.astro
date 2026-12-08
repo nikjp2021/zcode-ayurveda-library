@@ -193,7 +193,9 @@ const { id, title, subtitle, cards, dots = true } = Astro.props;
         // record instead of answering from its semantic neighbours.
         askInput.dataset.askKey = btn.getAttribute('data-ask-key') || '';
         askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        askInput.focus();
+        // See AskAiLink.astro: preventScroll stops the focus from starting a
+        // second concurrent smooth scroll against the scrollIntoView above.
+        askInput.focus({ preventScroll: true });
       }
     });
   });

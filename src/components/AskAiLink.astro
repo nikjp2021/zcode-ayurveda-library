@@ -29,7 +29,11 @@
         // than answering from its semantic neighbours — see functions/api/ask.ts.
         askInput.dataset.askKey = key || '';
         askPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        askInput.focus();
+        // Focus WITHOUT scrolling. html is scroll-smooth, so a plain focus()
+        // here starts a second, competing smooth scroll to the same target
+        // moments after the scrollIntoView — the glide hitches mid-flight,
+        // which reads on the live site as "it jumps to the panel, then jumps".
+        askInput.focus({ preventScroll: true });
       });
     });
   }

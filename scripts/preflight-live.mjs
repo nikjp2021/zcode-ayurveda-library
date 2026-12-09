@@ -220,12 +220,7 @@ async function checkD1() {
   record('live: D1', PASS, `goal-editorial reachable, ${n} pins`);
 }
 
-  await attempt('governance: session record', checkSessionRecord, 'The recorder could not run.');
-
-  await attempt('governance: LIVE STATE', () => checkGovernance(record, process.env.CLOUDFLARE_API_TOKEN),
-    'The governance file disagreed with the services. Fix the file, or the service.');
-
-/**
+  /**
  * Auto-repair the session record, then report it.
  *
  * The governance framework's post-flight was a print statement that wrote nothing,
@@ -245,8 +240,6 @@ async function checkSessionRecord() {
 
   let recorded = '';
   try {
-    const script = readFileSync(recorder, 'utf8');
-    
     recorded = execSync(`node "${recorder}"`, { encoding: 'utf8' }).trim();
   } catch (err) {
     record('governance: session record', FAIL, (err && err.message) || 'recorder failed', '');
@@ -333,6 +326,15 @@ async function main() {
   await attempt('live: semantic search', () =>
     checkLiveEndpoint('semantic search', `${SITE}/api/semantic?q=ayurveda&limit=3`, 'json',
       'The Zilliz path is failing. Check the ZILLIZ_* Pages secrets.'), '');
+
+  // Governance checks last: the record and the LIVE STATE block are compared only
+  // once the services have been observed, and they must run inside main() — at
+  // module scope they fired on import, before the report existed, and the print
+  // order no longer matched the run order.
+  await attempt('governance: session record', checkSessionRecord, 'The recorder could not run.');
+
+  await attempt('governance: LIVE STATE', () => checkGovernance(record, process.env.CLOUDFLARE_API_TOKEN),
+    'The governance file disagreed with the services. Fix the file, or the service.');
 
   process.exit(report());
 }

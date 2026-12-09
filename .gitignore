@@ -23,3 +23,6 @@ public/data/embeddings.json
 # Temp files from secret-setting
 cf-account.tmp
 zs-secrets.tmp
+# Backups are outside version control on purpose: a backup that a commit can
+# revert is a backup the accident it protects against destroys too.
+/backups/

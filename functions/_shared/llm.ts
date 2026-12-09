@@ -41,32 +41,132 @@ export interface NvidiaOptions {
   messages: Message[];
   temperature?: number;
   maxTokens?: number;
+  /**
+   * Send the model's thinking control through to the chat template.
+   *
+   * Default false, and it is the single biggest lever on this endpoint's cost. A
+   * reasoning pass is spent before the JSON arrives and billed against the same
+   * completion budget the answer needs: measured on 2026-12-09 against
+   * nemotron-3-ultra-550b, `{ thinking: true }` returned 1,559 completion tokens
+   * of which 922 were reasoning and took 35.3s; `{ thinking: false }` returned
+   * 418 tokens, 0 reasoning, in 8.4s — and both produced a grounded JSON answer
+   * with a verbatim span per claim. The default left it on: 878 tokens, 228 of
+   * them reasoning, 27.9s.
+   *
+   * So the default is off. A caller that wants the reasoning can ask for it, and
+   * the parse path neither needs nor reads it.
+   */
+  thinking?: boolean;
   /** Abort so a hung generation cannot hold a request open indefinitely. */
   timeoutMs?: number;
 }
 
 export class LlmUnavailable extends Error {}
 
-/** Enough for a grounded answer with citations. Nemotron answers directly, so
- *  this is the answer length, not answer-plus-reasoning. */
-const DEFAULT_MAX_TOKENS = 700;
+/**
+ * Enough for a grounded answer WITH its claim spans.
+ *
+ * This was 700 on the assumption that the model answers directly, so the budget
+ * was the answer length. The span-grounded reply shape broke that assumption:
+ * every claim quotes a verbatim span from its record, so a six-record answer
+ * runs 1,500–2,500 tokens. At 700 the reply was cut off mid-sentence, the JSON
+ * did not parse, and the caller published the fragment. Measured on the live
+ * endpoint 2026-12-09: a seven-record answer stopped at ~700 tokens inside the
+ * third claim's span.
+ *
+ * A cap is not a charge — the reply is only as long as the answer it carries.
+ */
+const DEFAULT_MAX_TOKENS = 2000;
 
 /**
- * Does this look like the answer rather than the model's own reasoning?
+ * Does the reply carry the answer object a JSON prompt asked for?
  *
- * Nemotron-550 intermittently returns its thinking ("The user is asking about…")
- * in `content` instead of the answer. Every prompt we send demands [n] citations,
- * so a response with no citation marker and reasoning phrasing is reliably the
- * wrong turn — 3/3 baseline calls answered correctly, so this is a retry signal,
- * not a format to parse.
+ * This is the criterion that decides "usable turn", and it is deliberately not
+ * a citation marker. The operator's leaked reply on 2026-12-09 opens with "This
+ * is record [1] in the provided records" — a reasoning turn that itself names a
+ * bracketed number — so a marker test reads its own preamble as an answer.
+ * What settles it is a parsed object with text in its `answer` field, which a
+ * thinking block never has.
  */
-function looksLikeReasoning(text: string) {
-  if (!text) return true;
-  if (/[d+]/.test(text)) return false;               // it cited something
-  return /^(the user|i need|i should|let me|to answer|i.)/i.test(text.trim());
+export function hasAnswerJson(text = '') {
+  const parsed = extractJson(text);
+  if (!parsed || typeof parsed !== 'object') return false;
+  const answer = parsed.answer;
+  return typeof answer === 'string' && answer.trim().length > 0;
 }
 
-async function requestOnce(opts: NvidiaOptions): Promise<string> {
+/**
+ * Is this the model's own reasoning rather than an answer?
+ *
+ * Nemotron-550 intermittently returns its thinking ("The user is asking
+ * about…") in `content` instead of the answer. For a caller that expects prose —
+ * the curator draft — reasoning phrasing with no answer object is reliably the
+ * wrong turn, so this is the retry signal.
+ *
+ * TWO VERSIONS OF THIS GUARD BOTH SHIPPED AND BOTH WERE WRONG. It read
+ * `/[d+]/` — the letter "d" or a plus sign anywhere — and every English sentence
+ * contains a "d", so a leaked reasoning block passed as "it cited something".
+ * Corrected to `/\[\d+\]/`, it was then defeated by the reasoning's own "record
+ * [1]". A guard that tests for the presence of something the failure also
+ * contains is not a guard. Callers that need certainty use `hasAnswerJson`.
+ */
+export function isReasoningTurn(text = '') {
+  if (!text.trim()) return true;
+  if (hasAnswerJson(text)) return false;
+  return /^(the user|i need|i should|let me|to answer|i\b|to answer)/i.test(text.trim());
+}
+
+/**
+ * What one completion returned.
+ *
+ * `finishReason` is the API's own account of how the reply ended. A reply that
+ * ran out of buffer is reported as "length", and a reply cut off mid-sentence is
+ * not an answer — it is a fragment that will not parse. Surfacing the reason is
+ * what lets a caller refuse to serve a fragment instead of publishing it.
+ */
+export interface Completion {
+  text: string;
+  finishReason: string;
+}
+
+/**
+ * Pull the JSON object out of a model reply.
+ *
+ * WHY THIS IS NOT `JSON.parse(raw)`. The model is asked for JSON with no prose
+ * outside it, and it complies most of the time. When it does not — when it
+ * emits its own thinking first, or wraps the object in a markdown fence — a
+ * strict parse throws, and the caller's fallback decides what the reader sees.
+ * So the object is located rather than assumed: fences are unwrapped, and the
+ * span from the first "{" to the last "}" is parsed.
+ *
+ * Returns null when there is no object or it does not parse. Null is the honest
+ * answer for a reply cut off mid-sentence, and it is the caller's job to say
+ * so to the reader rather than to serve the raw text.
+ *
+ * Typed by a default value rather than a TS annotation so
+ * `scripts/verify-ask-prompt.mjs` can read this function out of the file and run
+ * the endpoint's own parser — a test that carries its own copy of a parser
+ * guards nothing.
+ *
+ * @param raw everything the model sent
+ * @returns the parsed object, or null when there is no object or it will not parse
+ */
+export function extractJson(raw = '') {
+  if (!raw || typeof raw !== 'string') return null;
+  let text = raw.trim();
+  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fence) text = fence[1].trim();
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+async function requestOnce(opts: NvidiaOptions): Promise<Completion> {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: {
@@ -78,6 +178,9 @@ async function requestOnce(opts: NvidiaOptions): Promise<string> {
       messages: opts.messages,
       temperature: opts.temperature ?? 0.2,
       max_tokens: opts.maxTokens ?? DEFAULT_MAX_TOKENS,
+      // Off by default: see NvidiaOptions.thinking. The reasoning pass is the
+      // most expensive thing this endpoint does and the answer never reads it.
+      chat_template_kwargs: { thinking: opts.thinking ?? false },
     }),
     signal: AbortSignal.timeout(opts.timeoutMs ?? 60_000),
   });
@@ -95,21 +198,51 @@ async function requestOnce(opts: NvidiaOptions): Promise<string> {
   }
 
   const payload = (await res.json()) as {
-    choices?: { message?: { content?: string | null; reasoning_content?: string | null } }[];
+    choices?: {
+      message?: { content?: string | null; reasoning_content?: string | null };
+      finish_reason?: string;
+    }[];
   };
-  const message = payload.choices?.[0]?.message;
-  return message?.content || message?.reasoning_content || '';
+  const choice = payload.choices?.[0];
+  const message = choice?.message;
+  return {
+    text: message?.content || message?.reasoning_content || '',
+    // "stop" means the reply is whole. "length" means it was cut off — NVIDIA's
+    // own signal that what arrived is a fragment, not an answer.
+    finishReason: String(choice?.finish_reason || ''),
+  };
 }
 
-/** Send a chat completion and return the answer text. Throws LlmUnavailable. */
-export async function complete(opts: NvidiaOptions): Promise<string> {
-  const text = await requestOnce(opts);
+/**
+ * Send a chat completion and return the answer text. Throws LlmUnavailable.
+ *
+ * The text is everything the model sent, which is only the answer when it
+ * complied with the prompt. A caller that needs to know whether the reply is
+ * whole uses `completeEx`, which also reports how the model finished.
+ *
+ * `isComplete` decides what counts as the answer for this caller; a reply that
+ * fails it is retried once, pinned, with an instruction to answer directly. The
+ * default suits a prose-returning prompt. A JSON prompt passes `hasAnswerJson`,
+ * because for one of those the answer is an object and nothing else counts.
+ */
+export async function complete(
+  opts: NvidiaOptions,
+  isComplete: (text: string) => boolean = isReasoningTurn,
+): Promise<string> {
+  return (await completeEx(opts, isComplete)).text;
+}
+
+/** `complete`, with the finish reason the API reported for the reply. */
+export async function completeEx(
+  opts: NvidiaOptions,
+  isComplete: (text: string) => boolean = isReasoningTurn,
+): Promise<Completion> {
+  const result = await requestOnce(opts);
 
   // Nemotron-550 intermittently returns its own reasoning ("The user is asking
-  // about...") in `content` instead of the answer. Every prompt we send demands
-  // [n] citations, so a response with no citation marker AND reasoning phrasing
-  // is reliably the wrong turn. Retry once, pinned.
-  if (looksLikeReasoning(text)) {
+  // about...") in `content` instead of the answer. When the reply does not
+  // satisfy what this caller counts as an answer, retry once, pinned.
+  if (!isComplete(result.text)) {
     const retry = await requestOnce({
       ...opts,
       temperature: 0,
@@ -123,11 +256,11 @@ export async function complete(opts: NvidiaOptions): Promise<string> {
         ...opts.messages,
       ],
     });
-    if (!looksLikeReasoning(retry)) return retry;
-    console.warn('nemotron returned reasoning on both attempts');
+    if (isComplete(retry.text)) return retry;
+    console.warn('nemotron returned a reply that is not the answer, on both attempts');
   }
 
-  return text;
+  return result;
 }
 
 export async function available(apiKey?: string): Promise<boolean> {

@@ -9,11 +9,32 @@
  * library that cannot search at 3am because a quota reset failed is not a
  * library anyone can rely on.
  *
- * Verified 2026-12-04: the supplied NVIDIA key returns 404 for every embedding
- * model — the functions are not provisioned on that account ("for API testing
- * use only"). The fallback is therefore written and tested but stays disabled
- * until a key with embeddings enabled is supplied; setting NVIDIA_API_KEY on its
- * own will not switch providers unless the models respond.
+ * CORRECTED 2026-12-08, after a wrong diagnosis here cost real time. The
+ * 2026-12-04 note said the key returns 404 for every embedding model and that
+ * "the functions are not provisioned on that account". That is not what 404
+ * meant, and it is not what was wrong:
+ *
+ *   nvidia/nv-embed-v1                 410 Gone — end of life 2026-08-25
+ *   nvidia/nv-embedqa-e5-v5            410 Gone — end of life 2026-08-25
+ *   nvidia/llama-3.2-nv-embedqa-1b-v2  410 Gone — end of life 2026-05-18
+ *   nvidia/nemotron-3-embed-1b         410 Gone — end of life 2026-11-23
+ *   nvidia/snowflake-arctic-embed-l    404     — genuinely not provisioned
+ *
+ * The key and this endpoint are fine. Every model on the old nv-embed family
+ * reached end of life, so 410 (Gone) was read as 404 (absent) and the whole
+ * capability was written off. Probe the endpoint again before believing this
+ * field's verdict — `node scripts/test-nvidia-embeddings.mjs`.
+ *
+ * The live family is nemotron-3.5, verified 200 OK on 2026-12-08:
+ *
+ *   nvidia/nemotron-3.5-embed-1b       2048-dim   1.2 s
+ *   nvidia/nemotron-3.5-embed-8b       4096-dim   0.3 s
+ *
+ * Adopting either means re-indexing 11,429 vectors and changing
+ * EMBED_DIMENSION, so it is a deliberate decision, not a swap. Note that
+ * NVIDIA_MODEL below is the retired nv-embed-v1 and must change with any
+ * adoption — leaving it would fail on first use, which is what a guard like
+ * assertWidth is for.
  *
  * THE INDEX DIMENSION IS FIXED AT 384. A provider whose vectors are not 384
  * wide cannot be used here: vectors from models of different widths cannot be

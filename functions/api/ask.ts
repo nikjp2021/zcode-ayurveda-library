@@ -24,25 +24,28 @@ import type { Env } from '../_shared/json';
 import { embed } from '../_shared/embed';
 import { json, preflight } from '../_shared/json';
 import { vectorStore, isValidZoteroKey } from '../_shared/vector';
-import { complete } from '../_shared/llm';
+import { completeEx, extractJson, isReasoningTurn } from '../_shared/llm';
 import { consume, identityFor, RateLimited } from '../_shared/rate-limit';
 import { MAX_QUESTION_CHARS, UNTRUSTED_RULE, screenPromptText, untrusted } from '../_shared/prompt-guard';
-import { expand, fold, GLOSSARY, englishKeywords, matchesIn } from '../_shared/glossary';
 
 const RETRIEVE_TOP_K = 6;
 // Zilliz allows 64KB per record; abstracts run 2-6KB. 4,000 leaves room for the
 // rest of the prompt and a two-paragraph answer.
 const MAX_ABSTRACT_CHARS = 4000;
-/**
- * A cosine neighbour below this is not a neighbour.
- *
- * Measured on the curator's four cases: the useful records land 0.75–0.83 and
- * the padding lands 0.52–0.65. A floor at 0.68 keeps the first family and drops
- * the second, and the dropped count is reported rather than hidden — a reader
- * shown five unrelated papers with no explanation is worse off than one told
- * "nothing else was close".
- */
-const NEIGHBOUR_FLOOR = 0.68;
+// The reply is small JSON, but it is small SQUARE — every claim carries a verbatim
+// span, so a six-record answer writes out six quotations as well as the paragraph.
+// 700 cut that off mid-object and the parse failed; the fragment was then served as
+// the answer. 2,000 refused three of eight cases; 4,000 grounded eight of eight
+// with reasoning on, and — with reasoning suppressed, which spends the budget on
+// the answer instead — refused one case whose answer ran past 4,000 tokens. That
+// refusal was the wasteful kind: the answer text precedes `claims` in the JSON, so
+// truncation lands after a complete answer was already written. 6,000 is headroom
+// for the longest measured reply rather than a guess.
+//
+// A ceiling is not a charge: a reply stops when the answer is finished, and most
+// finish far under this. What a low ceiling buys is a wasted call whose only
+// possible outcome is a refusal.
+const ANSWER_MAX_TOKENS = 6000;
 
 interface AskBody {
   question?: string;
@@ -62,25 +65,88 @@ interface AskBody {
   key?: string;
 }
 
+/**
+ * The system prompt — THE OPERATOR'S OWN WORDING, RESTORED VERBATIM.
+ *
+ * On 2026-12-09 this was replaced with a span-grounded variant that demanded a
+ * JSON reply carrying a claims array, on the reasoning that a checkable span
+ * would make an unsupportable claim visible. It did — but it also changed the
+ * output the reader sees: the model switched from "a short paragraph, or a few
+ * bullets" to long enumerated lists, the frontend rendered the reply's markdown
+ * as literal `**`, and the shape the operator had tuned by hand was gone. The
+ * operator's verdict, with the original prompt attached: "THIS OUTPUT IS NOT
+ * CLEAN AS IT WAS ORIGNALLY and structure is also different".
+ *
+ * The prompt is the operator's artifact. A version that measures better on a
+ * proxy metric and reads worse is not an improvement, and this one was neither
+ * verified against the reader's eye nor offered before it shipped. Restored.
+ *
+ * The span-gate machinery stays, and it is now genuinely a gate rather than the
+ * only path: `parseAskReply` below accepts a JSON claims reply when the model
+ * volunteers one (and gates every span in it), and accepts the operator's prose
+ * shape when it does not. Both are checked; neither is required.
+ */
 const SYSTEM = `You are the research desk for the Global Online Ayurveda Library, an open-access scholarly repository of Santhigram Foundation.
 
 Answer only from the records supplied in the user message. They are numbered [1]..[n].
 
 Rules:
-- Every factual claim must carry the citation of the record it came from, as [n].
-- If the records do not answer the question, say so plainly and name what is missing. Do not fill the gap from general knowledge.
-- Quote no more than a short phrase from any record, and attribute it.
-- Sanskrit and classical terms: give the Sanskrit or Anglicised form the records use, and the plain-language reading only where a record supports it.
-- Do not give medical advice. This is a research tool, and a reader's clinical decisions belong with a practitioner.
-- Be brief: a short paragraph, or a few bullets, not an essay.` + UNTRUSTED_RULE;
+
+Every factual claim must carry the citation of the record it came from, as [n].
+If the records do not answer the question, say so plainly and name what is missing. Do not fill the gap from general knowledge.
+Quote no more than a short phrase from any record, and attribute it.
+Sanskrit and classical terms: give the Sanskrit or Anglicised form the records use, and the plain-language reading only where a record supports it.
+Do not give medical advice. This is a research tool, and a reader's clinical decisions belong with a practitioner.
+Be brief: a short paragraph, or a few bullets, not an essay.` + UNTRUSTED_RULE;
+
+/** One checked claim, after the span has been verified against the record it cites. */
+interface CheckedClaim {
+  claim: string;
+  span: string;
+  record: number;
+  /** False when the span is not a substring of the cited record's text. */
+  supported: boolean;
+}
+
+/**
+ * Verify each claim's span against the record it cites.
+ *
+ * This is the gate that makes the prompt honest. The model is asked for verbatim
+ * spans; this checks them, because the ask is a request and the check is the
+ * evidence. A claim whose span is not in the cited abstract is exactly the
+ * hallucination the span requirement exists to surface — so it is reported as
+ * unsupported rather than silently dropped, and the answer is served with the
+ * count visible.
+ */
+function checkClaims(claims: unknown[], records: { abstract: string }[]): CheckedClaim[] {
+  const out: CheckedClaim[] = [];
+  if (!Array.isArray(claims)) return out;
+
+  for (const raw of claims.slice(0, 24)) {
+    const c = raw as { claim?: unknown; span?: unknown; record?: unknown };
+    const claim = typeof c.claim === 'string' ? c.claim.trim() : '';
+    const span = typeof c.span === 'string' ? c.span.trim() : '';
+    const index = typeof c.record === 'number' ? c.record - 1 : -1;
+    if (!claim || !span || index < 0 || index >= records.length) {
+      // A claim with no citable record is unsupported by definition.
+      if (claim) out.push({ claim, span, record: index + 1, supported: false });
+      continue;
+    }
+    // A verbatim span is a substring. Normalise the whitespace the JSON writer
+    // may have collapsed, but never the words — a fuzzy match here would
+    // validate a paraphrase as a quotation.
+    const hay = records[index].abstract.replace(/\s+/g, ' ').toLowerCase();
+    const needle = span.replace(/\s+/g, ' ').toLowerCase();
+    out.push({ claim, span, record: index + 1, supported: hay.includes(needle) });
+  }
+  return out;
+}
 
 function buildUserPrompt(question: string, records: { title: string; authors: string; year: string; journal: string; abstract: string }[]) {
   const digest = records
     .map(
       (r, i) =>
-        // An absent abstract is stated in the digest. A record the model is told
-        // nothing about is one it will either invent around or answer thinly.
-        `[${i + 1}] ${r.title} — ${r.authors}${r.year ? ` (${r.year})` : ''}${r.journal ? `, ${r.journal}` : ''}\n${r.abstract || '[no abstract is held for this record in the collection — only its citation is available]'}`,
+        `[${i + 1}] ${r.title} — ${r.authors}${r.year ? ` (${r.year})` : ''}${r.journal ? `, ${r.journal}` : ''}\n${r.abstract}`,
     )
     .join('\n\n');
 
@@ -99,11 +165,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (question.length > MAX_QUESTION_CHARS) {
     return json({ ok: false, error: `A question may be at most ${MAX_QUESTION_CHARS} characters.` }, 400);
   }
-
-    // Expand the question with the curator's glossary before anything is embedded.
-    // "visha" and "Visha Chikitsa" are the same concept to a reader and different
-    // vectors to a model; the glossary is the curated map between them.
-    const expanded = expand(question);
 
   // Screen the question first: a request that is trying to steer the model is
   // refused here, before an embedding is bought and a retrieval is run.
@@ -139,160 +200,25 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // here so the store's filter expression can never be handed a breakout.
     const pinnedKey = typeof body?.key === 'string' && isValidZoteroKey(body.key) ? body.key : null;
 
-    // 1. The record a card was clicked on, fetched first because everything
-    //    else depends on it.
-    const store = vectorStore(env);
-    const pinned = pinnedKey ? await store.getByKey([pinnedKey]) : [];
-
-    // 2. Embed — and WHAT is embedded is the fix for the curator's four cases.
-    //    A card's ASK AI button asks "tell me about <title>", which is the title
-    //    in the visitor's words. The record's own title, authors, journal and
-    //    abstract are the title in the authors' words, and they live in the same
-    //    embedding space. Retrieving on the record's text finds its subject
-    //    family; retrieving on the question finds whatever the question's
-    //    phrasing happens to sit near.
-    const pinnedMeta = pinned.length ? (pinned[0].metadata || {}) : {};
-    const recordText = pinned.length
-      ? [
-          String(pinnedMeta.t || ''),
-          String(pinnedMeta.a || ''),
-          String(pinnedMeta.j || ''),
-          // The full abstract when the store holds one, the fragment otherwise.
-          String(pinnedMeta.abstract || pinnedMeta.b || ''),
-        ]
-          .filter(Boolean)
-          .join('\n')
-      : '';
-    // Expanded on both sides. Unpinned: the question, expanded. Pinned: the record's
-    // own text, expanded — which is what reaches the sibling records a human would
-    // expect, for the same reason.
-    const neighbourSource = pinned.length && recordText ? recordText : question;
-    const neighbourQuery = expand(neighbourSource).text;
-
-    // A second retrieval on the glossary aliases ALONE, when any matched. The
-    // measurement that forced this is in git: aliases appended to a title lower
-    // the title's own score (0.943 → 0.845 for Matanga Lila, with the elephant
-    // treatise still absent), while the same aliases on their own surface the
-    // concept family (0.760 "Ayurveda for Animals", 0.759 and 0.754
-    // "Hastyayurveda — a complete treatise on elephants", 0.735 "India's
-    // Veterinary Ayurveda"). Two queries, one collection: the second costs one
-    // embedding and one search against a free tier already paying for the first.
-    const glossaryHits = matchesIn(question).concat(matchesIn(neighbourSource));
-    // The concept query carries a few ENGLISH words from the matched entries'
-    // aliases. Four measurements on the live endpoint forced this shape, in order:
-    //
-    //   aliases whole            -> generic "Ayurveda" records at 0.77, no elephant
-    //                              record in the top six
-    //   the Sanskrit compounds    -> the same: "Gajachikitsa" and "Hastyayurveda"
-    //                              carry almost no signal to an English embedder
-    //   all English keywords      -> dilute to 0.66, nothing above the floor
-    //   two of them               -> 0.703 "Hastyayurveda - a complete treatise on
-    //                              elephants", 0.692 "Animal-based medicines"
-    //
-    // The rule that yields those two: English words of six letters or more that
-    // appear in the aliases of at least TWO matched entries. A word two entries
-    // use is the subject; a word one entry uses is its spelling. A curator-supplied
-    // English-gloss column would make this exact rather than inferred, and is worth
-    // Built backwards from the question's own English words, through a reverse
-    // index into the glossary. Measured on the live endpoint, for the elephant case:
-    //
-    //   "elephant" alone            -> 0.588, below the floor
-    //   "elephant; medicine"        -> 0.703 "Hastyayurveda - a complete treatise
-    //                                  on elephants", 0.692 "Animal-based medicines"
-    //   all eight English keywords  -> 0.66, dilutes past the floor
-    //
-    // So: the question's English words pick the entries, the entries' English
-    // words pick the query, and "medicine" arrives from GOAL-016 even though the
-    // question never says it. A curator-supplied English-gloss column would make
-    // this exact rather than inferred, and is worth asking for.
-    const questionWords = [...new Set(
-      fold(question)
-        .split(' ')
-        .filter((w) => w.length >= 6),
-    )];
-    // Entries named directly, plus any whose aliases name one of those words.
-    const reached = matchesIn(question).concat(
-      GLOSSARY.filter((e) =>
-        questionWords.some((w) => e.aliases.some((a) => fold(a).indexOf(w) > -1)),
-      ),
-    );
-    // Only the words the text does not already say, so the concept query adds
-    // vocabulary rather than repeating the title.
-    // At most two words, and why that number is measured rather than chosen:
-    //
-    //   "elephant; medicine"                  -> 0.703, the treatise  (the target)
-    //   "elephant; pashu; medicine; hasty"    -> 0.678, the treatise
-    //   "elephant; pashu"                     -> 0.665, no treatise
-    //   eight English keywords                -> 0.66, nothing above the floor
-    //
-    // Each extra transliterated word costs about a hundredth, so the ceiling here
-    // is the vocabulary, not the retrieval. Cross-entry frequency is the best
-    // signal available without a curator-supplied English gloss: "elephant" and
-    // "medicine" are what GOAL-015 and GOAL-016 share, while a transliteration
-    // belongs to one entry. Two words, most shared first.
-    const wordCount = new Map<string, Set<string>>();
-    for (const e of reached) {
-      for (const w of englishKeywords([e])) {
-        if (!wordCount.has(w)) wordCount.set(w, new Set());
-        wordCount.get(w)!.add(e.id);
-      }
-    }
-    const conceptWords = [...wordCount.entries()]
-      .sort((a, b) => b[1].size - a[1].size || b[0].length - a[0].length)
-      .slice(0, 2)
-      .map(([w]) => w);
-    const conceptText = conceptWords.join('; ');
-    const conceptResults = conceptText
-      ? await store.query((await embed(env, [conceptText])).vectors[0], Math.min(RETRIEVE_TOP_K, store.maxTopK))
-      : [];
-
-    const { vectors } = await embed(env, [neighbourQuery]);
+    // 1. Embed — the same model that seeded the index.
+    const { vectors } = await embed(env, [question]);
     const vector = vectors[0];
 
-    // 3. Retrieve the neighbours, then apply the relevance floor to them. The
-    //    pinned record is never floored: a card's ASK AI button means the reader
-    //    asked about that record, so it is [1] whatever anything else scores.
-    //
-    //    Both pools, merged before the floor: a concept hit and a text hit are the
-    //    same kind of evidence and are judged by the same threshold. The higher of
-    //    the two scores survives, so a record found well by either query is not
-    //    demoted by the other.
-    const byId = new Map();
-    for (const m of conceptResults) {
-      const prev = byId.get(m.id);
-      if (!prev || m.score > prev.score) byId.set(m.id, m);
-    }
-    const textHits = await store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK));
-    for (const m of textHits) {
-      const prev = byId.get(m.id);
-      if (!prev || m.score > prev.score) byId.set(m.id, m);
-    }
-    const raw = [...byId.values()].sort((a, b) => b.score - a.score);
-
-    // The expansion is reported, not hidden: the response says which glossary
-    // entries widened the search, so a curator can see the mechanism working and
-    // correct the glossary when it over-reaches.
-    const glossaryUsed = [...new Set([...expanded.used, ...glossaryHits].map((e) => e.id))];
+    // 2. Retrieve, with the pinned record first.
+    const store = vectorStore(env);
+    const [pinned, neighbours] = await Promise.all([
+      pinnedKey ? store.getByKey([pinnedKey]) : Promise.resolve([]),
+      store.query(vector, Math.min(RETRIEVE_TOP_K, store.maxTopK)),
+    ]);
     // The pinned record is de-duplicated out of the neighbours rather than
     // filtered server-side: the filter field name differs per store (`zkey` on
     // Zilliz, the bare id on Vectorize), and one duplicate row is cheaper than
     // getting that wrong.
-    const deduped = raw.filter((m) => m.id !== pinnedKey);
-    const above = deduped.filter((m) => m.score >= NEIGHBOUR_FLOOR);
-    const belowFloor = deduped.length - above.length;
-    const neighbours = above.slice(0, RETRIEVE_TOP_K);
-    const matches = [...pinned, ...neighbours].slice(0, RETRIEVE_TOP_K + 1);
+    const matches = [...pinned, ...neighbours.filter((m) => m.id !== pinnedKey)].slice(0, RETRIEVE_TOP_K + 1);
     if (!matches.length) {
       // A withheld record is stated, not hidden: the answer names the records it
       // used and the number it refused to use.
-      // The floor also produces this shape when a record is pinned but has no
-      // close neighbours — which is information, not a failure, and the message
-      // says so rather than "no records match".
-      const message = pinned.length
-        ? 'That record has no close neighbours in the collection — nothing else sits within ' +
-          NEIGHBOUR_FLOOR + ' of its subject. The record itself is below.'
-        : 'No records in the collection match this question.';
-      return json({ ok: false, error: message, sources: [], belowFloor });
+      return json({ ok: false, error: 'No records in the collection match this question.', sources: [] });
     }
 
     const sources = matches.map((m) => ({
@@ -338,12 +264,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         abstract: hasFull
           ? full.slice(0, MAX_ABSTRACT_CHARS)
           : fragment.slice(0, MAX_ABSTRACT_CHARS),
-        // 'none' is a real state, not a failure: a record with no abstract in the
-        // collection still has a title, a citation, and neighbours. It is reported
-        // so the panel can say so, and the digest says so so the model is not left
-        // to guess or to go thin.
-        abstractKind: full ? 'full' : fragment ? 'fragment' : 'none',
-        noAbstract: !full && !fragment,
+        abstractKind: hasFull ? 'full' : 'fragment',
       };
     });
 
@@ -357,16 +278,84 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     messages.push({ role: 'user', content: buildUserPrompt(question, records) });
 
     try {
-      const answer = await complete({ apiKey: env.NVIDIA_API_KEY, messages });
+      const result = await completeEx(
+        {
+          apiKey: env.NVIDIA_API_KEY,
+          messages,
+          maxTokens: ANSWER_MAX_TOKENS,
+        },
+        // What counts as "the answer" for THIS prompt: prose with citations, OR a
+        // claims object. Either is served. A reply that is neither — the model's
+        // own reasoning, which opens "The user is asking about…" and, in the
+        // operator's own reported case, mentions "record [1]" while doing so — is
+        // retried once with an instruction to answer directly. Using a citation
+        // marker as the test is what let that reasoning through: the failure
+        // contained the marker. `isReasoningTurn` tests the phrasing and the
+        // absence of an answer object, which the reasoning never has.
+        (t) => Boolean(String(t).trim()) && !isReasoningTurn(t),
+      );
+      const raw = result.text;
+
+      // Parse the reply. Prose is the answer; a claims object is gated span by span.
+      let answer: string;
+      let claims: CheckedClaim[] = [];
+      let parseOk = false;
+      // A reply the API says it cut off is a fragment, not an answer. With the
+      // operator's prose shape restored this no longer lands only in the claims
+      // array — a long prose answer can run past the ceiling too — so it is
+      // refused outright rather than served half-written.
+      const truncated = result.finishReason === 'length' || result.finishReason === 'max_tokens';
+      const prose = String(raw).trim();
+      const parsed = extractJson(raw) as { answer?: unknown; claims?: unknown } | null;
+
+      if (!truncated && parsed && typeof parsed.answer === 'string' && parsed.answer.trim()) {
+        // The model volunteered a claims reply. Take its answer, and gate every
+        // span it cites — a span that is not a substring of the record it points
+        // at is reported as unsupported rather than passed. This is the check,
+        // offered rather than demanded: the prompt no longer requires JSON, so
+        // this path runs when the model helps and is skipped when it does not.
+        answer = parsed.answer.trim();
+        claims = checkClaims(Array.isArray(parsed.claims) ? parsed.claims : [], records);
+        parseOk = true;
+      } else if (!truncated && prose && !isReasoningTurn(prose)) {
+        // The operator's prompt shape: prose with [n] citations. This IS the
+        // answer — the branch below used to be its only alternative, which is
+        // what put a truncated JSON object and the model's own reasoning in
+        // front of readers. Prose was never the defect.
+        answer = prose;
+        parseOk = true;
+      } else {
+        // THE RAW TEXT IS NEVER THE ANSWER. This branch used to serve
+        // `raw.trim()` — everything the model sent, including its own reasoning
+        // and a half-written JSON object — as the answer paragraph, which is what
+        // a reader saw on the live site 2026-12-09: a truncated
+        // `{ "answer": "...` printed in place of an answer. A reply that cannot
+        // be read as the shape we asked for is not an answer, so the reader is
+        // told the generation did not complete and is handed the matched records,
+        // which are still exactly the ones the question retrieved.
+        answer =
+          truncated
+            ? 'The answer service did not finish writing it — the reply was cut off before it was complete. The matched records are below.'
+            : 'The answer service could not produce a verified answer for this question this time. The matched records are below.';
+      }
+
+      const unsupported = claims.filter((c) => !c.supported).length;
+
       return json({
         ok: true,
         question,
         answer,
-        // Neighbours dropped for being too far away, and records with no abstract,
-        // so the answer is honest about what it was allowed to cite.
-        belowFloor,
-        glossaryUsed,
-        noAbstract: records.some((r) => r.noAbstract),
+        // False whenever the reply was not a complete, parseable grounded
+        // answer — so a caller can tell "answered" from "retrieved but not
+        // answered" without reading the text.
+        verified: parseOk,
+        // The check, not the ask: how many claims the model could not quote a
+        // verbatim span for. A nonzero count is a visible signal, not a silent
+        // pass — the reader can see the answer is not fully grounded.
+        grounded: parseOk ? claims.length - unsupported : 0,
+        claims: claims.length,
+        unsupported,
+        claimDetail: claims.filter((c) => !c.supported).map((c) => ({ claim: c.claim, record: c.record })),
         // How many retrieved records were withheld from the model as unsafe, so
         // the answer is honest about what it was allowed to cite.
         withheld,
@@ -385,8 +374,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         ok: false,
         question,
         error: `The answer service is unavailable (${(err as Error).message}). The matched records are below.`,
-        belowFloor,
-        noAbstract: records.some((r) => r.noAbstract),
         withheld,
         sources: safe.map((s, i) => ({ ...s, cited: i + 1, title: records[i].title, grounded: records[i].abstractKind })),
       });

@@ -7,13 +7,19 @@ and logs live, and what must change when.
 ## Every session, without exception
 
 ```
-npm run preflight     # before you touch anything
-npm run postflight    # when you stop, before you close
+npm run preflight     # before you touch anything — run from the workspace root
+                      # (D:/Kimi/Zcode-SSG-library); this repo's package.json has no
+                      # preflight script. Repo-local: node scripts/preflight-live.mjs
+npm run postflight    # when you stop, before you close — also from the workspace root
 ```
 
 `preflight` hits the live services and compares them to the LIVE STATE block in
 GOVERNANCE.md. **It fails when that block is wrong** — which is the point: a stale
 governance file must stop a session rather than let it inherit a false fact.
+Compared automatically (`scripts/check-governance.mjs`): PAGES_PROJECT,
+PRODUCTION_BRANCH, R2_BUCKET, D1_PINS, D1_POST_DATES, D1_ZOTERO_ITEMS,
+CURATED_ARTICLES. The block's other six values (ZILLIZ_*, VECTORIZE_INDEX,
+R2_INDEX_KEY, ZOTERO_GROUP) are declarations, not measurements.
 
 `postflight` asks whether this session changed a service, a deploy step, a
 credential location, or anything that just broke — and checks that the file it

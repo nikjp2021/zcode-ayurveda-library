@@ -1,763 +1,3047 @@
 {
- "generated": "2026-12-07",
- "source": "Master Glossary.html",
- "count": 58,
- "categories": [
-  "Classical Samhita",
-  "Classical Manuscript",
-  "Classical Text",
-  "Veterinary Ayurveda",
-  "Plant Science",
-  "Rasashastra Text",
-  "Branch",
-  "Medicinal Plant",
-  "Formulation",
-  "Clinical Concept"
- ],
+ "generated": "2026-12-08T15:17:18.935Z",
+ "source": "03-GOAL_Ayurveda_Semantic_Mapping_and_Query_Expansion_Glossary_v1 - GOAL_Ayurveda_Semantic_Mapping_.csv",
+ "count": 157,
+ "columns": {
+  "id": 0,
+  "term": 1,
+  "category": 2,
+  "aliases": 3,
+  "gloss": 4,
+  "pillar": 5
+ },
  "entries": [
   {
    "id": "GOAL-001",
-   "category": "Classical Samhita",
-   "term": "Charaka Samhita",
+   "term": "Abhyanga",
+   "category": "Formulation",
    "aliases": [
-    "Caraka Saṃhitā",
-    "Caraka Samhita",
-    "Agnivesha Tantra",
-    "Brihat Trayi",
-    "Kayachikitsa",
-    "Internal Medicine"
+    "Oil Massage",
+    "Sarvanga Abhyanga",
+    "Therapeutic Massage"
    ],
+   "forms": [
+    "Abhyanga",
+    "Oil Massage",
+    "Sarvanga Abhyanga",
+    "Therapeutic Massage"
+   ],
+   "english_gloss": "therapeutic oil massage; external oleation",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-002",
-   "category": "Classical Samhita",
-   "term": "Sushruta Samhita",
+   "term": "Agada Tantra",
+   "category": "Branch",
    "aliases": [
-    "Suśruta Saṃhitā",
-    "Sushrut Samhita",
-    "Brihat Trayi",
-    "Shalya Tantra",
-    "Shalakya Tantra",
-    "Ayurvedic Surgery"
+    "Agadatantra",
+    "Visha Chikitsa",
+    "Toxicology"
    ],
+   "forms": [
+    "Agada Tantra",
+    "Agadatantra",
+    "Visha Chikitsa",
+    "Toxicology"
+   ],
+   "english_gloss": "toxicology; poisoning; antidote",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-003",
-   "category": "Classical Samhita",
-   "term": "Ashtanga Hridayam",
+   "term": "Agni",
+   "category": "Clinical Concept",
    "aliases": [
-    "Aṣṭāṅga Hṛdayam",
-    "Ashtanga Hridaya",
-    "Vagbhata",
-    "Brihat Trayi",
-    "Ashtanga Sangraha"
+    "Jatharagni",
+    "Digestive Fire",
+    "Metabolic Fire"
    ],
+   "forms": [
+    "Agni",
+    "Jatharagni",
+    "Digestive Fire",
+    "Metabolic Fire"
+   ],
+   "english_gloss": "digestive fire; metabolism",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-004",
-   "category": "Classical Samhita",
-   "term": "Ashtanga Sangraha",
+   "term": "Ahara and Pathya",
+   "category": "Clinical Concept",
    "aliases": [
-    "Aṣṭāṅga Saṅgraha",
-    "Vriddha Vagbhata",
-    "Brihat Trayi",
-    "Ashtanga Hridayam"
+    "Ahara",
+    "Pathya",
+    "Apathya",
+    "Ayurvedic Diet",
+    "Dietetics"
    ],
+   "forms": [
+    "Ahara and Pathya",
+    "Ahara",
+    "Pathya",
+    "Apathya",
+    "Ayurvedic Diet",
+    "Dietetics"
+   ],
+   "english_gloss": "therapeutic diet; nutrition; food regimen",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-005",
-   "category": "Classical Samhita",
-   "term": "Madhava Nidana",
+   "term": "Aloe Vera",
+   "category": "Medicinal Plant",
    "aliases": [
-    "Mādhava Nidāna",
-    "Madhava Nidanam",
-    "Rugvinishchaya",
-    "Laghu Trayi",
-    "Nidana",
-    "Ayurvedic Diagnostics"
+    "Aloe barbadensis",
+    "Kumari"
    ],
+   "forms": [
+    "Aloe Vera",
+    "Aloe barbadensis",
+    "Kumari"
+   ],
+   "english_gloss": "aloe plant; skin healing and digestive care",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-006",
-   "category": "Classical Samhita",
-   "term": "Sharangadhara Samhita",
+   "term": "Ama",
+   "category": "Clinical Concept",
    "aliases": [
-    "Śārṅgadhara Saṃhitā",
-    "Sarangadhara Samhita",
-    "Laghu Trayi",
-    "Bhaishajya Kalpana",
-    "Ayurvedic Pharmaceutics"
+    "Amavisha",
+    "Metabolic Toxin"
    ],
+   "forms": [
+    "Ama",
+    "Amavisha",
+    "Metabolic Toxin"
+   ],
+   "english_gloss": "metabolic residue; toxin accumulation",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-007",
-   "category": "Classical Samhita",
-   "term": "Bhavaprakasha",
+   "term": "Amavata",
+   "category": "Clinical Concept",
    "aliases": [
-    "Bhāvaprakāśa",
-    "Bhavaprakasha Nighantu",
-    "Bhavamishra",
-    "Laghu Trayi",
-    "Dravyaguna"
+    "Rheumatoid Arthritis"
    ],
+   "forms": [
+    "Amavata",
+    "Rheumatoid Arthritis"
+   ],
+   "english_gloss": "rheumatoid arthritis; joint inflammation",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-008",
-   "category": "Classical Manuscript",
-   "term": "Bower Manuscript",
+   "term": "Amla",
+   "category": "Clinical Concept",
    "aliases": [
-    "Navanitakam",
-    "Nāvanītaka",
-    "Early Ayurvedic Manuscript",
-    "Gupta Medical Manuscript"
+    "Amla Rasa",
+    "Sour Taste",
+    "Acidic Taste"
    ],
+   "forms": [
+    "Amla",
+    "Amla Rasa",
+    "Sour Taste",
+    "Acidic Taste"
+   ],
+   "english_gloss": "sour taste; digestive stimulation and metabolic warming",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-009",
-   "category": "Classical Text",
-   "term": "Kashyapa Samhita",
+   "term": "Anumana",
+   "category": "Clinical Concept",
    "aliases": [
-    "Kāśyapa Saṃhitā",
-    "Vriddha Jivakiya Tantra",
-    "Kaumarabhritya",
-    "Ayurvedic Pediatrics"
+    "Inference",
+    "Logical Deduction",
+    "Pramana",
+    "Pariksha"
    ],
+   "forms": [
+    "Anumana",
+    "Inference",
+    "Logical Deduction",
+    "Pramana",
+    "Pariksha"
+   ],
+   "english_gloss": "clinical inference; logical deduction; diagnostic reasoning",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-010",
-   "category": "Classical Text",
-   "term": "Bhela Samhita",
+   "term": "Aptopadesha",
+   "category": "Clinical Concept",
    "aliases": [
-    "Bhelā Saṃhitā",
-    "Bhela Tantra",
-    "Atreya Tradition",
-    "Kayachikitsa"
+    "Aptopadesa",
+    "Shabda Pramana",
+    "Authoritative Testimony",
+    "Classical Testimony"
    ],
+   "forms": [
+    "Aptopadesha",
+    "Aptopadesa",
+    "Shabda Pramana",
+    "Authoritative Testimony",
+    "Classical Testimony"
+   ],
+   "english_gloss": "authoritative testimony; scriptural and expert evidence",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-011",
-   "category": "Classical Text",
-   "term": "Harita Samhita",
+   "term": "Arbuda",
+   "category": "Clinical Concept",
    "aliases": [
-    "Hārīta Saṃhitā",
-    "Atreya Tradition",
-    "Kayachikitsa"
+    "Cancer",
+    "Oncology",
+    "Tumor",
+    "Neoplasm"
    ],
+   "forms": [
+    "Arbuda",
+    "Cancer",
+    "Oncology",
+    "Tumor",
+    "Neoplasm"
+   ],
+   "english_gloss": "cancer care; oncology; tumor support",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-012",
-   "category": "Classical Text",
-   "term": "Chakradatta",
+   "term": "Arjuna",
+   "category": "Medicinal Plant",
    "aliases": [
-    "Cakradatta",
-    "Chikitsa Sangraha",
-    "Chakrapanidatta",
-    "Clinical Therapeutics"
+    "Terminalia arjuna"
    ],
+   "forms": [
+    "Arjuna",
+    "Terminalia arjuna"
+   ],
+   "english_gloss": "arjuna bark; heart and vascular health",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-013",
-   "category": "Classical Text",
-   "term": "Sahasrayogam",
+   "term": "Arsha",
+   "category": "Clinical Concept",
    "aliases": [
-    "Sahasrayoga",
-    "Kerala Ayurveda Formulary",
-    "Traditional Formulations"
+    "Hemorrhoids",
+    "Piles",
+    "Fistula in Ano",
+    "Bhagandara"
    ],
+   "forms": [
+    "Arsha",
+    "Hemorrhoids",
+    "Piles",
+    "Fistula in Ano",
+    "Bhagandara"
+   ],
+   "english_gloss": "anorectal disorders; hemorrhoids; fistula",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-014",
-   "category": "Classical Text",
-   "term": "Chikitsamanjari",
+   "term": "Artificial Intelligence in Ayurveda",
+   "category": "Plant Science",
    "aliases": [
-    "Cikitsāmañjarī",
-    "Kerala Ayurveda Tradition",
-    "Clinical Manual"
+    "Artificial Intelligence",
+    "Machine Learning",
+    "Deep Learning",
+    "Predictive Modeling"
    ],
+   "forms": [
+    "Artificial Intelligence in Ayurveda",
+    "Artificial Intelligence",
+    "Machine Learning",
+    "Deep Learning",
+    "Predictive Modeling"
+   ],
+   "english_gloss": "artificial intelligence; machine learning diagnostics",
+   "theme_pillar": "Innovation",
    "status": "Active"
   },
   {
    "id": "GOAL-015",
-   "category": "Veterinary Ayurveda",
-   "term": "Matanga Lila",
+   "term": "Asava and Arishta",
+   "category": "Formulation",
    "aliases": [
-    "Mātaṅgalīlā",
-    "Nilakantha",
-    "Hastyayurveda",
-    "Gajashastra",
-    "Gajachikitsa",
-    "Elephant Ayurveda",
-    "Pashu Ayurveda"
+    "Asava",
+    "Arishta",
+    "Fermented Decoction",
+    "Herbal Wine"
    ],
+   "forms": [
+    "Asava and Arishta",
+    "Asava",
+    "Arishta",
+    "Fermented Decoction",
+    "Herbal Wine"
+   ],
+   "english_gloss": "fermented herbal liquid; tonic",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-016",
-   "category": "Veterinary Ayurveda",
-   "term": "Hastyayurveda",
+   "term": "Ashtanga Hridayam",
+   "category": "Classical Samhita",
    "aliases": [
-    "Hastyāyurveda",
-    "Palakapya",
-    "Matanga Lila",
-    "Gajashastra",
-    "Gajachikitsa",
-    "Elephant Medicine",
-    "Pashu Ayurveda"
+    "Ashtanga Hridaya",
+    "Astanga Hrdaya"
    ],
+   "forms": [
+    "Ashtanga Hridayam",
+    "Ashtanga Hridaya",
+    "Astanga Hrdaya"
+   ],
+   "english_gloss": "compendium of Ayurveda; eight-limbed medicine",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-017",
-   "category": "Veterinary Ayurveda",
-   "term": "Shalihotra",
+   "term": "Ashtanga Sangraha",
+   "category": "Classical Samhita",
    "aliases": [
-    "Śālihotra",
-    "Shalihotra Samhita",
-    "Ashva Chikitsa",
-    "Ashvayurveda",
-    "Ashvashastra",
-    "Equine Ayurveda",
-    "Horse Medicine",
-    "Pashu Ayurveda"
+    "Astanga Samgraha",
+    "Astanga Sangraha"
    ],
+   "forms": [
+    "Ashtanga Sangraha",
+    "Astanga Samgraha",
+    "Astanga Sangraha"
+   ],
+   "english_gloss": "classical Ayurvedic compendium; foundational treatise",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-018",
+   "term": "Ashvayurveda",
    "category": "Veterinary Ayurveda",
-   "term": "Ashva Chikitsa",
    "aliases": [
-    "Aśvacikitsā",
-    "Nakula",
+    "Ashva Ayurveda",
+    "Ashwa Ayurveda",
     "Shalihotra",
-    "Ashvayurveda",
-    "Equine Medicine",
-    "Pashu Ayurveda"
+    "Shalihotra Shastra",
+    "Ashwa Chikitsa",
+    "Equine Ayurveda"
    ],
+   "forms": [
+    "Ashvayurveda",
+    "Ashva Ayurveda",
+    "Ashwa Ayurveda",
+    "Shalihotra",
+    "Shalihotra Shastra",
+    "Ashwa Chikitsa",
+    "Equine Ayurveda"
+   ],
+   "english_gloss": "horse medicine; equine care; veterinary Ayurveda",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-019",
-   "category": "Plant Science",
-   "term": "Vrikshayurveda",
+   "term": "Ashwagandha",
+   "category": "Medicinal Plant",
    "aliases": [
-    "Vṛkṣāyurveda",
-    "Surapala",
-    "Upavana Vinoda",
-    "Krishi Parashara",
-    "Ayurvedic Botany",
-    "Plant Science"
+    "Withania somnifera",
+    "Indian Winter Cherry"
    ],
+   "forms": [
+    "Ashwagandha",
+    "Withania somnifera",
+    "Indian Winter Cherry"
+   ],
+   "english_gloss": "adaptogen herb; stress and vitality",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-020",
-   "category": "Rasashastra Text",
-   "term": "Rasaratna Samuchchaya",
+   "term": "Atharvaveda",
+   "category": "Classical Text",
    "aliases": [
-    "Rasaratnasamuccaya",
-    "Vagbhata (Rasashastra)",
-    "Rasashastra",
-    "Iatrochemistry",
-    "Mineral Medicine"
+    "Atharva Veda",
+    "Atharvan",
+    "Atharva Samhita"
    ],
+   "forms": [
+    "Atharvaveda",
+    "Atharva Veda",
+    "Atharvan",
+    "Atharva Samhita"
+   ],
+   "english_gloss": "vedic healing text; hymns and medicine",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-021",
-   "category": "Rasashastra Text",
-   "term": "Rasavaiseshika Sutra",
+   "term": "Avaleha",
+   "category": "Formulation",
    "aliases": [
-    "Rasavaiśeṣika Sūtra",
-    "Bhadanta Nagarjuna",
-    "Dravyaguna Philosophy",
-    "Rasa Theory"
+    "Lehya",
+    "Lehyam",
+    "Herbal Jam",
+    "Electuary"
    ],
+   "forms": [
+    "Avaleha",
+    "Lehya",
+    "Lehyam",
+    "Herbal Jam",
+    "Electuary"
+   ],
+   "english_gloss": "herbal confection; semisolid tonic",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-022",
-   "category": "Branch",
-   "term": "Kayachikitsa",
+   "term": "Ayurinformatics",
+   "category": "Plant Science",
    "aliases": [
-    "Kāyacikitsā",
-    "Internal Medicine",
-    "General Medicine",
-    "Chikitsa"
+    "Health Informatics",
+    "Clinical Decision Support",
+    "Ayusoft",
+    "Electronic Health Record"
    ],
+   "forms": [
+    "Ayurinformatics",
+    "Health Informatics",
+    "Clinical Decision Support",
+    "Ayusoft",
+    "Electronic Health Record"
+   ],
+   "english_gloss": "health informatics; digital diagnostics",
+   "theme_pillar": "Innovation",
    "status": "Active"
   },
   {
    "id": "GOAL-023",
-   "category": "Branch",
-   "term": "Panchakarma",
+   "term": "Basti",
+   "category": "Formulation",
    "aliases": [
-    "Pañcakarma",
-    "Shodhana",
-    "Bio-purification",
-    "Vamana",
-    "Virechana",
-    "Basti",
-    "Nasya",
-    "Raktamokshana"
+    "Vasti",
+    "Anuvasana Basti",
+    "Niruha Basti",
+    "Medicated Enema"
    ],
+   "forms": [
+    "Basti",
+    "Vasti",
+    "Anuvasana Basti",
+    "Niruha Basti",
+    "Medicated Enema"
+   ],
+   "english_gloss": "medicated enema; colon therapy",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-024",
-   "category": "Branch",
-   "term": "Dravyaguna",
+   "term": "Bhaishajya Ratnavali",
+   "category": "Classical Text",
    "aliases": [
-    "Dravyaguṇa",
-    "Dravyaguna Vijnana",
-    "Ayurvedic Pharmacology",
-    "Materia Medica",
-    "Nighantu"
+    "Bhaisajya Ratnavali",
+    "Bhaishajyaratnavali"
    ],
+   "forms": [
+    "Bhaishajya Ratnavali",
+    "Bhaisajya Ratnavali",
+    "Bhaishajyaratnavali"
+   ],
+   "english_gloss": "formulations compendium; therapeutics",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-025",
-   "category": "Branch",
-   "term": "Bhaishajya Kalpana",
+   "term": "Bhavaprakasha",
+   "category": "Classical Text",
    "aliases": [
-    "Bhaiṣajya Kalpanā",
-    "Ayurvedic Pharmaceutics",
-    "Drug Preparation",
-    "Sneha Kalpana",
-    "Kashaya Kalpana"
+    "Bhavaprakasa",
+    "Bhavaprakasha Nighantu"
    ],
+   "forms": [
+    "Bhavaprakasha",
+    "Bhavaprakasa",
+    "Bhavaprakasha Nighantu"
+   ],
+   "english_gloss": "materia medica treatise; clinical therapeutics",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-026",
-   "category": "Branch",
-   "term": "Rasashastra",
+   "term": "Bhumyamalaki",
+   "category": "Medicinal Plant",
    "aliases": [
-    "Rasaśāstra",
-    "Ayurvedic Alchemy",
-    "Iatrochemistry",
-    "Herbomineral Formulations",
-    "Bhasma"
+    "Phyllanthus niruri",
+    "Phyllanthus amarus"
    ],
+   "forms": [
+    "Bhumyamalaki",
+    "Phyllanthus niruri",
+    "Phyllanthus amarus"
+   ],
+   "english_gloss": "stonebreaker herb; liver and viral protection",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-027",
+   "term": "Bhuta Vidya",
    "category": "Branch",
-   "term": "Shalya Tantra",
    "aliases": [
-    "Śalya Tantra",
-    "Ayurvedic Surgery",
-    "Kshara Sutra",
-    "Agnikarma"
+    "Graha Chikitsa",
+    "Ayurvedic Psychiatry"
    ],
+   "forms": [
+    "Bhuta Vidya",
+    "Graha Chikitsa",
+    "Ayurvedic Psychiatry"
+   ],
+   "english_gloss": "psychiatry; behavioral and mental disorders",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-028",
-   "category": "Branch",
-   "term": "Shalakya Tantra",
+   "term": "Bija",
+   "category": "Clinical Concept",
    "aliases": [
-    "Śālākya Tantra",
-    "Netra Chikitsa",
-    "ENT and Ophthalmology",
-    "Urdhvanga Chikitsa"
+    "Beeja",
+    "Seed",
+    "Germ Cell",
+    "Gamete",
+    "Ovum and Sperm"
    ],
+   "forms": [
+    "Bija",
+    "Beeja",
+    "Seed",
+    "Germ Cell",
+    "Gamete",
+    "Ovum and Sperm"
+   ],
+   "english_gloss": "seed or germ cell; reproductive essence and heredity",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-029",
-   "category": "Branch",
-   "term": "Kaumarabhritya",
+   "term": "Boswellia",
+   "category": "Medicinal Plant",
    "aliases": [
-    "Kaumārabhṛtya",
-    "Bala Chikitsa",
-    "Ayurvedic Pediatrics and Neonatology"
+    "Boswellia serrata",
+    "Shallaki"
    ],
+   "forms": [
+    "Boswellia",
+    "Boswellia serrata",
+    "Shallaki"
+   ],
+   "english_gloss": "frankincense resin; joint and inflammation care",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-030",
-   "category": "Branch",
-   "term": "Prasuti Tantra &amp; Stri Roga",
+   "term": "Bower Manuscript",
+   "category": "Classical Text",
    "aliases": [
-    "Prasūti Tantra",
-    "Strī Roga",
-    "Ayurvedic Obstetrics and Gynecology",
-    "Women&#39;s Health"
+    "Navanitakam",
+    "Bower Ms",
+    "Ancient Medical Manuscript"
    ],
+   "forms": [
+    "Bower Manuscript",
+    "Navanitakam",
+    "Bower Ms",
+    "Ancient Medical Manuscript"
+   ],
+   "english_gloss": "ancient medical manuscript; classical prescriptions",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-031",
-   "category": "Branch",
-   "term": "Agada Tantra",
+   "term": "Brahmi",
+   "category": "Medicinal Plant",
    "aliases": [
-    "Agadatantra",
-    "Visha Chikitsa",
-    "Ayurvedic Toxicology"
+    "Bacopa monnieri",
+    "Water Hyssop"
    ],
+   "forms": [
+    "Brahmi",
+    "Bacopa monnieri",
+    "Water Hyssop"
+   ],
+   "english_gloss": "memory herb; cognitive and neuroprotection",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-032",
-   "category": "Branch",
-   "term": "Swasthavritta",
+   "term": "Chakradatta",
+   "category": "Classical Text",
    "aliases": [
-    "Svasthavṛtta",
-    "Dinacharya",
-    "Ritucharya",
-    "Sadvritta",
-    "Preventive Medicine",
-    "Daily Regimen"
+    "Chakrapani Datta",
+    "Chikitsa Sangraha"
    ],
+   "forms": [
+    "Chakradatta",
+    "Chakrapani Datta",
+    "Chikitsa Sangraha"
+   ],
+   "english_gloss": "clinical therapeutics compendium; classical remedies",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-033",
-   "category": "Branch",
-   "term": "Pashu Ayurveda",
+   "term": "Charaka Samhita",
+   "category": "Classical Samhita",
    "aliases": [
-    "Paśu Āyurveda",
-    "Mrigayurveda",
-    "Veterinary Ayurveda",
-    "Gajashastra",
-    "Ashvayurveda",
-    "Gavayurveda"
+    "Charaka",
+    "Caraka Samhita",
+    "Caraka"
    ],
+   "forms": [
+    "Charaka Samhita",
+    "Charaka",
+    "Caraka Samhita",
+    "Caraka"
+   ],
+   "english_gloss": "classical medicine treatise; internal medicine",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-034",
-   "category": "Medicinal Plant",
-   "term": "Haridra",
+   "term": "Churna",
+   "category": "Formulation",
    "aliases": [
-    "Haridrā",
-    "Curcuma longa",
-    "Turmeric",
-    "Nisha",
-    "Rajani",
-    "Kanchani"
+    "Choornam",
+    "Herbal Powder"
    ],
+   "forms": [
+    "Churna",
+    "Choornam",
+    "Herbal Powder"
+   ],
+   "english_gloss": "herbal powder; dry oral preparation",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-035",
-   "category": "Medicinal Plant",
-   "term": "Ashwagandha",
+   "term": "Chyawanprash",
+   "category": "Formulation",
    "aliases": [
-    "Aśvagandhā",
-    "Withania somnifera",
-    "Indian Ginseng",
-    "Winter Cherry",
-    "Vajigandha"
+    "Chyavanaprasha",
+    "Chyawanprash Avaleha"
    ],
+   "forms": [
+    "Chyawanprash",
+    "Chyavanaprasha",
+    "Chyawanprash Avaleha"
+   ],
+   "english_gloss": "rejuvenative herbal jam; immunity tonic",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-036",
-   "category": "Medicinal Plant",
-   "term": "Guduchi",
+   "term": "Dhanurveda",
+   "category": "Classical Text",
    "aliases": [
-    "Guḍūcī",
-    "Tinospora cordifolia",
-    "Amrita",
-    "Giloy",
-    "Madhuparni"
+    "Dhanurveda Samhita",
+    "Archery Lore",
+    "Martial Tradition"
    ],
+   "forms": [
+    "Dhanurveda",
+    "Dhanurveda Samhita",
+    "Archery Lore",
+    "Martial Tradition"
+   ],
+   "english_gloss": "martial tradition; archery lore; classical text",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-037",
-   "category": "Medicinal Plant",
-   "term": "Amalaki",
+   "term": "Dhanvantari",
+   "category": "Classical Text",
    "aliases": [
-    "Āmalakī",
-    "Phyllanthus emblica",
-    "Emblica officinalis",
-    "Amla",
-    "Indian Gooseberry",
-    "Dhatri"
+    "Dhanvanthari",
+    "Lord Dhanvantari",
+    "Deity of Ayurveda"
    ],
+   "forms": [
+    "Dhanvantari",
+    "Dhanvanthari",
+    "Lord Dhanvantari",
+    "Deity of Ayurveda"
+   ],
+   "english_gloss": "deity of ayurveda; classical symbol of healing",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-038",
-   "category": "Medicinal Plant",
-   "term": "Brahmi",
+   "term": "Dhatu",
+   "category": "Clinical Concept",
    "aliases": [
-    "Brāhmī",
-    "Bacopa monnieri",
-    "Water Hyssop",
-    "Medhya Rasayana"
+    "Saptadhatu",
+    "Body Tissues"
    ],
+   "forms": [
+    "Dhatu",
+    "Saptadhatu",
+    "Body Tissues"
+   ],
+   "english_gloss": "body tissues; tissue nourishment",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-039",
-   "category": "Medicinal Plant",
-   "term": "Mandukaparni",
+   "term": "Dinacharya",
+   "category": "Clinical Concept",
    "aliases": [
-    "Maṇḍūkaparṇī",
-    "Centella asiatica",
-    "Gotu Kola",
-    "Indian Pennywort",
-    "Medhya Rasayana"
+    "Daily Regimen",
+    "Circadian Routine"
    ],
+   "forms": [
+    "Dinacharya",
+    "Daily Regimen",
+    "Circadian Routine"
+   ],
+   "english_gloss": "daily regimen; circadian habits",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-040",
-   "category": "Medicinal Plant",
-   "term": "Shatavari",
+   "term": "Dosha",
+   "category": "Clinical Concept",
    "aliases": [
-    "Śatāvarī",
-    "Asparagus racemosus",
-    "Wild Asparagus",
-    "Narayani"
+    "Tridosha",
+    "Biological Humors"
    ],
+   "forms": [
+    "Dosha",
+    "Tridosha",
+    "Biological Humors"
+   ],
+   "english_gloss": "biological humors; physiological balance",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-041",
-   "category": "Medicinal Plant",
-   "term": "Yashtimadhu",
+   "term": "Dravyaguna",
+   "category": "Plant Science",
    "aliases": [
-    "Yaṣṭimadhu",
-    "Glycyrrhiza glabra",
-    "Licorice",
-    "Madhuka"
+    "Dravyaguna Vigyana",
+    "Materia Medica",
+    "Pharmacology of Herbs"
    ],
+   "forms": [
+    "Dravyaguna",
+    "Dravyaguna Vigyana",
+    "Materia Medica",
+    "Pharmacology of Herbs"
+   ],
+   "english_gloss": "herbal pharmacology; materia medica; medicinal properties",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-042",
-   "category": "Medicinal Plant",
-   "term": "Nimba",
+   "term": "Garbha",
+   "category": "Clinical Concept",
    "aliases": [
-    "Nimba",
-    "Azadirachta indica",
-    "Neem",
-    "Arishta"
+    "Garba",
+    "Garbha Vigyana",
+    "Embryo",
+    "Fetus",
+    "Gestation",
+    "Prenatal Care"
    ],
+   "forms": [
+    "Garbha",
+    "Garba",
+    "Garbha Vigyana",
+    "Embryo",
+    "Fetus",
+    "Gestation",
+    "Prenatal Care"
+   ],
+   "english_gloss": "embryo and fetus; gestation; prenatal and obstetrics concept",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-043",
-   "category": "Medicinal Plant",
-   "term": "Tulasi",
+   "term": "Ghrita",
+   "category": "Formulation",
    "aliases": [
-    "Tulasī",
-    "Ocimum tenuiflorum",
-    "Ocimum sanctum",
-    "Holy Basil",
-    "Surasa"
+    "Ghee",
+    "Medicated Ghee",
+    "Clarified Butter"
    ],
+   "forms": [
+    "Ghrita",
+    "Ghee",
+    "Medicated Ghee",
+    "Clarified Butter"
+   ],
+   "english_gloss": "medicated ghee; lipid carrier",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-044",
+   "term": "Ginger",
    "category": "Medicinal Plant",
-   "term": "Shunthi / Ardraka",
    "aliases": [
-    "Śuṇṭhī",
-    "Ārdraka",
     "Zingiber officinale",
-    "Ginger",
-    "Dry Ginger",
-    "Vishwabheshaja"
+    "Shunthi",
+    "Ardraka"
    ],
+   "forms": [
+    "Ginger",
+    "Zingiber officinale",
+    "Shunthi",
+    "Ardraka"
+   ],
+   "english_gloss": "ginger root; digestion and nausea relief",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-045",
-   "category": "Medicinal Plant",
-   "term": "Pippali",
+   "term": "Grahani and Amlapitta",
+   "category": "Clinical Concept",
    "aliases": [
-    "Pippalī",
-    "Piper longum",
-    "Long Pepper",
-    "Magadhi"
+    "Grahani",
+    "Amlapitta",
+    "IBS",
+    "Hyperacidity",
+    "Gastritis"
    ],
+   "forms": [
+    "Grahani and Amlapitta",
+    "Grahani",
+    "Amlapitta",
+    "IBS",
+    "Hyperacidity",
+    "Gastritis"
+   ],
+   "english_gloss": "digestive disorders; acidity; bowel syndrome",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-046",
-   "category": "Medicinal Plant",
-   "term": "Maricha",
+   "term": "Gridhrasi",
+   "category": "Clinical Concept",
    "aliases": [
-    "Marica",
-    "Piper nigrum",
-    "Black Pepper",
-    "Vellaja"
+    "Sciatica",
+    "Lumbar Radiculopathy"
    ],
+   "forms": [
+    "Gridhrasi",
+    "Sciatica",
+    "Lumbar Radiculopathy"
+   ],
+   "english_gloss": "sciatica; lower back and nerve pain",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-047",
+   "term": "Guduchi",
    "category": "Medicinal Plant",
-   "term": "Guggulu",
    "aliases": [
-    "Guggulu",
-    "Commiphora wightii",
-    "Commiphora mukul",
-    "Indian Bdellium"
+    "Tinospora cordifolia",
+    "Amrita",
+    "Giloy"
    ],
+   "forms": [
+    "Guduchi",
+    "Tinospora cordifolia",
+    "Amrita",
+    "Giloy"
+   ],
+   "english_gloss": "immunomodulator herb; fever and metabolic care",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-048",
+   "term": "Guggul",
    "category": "Medicinal Plant",
-   "term": "Shilajatu",
    "aliases": [
-    "Śilājatu",
-    "Shilajit",
-    "Asphaltum punjabianum",
-    "Mineral Pitch"
+    "Commiphora wightii",
+    "Commiphora mukul"
    ],
+   "forms": [
+    "Guggul",
+    "Commiphora wightii",
+    "Commiphora mukul"
+   ],
+   "english_gloss": "guggul resin; lipid and joint support",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-049",
-   "category": "Formulation",
-   "term": "Triphala",
+   "term": "Hastyayurveda",
+   "category": "Veterinary Ayurveda",
    "aliases": [
-    "Triphalā",
-    "Haritaki",
-    "Bibhitaki",
-    "Amalaki",
-    "Vara"
+    "Hasty Ayurveda",
+    "Hasti Ayurveda",
+    "Gaja Ayurveda",
+    "Elephant Ayurveda"
    ],
+   "forms": [
+    "Hastyayurveda",
+    "Hasty Ayurveda",
+    "Hasti Ayurveda",
+    "Gaja Ayurveda",
+    "Elephant Ayurveda"
+   ],
+   "english_gloss": "elephant medicine; veterinary Ayurveda",
+   "theme_pillar": "ExploreAyurveda",
    "status": "Active"
   },
   {
    "id": "GOAL-050",
-   "category": "Formulation",
-   "term": "Trikatu",
+   "term": "Hridroga",
+   "category": "Clinical Concept",
    "aliases": [
-    "Trikaṭu",
-    "Shunthi",
-    "Maricha",
-    "Pippali",
-    "Tryushana"
+    "Cardiovascular Disease",
+    "Heart Disease",
+    "Cardiac Care"
    ],
+   "forms": [
+    "Hridroga",
+    "Cardiovascular Disease",
+    "Heart Disease",
+    "Cardiac Care"
+   ],
+   "english_gloss": "heart disease; cardiovascular care",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-051",
-   "category": "Formulation",
-   "term": "Dashamoola",
+   "term": "Integrative Medicine",
+   "category": "Branch",
    "aliases": [
-    "Daśamūla",
-    "Dashamula",
-    "Brihat Panchamoola",
-    "Laghu Panchamoola"
+    "Integrative Healthcare",
+    "Whole Person Health",
+    "Complementary Medicine",
+    "AYUSH"
    ],
+   "forms": [
+    "Integrative Medicine",
+    "Integrative Healthcare",
+    "Whole Person Health",
+    "Complementary Medicine",
+    "AYUSH"
+   ],
+   "english_gloss": "integrative medicine; whole-person care",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-052",
-   "category": "Formulation",
-   "term": "Chyawanprash",
+   "term": "Jwara",
+   "category": "Clinical Concept",
    "aliases": [
-    "Cyavanaprāśa",
-    "Chyavanaprasha",
-    "Avaleha",
-    "Rasayana"
+    "Fever",
+    "Pyrexia",
+    "Vishamajwara"
    ],
+   "forms": [
+    "Jwara",
+    "Fever",
+    "Pyrexia",
+    "Vishamajwara"
+   ],
+   "english_gloss": "fever; infectious and inflammatory pyrexia",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-053",
-   "category": "Clinical Concept",
-   "term": "Tridosha",
+   "term": "Kalamegha",
+   "category": "Medicinal Plant",
    "aliases": [
-    "Tridoṣa",
-    "Dosha",
-    "Vata",
-    "Pitta",
-    "Kapha"
+    "Andrographis paniculata",
+    "King of Bitters"
    ],
+   "forms": [
+    "Kalamegha",
+    "Andrographis paniculata",
+    "King of Bitters"
+   ],
+   "english_gloss": "andrographis herb; liver and immune support",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-054",
+   "term": "Kamala",
    "category": "Clinical Concept",
-   "term": "Prakriti",
    "aliases": [
-    "Prakṛti",
-    "Deha Prakriti",
-    "Manasa Prakriti",
-    "Ayurvedic Constitution",
-    "Phenotype"
+    "Jaundice",
+    "Hepatitis",
+    "Liver Disorder"
    ],
+   "forms": [
+    "Kamala",
+    "Jaundice",
+    "Hepatitis",
+    "Liver Disorder"
+   ],
+   "english_gloss": "jaundice; liver disease; hepatoprotection",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-055",
+   "term": "Kapha",
    "category": "Clinical Concept",
-   "term": "Agni &amp; Ama",
    "aliases": [
-    "Agni",
-    "Jatharagni",
-    "Mandagni",
-    "Āma",
-    "Digestive Fire",
-    "Metabolic Toxins"
+    "Kapha Dosha",
+    "Shleshma"
    ],
+   "forms": [
+    "Kapha",
+    "Kapha Dosha",
+    "Shleshma"
+   ],
+   "english_gloss": "structural humor; fluid balance",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-056",
-   "category": "Clinical Concept",
-   "term": "Rasayana",
+   "term": "Kapikacchu",
+   "category": "Medicinal Plant",
    "aliases": [
-    "Rasāyana",
-    "Rejuvenation Therapy",
-    "Immunomodulation",
-    "Geriatrics",
-    "Medhya Rasayana"
+    "Mucuna pruriens",
+    "Velvet Bean"
    ],
+   "forms": [
+    "Kapikacchu",
+    "Mucuna pruriens",
+    "Velvet Bean"
+   ],
+   "english_gloss": "velvet bean; neurological and Parkinson support",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-057",
+   "term": "Kasa and Shwasa",
    "category": "Clinical Concept",
-   "term": "Prameha",
    "aliases": [
-    "Prameha",
-    "Madhumeha",
-    "Diabetes Mellitus",
-    "Metabolic Disorder"
+    "Kasa",
+    "Shwasa",
+    "Bronchial Asthma",
+    "Tamaka Shwasa"
    ],
+   "forms": [
+    "Kasa and Shwasa",
+    "Kasa",
+    "Shwasa",
+    "Bronchial Asthma",
+    "Tamaka Shwasa"
+   ],
+   "english_gloss": "respiratory care; asthma; cough",
+   "theme_pillar": "Evidence",
    "status": "Active"
   },
   {
    "id": "GOAL-058",
+   "term": "Kashaya",
    "category": "Clinical Concept",
-   "term": "Amavata",
    "aliases": [
-    "Āmavāta",
-    "Sandhivata",
-    "Vatarakta",
-    "Rheumatoid Arthritis",
-    "Osteoarthritis",
-    "Gout"
+    "Kashaya Rasa",
+    "Astringent Taste",
+    "Astringency"
    ],
+   "forms": [
+    "Kashaya",
+    "Kashaya Rasa",
+    "Astringent Taste",
+    "Astringency"
+   ],
+   "english_gloss": "astringent taste; drying and tissue-contracting action",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-059",
+   "term": "Kashyapa Samhita",
+   "category": "Classical Samhita",
+   "aliases": [
+    "Kasyapa Samhita",
+    "Vriddha Jivakiya Tantra"
+   ],
+   "forms": [
+    "Kashyapa Samhita",
+    "Kasyapa Samhita",
+    "Vriddha Jivakiya Tantra"
+   ],
+   "english_gloss": "classical pediatrics treatise; maternal and child care",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-060",
+   "term": "Katu",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Katu Rasa",
+    "Pungent Taste",
+    "Acrid Taste",
+    "Spicy Taste"
+   ],
+   "forms": [
+    "Katu",
+    "Katu Rasa",
+    "Pungent Taste",
+    "Acrid Taste",
+    "Spicy Taste"
+   ],
+   "english_gloss": "pungent taste; clearing and digestive ignition",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-061",
+   "term": "Kaumarabhritya",
+   "category": "Branch",
+   "aliases": [
+    "Bala Chikitsa",
+    "Pediatrics"
+   ],
+   "forms": [
+    "Kaumarabhritya",
+    "Bala Chikitsa",
+    "Pediatrics"
+   ],
+   "english_gloss": "pediatrics; maternal and child health",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-062",
+   "term": "Kayachikitsa",
+   "category": "Branch",
+   "aliases": [
+    "Kaya Chikitsa",
+    "Internal Medicine"
+   ],
+   "forms": [
+    "Kayachikitsa",
+    "Kaya Chikitsa",
+    "Internal Medicine"
+   ],
+   "english_gloss": "internal medicine; general medicine",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-063",
+   "term": "Kizhi and Pinda Sweda",
+   "category": "Formulation",
+   "aliases": [
+    "Pinda Sweda",
+    "Patra Pinda Sweda",
+    "Navarakizhi",
+    "Bolus Fomentation"
+   ],
+   "forms": [
+    "Kizhi and Pinda Sweda",
+    "Pinda Sweda",
+    "Patra Pinda Sweda",
+    "Navarakizhi",
+    "Bolus Fomentation"
+   ],
+   "english_gloss": "herbal bolus fomentation; musculoskeletal therapy",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-064",
+   "term": "Kriya",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Kriya Sharira",
+    "Chikitsa",
+    "Therapeutic Action",
+    "Physiological Function"
+   ],
+   "forms": [
+    "Kriya",
+    "Kriya Sharira",
+    "Chikitsa",
+    "Therapeutic Action",
+    "Physiological Function"
+   ],
+   "english_gloss": "physiological action; therapeutic intervention; body function",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-065",
+   "term": "Ksharasutra",
+   "category": "Formulation",
+   "aliases": [
+    "Kshara Sutra",
+    "Medicated Seton",
+    "Alkaline Thread"
+   ],
+   "forms": [
+    "Ksharasutra",
+    "Kshara Sutra",
+    "Medicated Seton",
+    "Alkaline Thread"
+   ],
+   "english_gloss": "medicated surgical thread; fistula therapy",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-066",
+   "term": "Kwatha",
+   "category": "Formulation",
+   "aliases": [
+    "Kashaya",
+    "Decoction",
+    "Herbal Decoction"
+   ],
+   "forms": [
+    "Kwatha",
+    "Kashaya",
+    "Decoction",
+    "Herbal Decoction"
+   ],
+   "english_gloss": "herbal decoction; aqueous extract",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-067",
+   "term": "Lavana",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Lavana Rasa",
+    "Salty Taste",
+    "Saindhava",
+    "Salt"
+   ],
+   "forms": [
+    "Lavana",
+    "Lavana Rasa",
+    "Salty Taste",
+    "Saindhava",
+    "Salt"
+   ],
+   "english_gloss": "salty taste; moisture retention and softening action",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-068",
+   "term": "Madhava Nidana",
+   "category": "Classical Text",
+   "aliases": [
+    "Madhavanidana",
+    "Rugvinischaya"
+   ],
+   "forms": [
+    "Madhava Nidana",
+    "Madhavanidana",
+    "Rugvinischaya"
+   ],
+   "english_gloss": "clinical diagnosis treatise; pathology",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-069",
+   "term": "Madhura",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Madhura Rasa",
+    "Sweet Taste",
+    "Madhura Skandha"
+   ],
+   "forms": [
+    "Madhura",
+    "Madhura Rasa",
+    "Sweet Taste",
+    "Madhura Skandha"
+   ],
+   "english_gloss": "sweet taste; nourishing and tissue-building quality",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-070",
+   "term": "Manas Roga and Unmada",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Manas Roga",
+    "Unmada",
+    "Mental Health",
+    "Stress",
+    "Anxiety",
+    "Depression"
+   ],
+   "forms": [
+    "Manas Roga and Unmada",
+    "Manas Roga",
+    "Unmada",
+    "Mental Health",
+    "Stress",
+    "Anxiety",
+    "Depression"
+   ],
+   "english_gloss": "mental health; stress; cognitive well-being",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-071",
+   "term": "Mandukaparni",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Centella asiatica",
+    "Gotu Kola"
+   ],
+   "forms": [
+    "Mandukaparni",
+    "Centella asiatica",
+    "Gotu Kola"
+   ],
+   "english_gloss": "gotu kola; wound healing and cognition",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-072",
+   "term": "Marma",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Marma Chikitsa",
+    "Marma Points",
+    "Vital Points"
+   ],
+   "forms": [
+    "Marma",
+    "Marma Chikitsa",
+    "Marma Points",
+    "Vital Points"
+   ],
+   "english_gloss": "vital anatomical points; bodywork therapy",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-073",
+   "term": "Matanga Lila",
+   "category": "Classical Text",
+   "aliases": [
+    "Matangalila",
+    "Matalila",
+    "Gajashastra",
+    "Gajachikitsa"
+   ],
+   "forms": [
+    "Matanga Lila",
+    "Matangalila",
+    "Matalila",
+    "Gajashastra",
+    "Gajachikitsa"
+   ],
+   "english_gloss": "elephant lore; elephant medicine",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-074",
+   "term": "Medoroga and Sthaulya",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Sthaulya",
+    "Medoroga",
+    "Obesity",
+    "Dyslipidemia"
+   ],
+   "forms": [
+    "Medoroga and Sthaulya",
+    "Sthaulya",
+    "Medoroga",
+    "Obesity",
+    "Dyslipidemia"
+   ],
+   "english_gloss": "obesity; metabolic syndrome; lipids",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-075",
+   "term": "Molecular Docking and Network Pharmacology",
+   "category": "Plant Science",
+   "aliases": [
+    "Network Pharmacology",
+    "Molecular Docking",
+    "Systems Biology",
+    "In Silico"
+   ],
+   "forms": [
+    "Molecular Docking and Network Pharmacology",
+    "Network Pharmacology",
+    "Molecular Docking",
+    "Systems Biology",
+    "In Silico"
+   ],
+   "english_gloss": "computational screening; pathway modeling",
+   "theme_pillar": "Innovation",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-076",
+   "term": "Moringa",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Moringa oleifera",
+    "Shigru",
+    "Drumstick"
+   ],
+   "forms": [
+    "Moringa",
+    "Moringa oleifera",
+    "Shigru",
+    "Drumstick"
+   ],
+   "english_gloss": "moringa leaf; nutrition and metabolic support",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-077",
+   "term": "Mutrakrichra and Ashmari",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Mutrakrichra",
+    "Ashmari",
+    "Urolithiasis",
+    "Kidney Stones",
+    "Urinary"
+   ],
+   "forms": [
+    "Mutrakrichra and Ashmari",
+    "Mutrakrichra",
+    "Ashmari",
+    "Urolithiasis",
+    "Kidney Stones",
+    "Urinary"
+   ],
+   "english_gloss": "urinary disorders; kidney stones; dysuria",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-078",
+   "term": "Nadi Pariksha",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Pulse Diagnosis",
+    "Nadi Vigyan",
+    "Ashtasthana Pariksha"
+   ],
+   "forms": [
+    "Nadi Pariksha",
+    "Pulse Diagnosis",
+    "Nadi Vigyan",
+    "Ashtasthana Pariksha"
+   ],
+   "english_gloss": "pulse diagnosis; clinical examination",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-079",
+   "term": "Nasya",
+   "category": "Formulation",
+   "aliases": [
+    "Shirovirechana",
+    "Nasal Administration",
+    "Errhine Therapy"
+   ],
+   "forms": [
+    "Nasya",
+    "Shirovirechana",
+    "Nasal Administration",
+    "Errhine Therapy"
+   ],
+   "english_gloss": "nasal therapy; sinus and cranial care",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-080",
+   "term": "Neem",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Azadirachta indica",
+    "Nimba"
+   ],
+   "forms": [
+    "Neem",
+    "Azadirachta indica",
+    "Nimba"
+   ],
+   "english_gloss": "neem tree; antimicrobial and skin care",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-081",
+   "term": "Netradhara",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Netra Dhara",
+    "Akshi Tarpana",
+    "Ocular Irrigation",
+    "Eye Wash"
+   ],
+   "forms": [
+    "Netradhara",
+    "Netra Dhara",
+    "Akshi Tarpana",
+    "Ocular Irrigation",
+    "Eye Wash"
+   ],
+   "english_gloss": "ocular therapy; herbal eye irrigation and wash",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-082",
+   "term": "Nidana",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Hetu",
+    "Etiology",
+    "Clinical Diagnosis"
+   ],
+   "forms": [
+    "Nidana",
+    "Hetu",
+    "Etiology",
+    "Clinical Diagnosis"
+   ],
+   "english_gloss": "disease etiology; clinical diagnosis",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-083",
+   "term": "Nidra",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Sleep",
+    "Traya Upastambha",
+    "Restorative Sleep"
+   ],
+   "forms": [
+    "Nidra",
+    "Sleep",
+    "Traya Upastambha",
+    "Restorative Sleep"
+   ],
+   "english_gloss": "sleep; one of the three pillars of life; restorative rest",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-084",
+   "term": "Nyaya",
+   "category": "Philosophical Concept",
+   "aliases": [
+    "Nyaya Darshana",
+    "Nyaya Philosophy",
+    "Logic and Inference"
+   ],
+   "forms": [
+    "Nyaya",
+    "Nyaya Darshana",
+    "Nyaya Philosophy",
+    "Logic and Inference"
+   ],
+   "english_gloss": "logical reasoning; formal debate and inference",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-085",
+   "term": "Ojas",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Ojus",
+    "Vital Essence",
+    "Immunity"
+   ],
+   "forms": [
+    "Ojas",
+    "Ojus",
+    "Vital Essence",
+    "Immunity"
+   ],
+   "english_gloss": "vital essence; immunity; resilience",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-086",
+   "term": "Pakshaghata",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Stroke",
+    "Hemiplegia",
+    "Paralysis",
+    "Neurorehabilitation"
+   ],
+   "forms": [
+    "Pakshaghata",
+    "Stroke",
+    "Hemiplegia",
+    "Paralysis",
+    "Neurorehabilitation"
+   ],
+   "english_gloss": "stroke recovery; paralysis; neurorehabilitation",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-087",
+   "term": "Panchakarma",
+   "category": "Formulation",
+   "aliases": [
+    "Panchkarma",
+    "Bio-purification",
+    "Detoxification Therapy"
+   ],
+   "forms": [
+    "Panchakarma",
+    "Panchkarma",
+    "Bio-purification",
+    "Detoxification Therapy"
+   ],
+   "english_gloss": "detoxification therapy; cleansing procedures",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-088",
+   "term": "Panchamahabhuta",
+   "category": "Philosophical Concept",
+   "aliases": [
+    "Pancha Mahabhuta",
+    "Mahabhuta",
+    "Five Elements",
+    "Bhuta"
+   ],
+   "forms": [
+    "Panchamahabhuta",
+    "Pancha Mahabhuta",
+    "Mahabhuta",
+    "Five Elements",
+    "Bhuta"
+   ],
+   "english_gloss": "five great elements; elemental matter theory",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-089",
+   "term": "Pandu Roga",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Pandu",
+    "Anemia",
+    "Iron Deficiency"
+   ],
+   "forms": [
+    "Pandu Roga",
+    "Pandu",
+    "Anemia",
+    "Iron Deficiency"
+   ],
+   "english_gloss": "anemia; blood deficiency; fatigue",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-090",
+   "term": "Pashu Ayurveda",
+   "category": "Veterinary Ayurveda",
+   "aliases": [
+    "Pashu Chikitsa",
+    "Veterinary Ayurveda",
+    "Animal Ayurveda"
+   ],
+   "forms": [
+    "Pashu Ayurveda",
+    "Pashu Chikitsa",
+    "Veterinary Ayurveda",
+    "Animal Ayurveda"
+   ],
+   "english_gloss": "veterinary Ayurveda; animal health",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-091",
+   "term": "Pippali",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Piper longum",
+    "Long Pepper"
+   ],
+   "forms": [
+    "Pippali",
+    "Piper longum",
+    "Long Pepper"
+   ],
+   "english_gloss": "long pepper; respiratory and bioavailability herb",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-092",
+   "term": "Pitta",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Pitta Dosha",
+    "Agni Pitta"
+   ],
+   "forms": [
+    "Pitta",
+    "Pitta Dosha",
+    "Agni Pitta"
+   ],
+   "english_gloss": "metabolic humor; thermoregulation",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-093",
+   "term": "Prakriti",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Prakruti",
+    "Body Constitution",
+    "Ayurvedic Phenotype"
+   ],
+   "forms": [
+    "Prakriti",
+    "Prakruti",
+    "Body Constitution",
+    "Ayurvedic Phenotype"
+   ],
+   "english_gloss": "body constitution; personalized medicine",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-094",
+   "term": "Pramana",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Pramaan",
+    "Means of Knowledge",
+    "Valid Cognition",
+    "Epistemology"
+   ],
+   "forms": [
+    "Pramana",
+    "Pramaan",
+    "Means of Knowledge",
+    "Valid Cognition",
+    "Epistemology"
+   ],
+   "english_gloss": "means of valid knowledge; diagnostic evidence; epistemology",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-095",
+   "term": "Prameha and Madhumeha",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Prameha",
+    "Madhumeha",
+    "Diabetes Mellitus"
+   ],
+   "forms": [
+    "Prameha and Madhumeha",
+    "Prameha",
+    "Madhumeha",
+    "Diabetes Mellitus"
+   ],
+   "english_gloss": "diabetes mellitus; metabolic disorder",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-096",
+   "term": "Prasuti Tantra and Stri Roga",
+   "category": "Branch",
+   "aliases": [
+    "Prasuti Tantra",
+    "Stri Roga",
+    "Gynecology",
+    "Obstetrics"
+   ],
+   "forms": [
+    "Prasuti Tantra and Stri Roga",
+    "Prasuti Tantra",
+    "Stri Roga",
+    "Gynecology",
+    "Obstetrics"
+   ],
+   "english_gloss": "obstetrics; gynecology; women health",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-097",
+   "term": "Punarnava",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Boerhavia diffusa"
+   ],
+   "forms": [
+    "Punarnava",
+    "Boerhavia diffusa"
+   ],
+   "english_gloss": "boerhavia herb; kidney and edema support",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-098",
+   "term": "Purusha",
+   "category": "Philosophical Concept",
+   "aliases": [
+    "Consciousness",
+    "Pure Awareness",
+    "Self Principle"
+   ],
+   "forms": [
+    "Purusha",
+    "Consciousness",
+    "Pure Awareness",
+    "Self Principle"
+   ],
+   "english_gloss": "conscious self; pure awareness; philosophical principle",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-099",
+   "term": "Pushpayurveda",
+   "category": "Plant Science",
+   "aliases": [
+    "Pushpa Ayurveda",
+    "Pushpashastra",
+    "Floriculture",
+    "Flower Lore",
+    "Floral Medicine"
+   ],
+   "forms": [
+    "Pushpayurveda",
+    "Pushpa Ayurveda",
+    "Pushpashastra",
+    "Floriculture",
+    "Flower Lore",
+    "Floral Medicine"
+   ],
+   "english_gloss": "flower lore; floriculture; botanical blossoms",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-100",
+   "term": "Raga Chikitsa and Music",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Music Therapy",
+    "Ayurveda and Music",
+    "Sound Therapy",
+    "Gandharva Veda"
+   ],
+   "forms": [
+    "Raga Chikitsa and Music",
+    "Music Therapy",
+    "Ayurveda and Music",
+    "Sound Therapy",
+    "Gandharva Veda"
+   ],
+   "english_gloss": "music therapy; sound healing; mood",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-101",
+   "term": "Raktachapa",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Hypertension",
+    "High Blood Pressure"
+   ],
+   "forms": [
+    "Raktachapa",
+    "Hypertension",
+    "High Blood Pressure"
+   ],
+   "english_gloss": "hypertension; blood pressure; cardiovascular",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-102",
+   "term": "Raktamokshana",
+   "category": "Formulation",
+   "aliases": [
+    "Bloodletting",
+    "Jalaukavacharana",
+    "Leech Therapy"
+   ],
+   "forms": [
+    "Raktamokshana",
+    "Bloodletting",
+    "Jalaukavacharana",
+    "Leech Therapy"
+   ],
+   "english_gloss": "bloodletting therapy; leech therapy",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-103",
+   "term": "Rasa",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Shad Rasa",
+    "Taste",
+    "Gustatory Quality",
+    "Bodily Fluid",
+    "Mercury"
+   ],
+   "forms": [
+    "Rasa",
+    "Shad Rasa",
+    "Taste",
+    "Gustatory Quality",
+    "Bodily Fluid",
+    "Mercury"
+   ],
+   "english_gloss": "taste quality; bodily fluid; alchemical mercury",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-104",
+   "term": "Rasashastra",
+   "category": "Rasashastra Text",
+   "aliases": [
+    "Rasa Shastra",
+    "Bhasma",
+    "Mineral Medicine"
+   ],
+   "forms": [
+    "Rasashastra",
+    "Rasa Shastra",
+    "Bhasma",
+    "Mineral Medicine"
+   ],
+   "english_gloss": "herbo-mineral alchemy; metallic preparations",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-105",
+   "term": "Rasatarangini",
+   "category": "Rasashastra Text",
+   "aliases": [
+    "Rasa Tarangini"
+   ],
+   "forms": [
+    "Rasatarangini",
+    "Rasa Tarangini"
+   ],
+   "english_gloss": "alchemical pharmaceutics; mineral processing",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-106",
+   "term": "Rasavaiseshika",
+   "category": "Rasashastra Text",
+   "aliases": [
+    "Rasavaiseshika Sutra",
+    "Rasa Vaisheshika",
+    "Alchemical Physics"
+   ],
+   "forms": [
+    "Rasavaiseshika",
+    "Rasavaiseshika Sutra",
+    "Rasa Vaisheshika",
+    "Alchemical Physics"
+   ],
+   "english_gloss": "alchemical physics; substance properties; classical text",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-107",
+   "term": "Rasayana Tantra",
+   "category": "Branch",
+   "aliases": [
+    "Rasayana",
+    "Rejuvenation",
+    "Geriatrics"
+   ],
+   "forms": [
+    "Rasayana Tantra",
+    "Rasayana",
+    "Rejuvenation",
+    "Geriatrics"
+   ],
+   "english_gloss": "rejuvenation; longevity; immunomodulation",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-108",
+   "term": "Reverse Pharmacology",
+   "category": "Plant Science",
+   "aliases": [
+    "Ethnopharmacology",
+    "Drug Discovery",
+    "Translational Research"
+   ],
+   "forms": [
+    "Reverse Pharmacology",
+    "Ethnopharmacology",
+    "Drug Discovery",
+    "Translational Research"
+   ],
+   "english_gloss": "drug discovery; translational medicine",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-109",
+   "term": "Rigveda",
+   "category": "Classical Text",
+   "aliases": [
+    "Rig Veda",
+    "Rgveda",
+    "Rg Veda",
+    "Vedic Hymns"
+   ],
+   "forms": [
+    "Rigveda",
+    "Rig Veda",
+    "Rgveda",
+    "Rg Veda",
+    "Vedic Hymns"
+   ],
+   "english_gloss": "earliest vedic hymns; foundational knowledge",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-110",
+   "term": "Ritucharya",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Seasonal Regimen",
+    "Seasonal Adaptation"
+   ],
+   "forms": [
+    "Ritucharya",
+    "Seasonal Regimen",
+    "Seasonal Adaptation"
+   ],
+   "english_gloss": "seasonal regimen; seasonal adaptation",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-111",
+   "term": "Sadvritta",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Sadvrutta",
+    "Achara Rasayana",
+    "Code of Conduct",
+    "Ethical Conduct"
+   ],
+   "forms": [
+    "Sadvritta",
+    "Sadvrutta",
+    "Achara Rasayana",
+    "Code of Conduct",
+    "Ethical Conduct"
+   ],
+   "english_gloss": "ethical conduct; behavioral regimen; mental hygiene",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-112",
+   "term": "Saffron",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Crocus sativus",
+    "Kumkuma",
+    "Kesar"
+   ],
+   "forms": [
+    "Saffron",
+    "Crocus sativus",
+    "Kumkuma",
+    "Kesar"
+   ],
+   "english_gloss": "saffron stigma; mood and antioxidant spice",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-113",
+   "term": "Sahasrayogam",
+   "category": "Classical Text",
+   "aliases": [
+    "Sahasra Yogam",
+    "Kerala Formulary"
+   ],
+   "forms": [
+    "Sahasrayogam",
+    "Sahasra Yogam",
+    "Kerala Formulary"
+   ],
+   "english_gloss": "traditional formulations compendium; herbal recipes",
+   "theme_pillar": "Integration",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-114",
+   "term": "Samkhya",
+   "category": "Philosophical Concept",
+   "aliases": [
+    "Sankhya",
+    "Samkhya Darshana",
+    "Prakriti and Purusha",
+    "Enumeration"
+   ],
+   "forms": [
+    "Samkhya",
+    "Sankhya",
+    "Samkhya Darshana",
+    "Prakriti and Purusha",
+    "Enumeration"
+   ],
+   "english_gloss": "classical enumeration philosophy; cosmic evolution framework",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-115",
+   "term": "Samprapti",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Pathogenesis",
+    "Disease Progression"
+   ],
+   "forms": [
+    "Samprapti",
+    "Pathogenesis",
+    "Disease Progression"
+   ],
+   "english_gloss": "disease pathogenesis; mechanism",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-116",
+   "term": "Sandhivata",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Sandhigata Vata",
+    "Osteoarthritis"
+   ],
+   "forms": [
+    "Sandhivata",
+    "Sandhigata Vata",
+    "Osteoarthritis"
+   ],
+   "english_gloss": "osteoarthritis; joint degeneration",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-117",
+   "term": "Shad Darshana",
+   "category": "Philosophical Concept",
+   "aliases": [
+    "Shad Darshan",
+    "Six Darshanas",
+    "Six Philosophical Systems",
+    "Indian Philosophy"
+   ],
+   "forms": [
+    "Shad Darshana",
+    "Shad Darshan",
+    "Six Darshanas",
+    "Six Philosophical Systems",
+    "Indian Philosophy"
+   ],
+   "english_gloss": "six classical philosophies; orthodox philosophical schools",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-118",
+   "term": "Shalakya Tantra",
+   "category": "Branch",
+   "aliases": [
+    "Shalakyatantra",
+    "ENT",
+    "Ophthalmology",
+    "Netra Chikitsa"
+   ],
+   "forms": [
+    "Shalakya Tantra",
+    "Shalakyatantra",
+    "ENT",
+    "Ophthalmology",
+    "Netra Chikitsa"
+   ],
+   "english_gloss": "head and neck; eye and ear care",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-119",
+   "term": "Shalya Tantra",
+   "category": "Branch",
+   "aliases": [
+    "Shalyatantra",
+    "Surgery",
+    "Ksharasutra"
+   ],
+   "forms": [
+    "Shalya Tantra",
+    "Shalyatantra",
+    "Surgery",
+    "Ksharasutra"
+   ],
+   "english_gloss": "surgery; surgical procedures",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-120",
+   "term": "Sharngadhara Samhita",
+   "category": "Classical Text",
+   "aliases": [
+    "Sharangdhara",
+    "Sarngadhara Samhita"
+   ],
+   "forms": [
+    "Sharngadhara Samhita",
+    "Sharangdhara",
+    "Sarngadhara Samhita"
+   ],
+   "english_gloss": "pharmacy treatise; formulation standards",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-121",
+   "term": "Shatavari",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Asparagus racemosus"
+   ],
+   "forms": [
+    "Shatavari",
+    "Asparagus racemosus"
+   ],
+   "english_gloss": "women health herb; reproductive and mucosal care",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-122",
+   "term": "Shatkriyakala",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Shat Kriyakala",
+    "Six Stages of Disease",
+    "Kriya Kala",
+    "Disease Progression Stages"
+   ],
+   "forms": [
+    "Shatkriyakala",
+    "Shat Kriyakala",
+    "Six Stages of Disease",
+    "Kriya Kala",
+    "Disease Progression Stages"
+   ],
+   "english_gloss": "six disease stages; pathogenesis progression; early diagnosis",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-123",
+   "term": "Shilajit",
+   "category": "Formulation",
+   "aliases": [
+    "Shilajatu",
+    "Asphaltum punjabianum",
+    "Mineral Pitch"
+   ],
+   "forms": [
+    "Shilajit",
+    "Shilajatu",
+    "Asphaltum punjabianum",
+    "Mineral Pitch"
+   ],
+   "english_gloss": "mineral pitch; vitality and metabolic tonic",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-124",
+   "term": "Shirodhara",
+   "category": "Formulation",
+   "aliases": [
+    "Oil Pouring Therapy",
+    "Takradhara",
+    "Ksheeradhara"
+   ],
+   "forms": [
+    "Shirodhara",
+    "Oil Pouring Therapy",
+    "Takradhara",
+    "Ksheeradhara"
+   ],
+   "english_gloss": "forehead oil therapy; stress relief",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-125",
+   "term": "Snehana",
+   "category": "Formulation",
+   "aliases": [
+    "Oleation",
+    "Snehapana",
+    "Internal Oleation"
+   ],
+   "forms": [
+    "Snehana",
+    "Oleation",
+    "Snehapana",
+    "Internal Oleation"
+   ],
+   "english_gloss": "oleation therapy; lipid administration",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-126",
+   "term": "Soma",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Somavalli",
+    "Somalata",
+    "Soma Rasa",
+    "Sarcostemma acidum",
+    "Sacred Plant"
+   ],
+   "forms": [
+    "Soma",
+    "Somavalli",
+    "Somalata",
+    "Soma Rasa",
+    "Sarcostemma acidum",
+    "Sacred Plant"
+   ],
+   "english_gloss": "sacred plant; ritual elixir; botanical tonic",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-127",
+   "term": "Srotas",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Srotamsi",
+    "Body Channels",
+    "Transport Channels"
+   ],
+   "forms": [
+    "Srotas",
+    "Srotamsi",
+    "Body Channels",
+    "Transport Channels"
+   ],
+   "english_gloss": "body channels; physiological transport",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-128",
+   "term": "Supraja Janana",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Supraja Janam",
+    "Healthy Progeny",
+    "Eugenic Conception",
+    "Garbha Sanskara"
+   ],
+   "forms": [
+    "Supraja Janana",
+    "Supraja Janam",
+    "Healthy Progeny",
+    "Eugenic Conception",
+    "Garbha Sanskara"
+   ],
+   "english_gloss": "healthy progeny; preconception and fetal wellness",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-129",
+   "term": "Sushruta Samhita",
+   "category": "Classical Samhita",
+   "aliases": [
+    "Sushruta",
+    "Susruta",
+    "Susruta Samhita"
+   ],
+   "forms": [
+    "Sushruta Samhita",
+    "Sushruta",
+    "Susruta",
+    "Susruta Samhita"
+   ],
+   "english_gloss": "classical surgery treatise; surgical medicine",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-130",
+   "term": "Swasthavritta",
+   "category": "Branch",
+   "aliases": [
+    "Preventive Medicine",
+    "Public Health",
+    "Hygiene"
+   ],
+   "forms": [
+    "Swasthavritta",
+    "Preventive Medicine",
+    "Public Health",
+    "Hygiene"
+   ],
+   "english_gloss": "preventive health; hygiene; lifestyle",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-131",
+   "term": "Swedana",
+   "category": "Formulation",
+   "aliases": [
+    "Sudation",
+    "Steam Therapy",
+    "Bashpa Sweda",
+    "Nadi Sweda"
+   ],
+   "forms": [
+    "Swedana",
+    "Sudation",
+    "Steam Therapy",
+    "Bashpa Sweda",
+    "Nadi Sweda"
+   ],
+   "english_gloss": "sudation therapy; herbal steam sweating",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-132",
+   "term": "Tadvis Sambhasha",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Sambhasha",
+    "Scientific Discourse",
+    "Scholarly Debate",
+    "Knowledge Assimilation"
+   ],
+   "forms": [
+    "Tadvis Sambhasha",
+    "Sambhasha",
+    "Scientific Discourse",
+    "Scholarly Debate",
+    "Knowledge Assimilation"
+   ],
+   "english_gloss": "scientific discourse; scholarly debate; knowledge synthesis",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-133",
+   "term": "Taila",
+   "category": "Formulation",
+   "aliases": [
+    "Thailam",
+    "Medicated Oil",
+    "Herbal Oil"
+   ],
+   "forms": [
+    "Taila",
+    "Thailam",
+    "Medicated Oil",
+    "Herbal Oil"
+   ],
+   "english_gloss": "medicated oil; topical lipid base",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-134",
+   "term": "Telemedicine and Digital Health",
+   "category": "Plant Science",
+   "aliases": [
+    "Telehealth",
+    "Mobile Health",
+    "Digital Wellness"
+   ],
+   "forms": [
+    "Telemedicine and Digital Health",
+    "Telehealth",
+    "Mobile Health",
+    "Digital Wellness"
+   ],
+   "english_gloss": "telemedicine; remote health care",
+   "theme_pillar": "Innovation",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-135",
+   "term": "Tikta",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Tikta Rasa",
+    "Bitter Taste",
+    "Bitters"
+   ],
+   "forms": [
+    "Tikta",
+    "Tikta Rasa",
+    "Bitter Taste",
+    "Bitters"
+   ],
+   "english_gloss": "bitter taste; cooling and detoxifying action",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-136",
+   "term": "Trikatu",
+   "category": "Formulation",
+   "aliases": [
+    "Three Pungents",
+    "Shunthi Maricha Pippali"
+   ],
+   "forms": [
+    "Trikatu",
+    "Three Pungents",
+    "Shunthi Maricha Pippali"
+   ],
+   "english_gloss": "three-spice blend; bioavailability and digestion",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-137",
+   "term": "Triphala",
+   "category": "Formulation",
+   "aliases": [
+    "Triphala Churna",
+    "Three Fruits"
+   ],
+   "forms": [
+    "Triphala",
+    "Triphala Churna",
+    "Three Fruits"
+   ],
+   "english_gloss": "three-fruit blend; digestive and antioxidant",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-138",
+   "term": "Tulsi",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Ocimum tenuiflorum",
+    "Ocimum sanctum",
+    "Holy Basil"
+   ],
+   "forms": [
+    "Tulsi",
+    "Ocimum tenuiflorum",
+    "Ocimum sanctum",
+    "Holy Basil"
+   ],
+   "english_gloss": "holy basil; respiratory and immunity herb",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-139",
+   "term": "Turmeric and Curcumin",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Curcuma longa",
+    "Haridra",
+    "Curcumin"
+   ],
+   "forms": [
+    "Turmeric and Curcumin",
+    "Curcuma longa",
+    "Haridra",
+    "Curcumin"
+   ],
+   "english_gloss": "turmeric root; anti-inflammatory spice",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-140",
+   "term": "Twak Roga and Kushtha",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Kushtha",
+    "Twak Roga",
+    "Skin Diseases",
+    "Psoriasis",
+    "Eczema",
+    "Vitiligo"
+   ],
+   "forms": [
+    "Twak Roga and Kushtha",
+    "Kushtha",
+    "Twak Roga",
+    "Skin Diseases",
+    "Psoriasis",
+    "Eczema",
+    "Vitiligo"
+   ],
+   "english_gloss": "skin diseases; dermatology; psoriasis",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-141",
+   "term": "Vaidya Sadhana",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Vaidya Saadhana",
+    "Physician Discipline",
+    "Clinical Practice",
+    "Vaidya Vritta"
+   ],
+   "forms": [
+    "Vaidya Sadhana",
+    "Vaidya Saadhana",
+    "Physician Discipline",
+    "Clinical Practice",
+    "Vaidya Vritta"
+   ],
+   "english_gloss": "physician discipline; clinical training and practice",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-142",
+   "term": "Vaisheshika",
+   "category": "Philosophical Concept",
+   "aliases": [
+    "Vaisheika",
+    "Vaisheshika Darshana",
+    "Atomic Theory",
+    "Padartha"
+   ],
+   "forms": [
+    "Vaisheshika",
+    "Vaisheika",
+    "Vaisheshika Darshana",
+    "Atomic Theory",
+    "Padartha"
+   ],
+   "english_gloss": "substance and atomism; elemental categories; physical reality",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-143",
+   "term": "Vajikarana Tantra",
+   "category": "Branch",
+   "aliases": [
+    "Vajikarana",
+    "Virilification",
+    "Reproductive Health"
+   ],
+   "forms": [
+    "Vajikarana Tantra",
+    "Vajikarana",
+    "Virilification",
+    "Reproductive Health"
+   ],
+   "english_gloss": "reproductive health; vitality; fertility",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-144",
+   "term": "Vamana",
+   "category": "Formulation",
+   "aliases": [
+    "Vamana Karma",
+    "Therapeutic Emesis"
+   ],
+   "forms": [
+    "Vamana",
+    "Vamana Karma",
+    "Therapeutic Emesis"
+   ],
+   "english_gloss": "therapeutic emesis; upper tract cleansing",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-145",
+   "term": "Vandhyatva",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Infertility",
+    "PCOS",
+    "Artava Kshaya",
+    "Menstrual Disorders"
+   ],
+   "forms": [
+    "Vandhyatva",
+    "Infertility",
+    "PCOS",
+    "Artava Kshaya",
+    "Menstrual Disorders"
+   ],
+   "english_gloss": "infertility; hormonal and menstrual health",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-146",
+   "term": "Vata",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Vata Dosha",
+    "Vayu"
+   ],
+   "forms": [
+    "Vata",
+    "Vata Dosha",
+    "Vayu"
+   ],
+   "english_gloss": "movement humor; neuromuscular regulation",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-147",
+   "term": "Vatarakta",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Gout",
+    "Hyperuricemia"
+   ],
+   "forms": [
+    "Vatarakta",
+    "Gout",
+    "Hyperuricemia"
+   ],
+   "english_gloss": "gout; joint pain; uric acid",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-148",
+   "term": "Vati and Guggulu",
+   "category": "Formulation",
+   "aliases": [
+    "Guggulu",
+    "Gutika",
+    "Herbal Tablet",
+    "Resin Preparation"
+   ],
+   "forms": [
+    "Vati and Guggulu",
+    "Guggulu",
+    "Gutika",
+    "Herbal Tablet",
+    "Resin Preparation"
+   ],
+   "english_gloss": "herbal tablet; resin formulation",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-149",
+   "term": "Vichara",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Vichar",
+    "Contemplation",
+    "Reflective Inquiry",
+    "Manas Vichara"
+   ],
+   "forms": [
+    "Vichara",
+    "Vichar",
+    "Contemplation",
+    "Reflective Inquiry",
+    "Manas Vichara"
+   ],
+   "english_gloss": "reflective inquiry; contemplation; mental deliberation",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-150",
+   "term": "Vijaya",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Cannabis sativa",
+    "Cannabis",
+    "Bhang",
+    "Ganja",
+    "Hemp",
+    "Marijuana"
+   ],
+   "forms": [
+    "Vijaya",
+    "Cannabis sativa",
+    "Cannabis",
+    "Bhang",
+    "Ganja",
+    "Hemp",
+    "Marijuana"
+   ],
+   "english_gloss": "cannabis plant; pain and spasm relief",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-151",
+   "term": "Vijnana and Jnana",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Jnana",
+    "Vijnana",
+    "Pratibha",
+    "Medha",
+    "Smriti",
+    "Dhi"
+   ],
+   "forms": [
+    "Vijnana and Jnana",
+    "Jnana",
+    "Vijnana",
+    "Pratibha",
+    "Medha",
+    "Smriti",
+    "Dhi"
+   ],
+   "english_gloss": "experiential knowledge; wisdom; memory and assimilation",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-152",
+   "term": "Vikriti",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Vikruthi",
+    "Vikruti",
+    "Vikriti Pariksha",
+    "Pathology",
+    "Morbidity",
+    "Dosha Vitiation"
+   ],
+   "forms": [
+    "Vikriti",
+    "Vikruthi",
+    "Vikruti",
+    "Vikriti Pariksha",
+    "Pathology",
+    "Morbidity",
+    "Dosha Vitiation"
+   ],
+   "english_gloss": "pathology; morbid alteration; dosha imbalance and disease state",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-153",
+   "term": "Virechana",
+   "category": "Formulation",
+   "aliases": [
+    "Virechana Karma",
+    "Therapeutic Purgation"
+   ],
+   "forms": [
+    "Virechana",
+    "Virechana Karma",
+    "Therapeutic Purgation"
+   ],
+   "english_gloss": "therapeutic purgation; bowel cleansing",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-154",
+   "term": "Virya",
+   "category": "Clinical Concept",
+   "aliases": [
+    "Veerya",
+    "Potency",
+    "Active Potency",
+    "Thermal Potency"
+   ],
+   "forms": [
+    "Virya",
+    "Veerya",
+    "Potency",
+    "Active Potency",
+    "Thermal Potency"
+   ],
+   "english_gloss": "active potency; therapeutic strength; heating or cooling action",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-155",
+   "term": "Vrikshayurveda",
+   "category": "Plant Science",
+   "aliases": [
+    "Vrksayurveda",
+    "Surapala",
+    "Plant Ayurveda"
+   ],
+   "forms": [
+    "Vrikshayurveda",
+    "Vrksayurveda",
+    "Surapala",
+    "Plant Ayurveda"
+   ],
+   "english_gloss": "plant science; botanical health; agro-Ayurveda",
+   "theme_pillar": "ExploreAyurveda",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-156",
+   "term": "Yashtimadhu",
+   "category": "Medicinal Plant",
+   "aliases": [
+    "Glycyrrhiza glabra",
+    "Licorice",
+    "Mulethi"
+   ],
+   "forms": [
+    "Yashtimadhu",
+    "Glycyrrhiza glabra",
+    "Licorice",
+    "Mulethi"
+   ],
+   "english_gloss": "licorice root; mucosal soothing and ulcer care",
+   "theme_pillar": "Evidence",
+   "status": "Active"
+  },
+  {
+   "id": "GOAL-157",
+   "term": "Yoga and Pranayama",
+   "category": "Branch",
+   "aliases": [
+    "Yoga",
+    "Pranayama",
+    "Asana",
+    "Meditation",
+    "Dhyana"
+   ],
+   "forms": [
+    "Yoga and Pranayama",
+    "Yoga",
+    "Pranayama",
+    "Asana",
+    "Meditation",
+    "Dhyana"
+   ],
+   "english_gloss": "yoga practice; breathwork and mind-body health",
+   "theme_pillar": "Evidence",
    "status": "Active"
   }
  ]

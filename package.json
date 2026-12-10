@@ -19,12 +19,19 @@
     "db:migrate": "npx wrangler d1 execute goal-editorial --remote --file=migrations/002-user-credentials.sql",
     "db:shell": "npx wrangler d1 execute goal-editorial --remote",
     "build:all": "npm run sync:zotero && npm run pull:promoted && npm run check:index && npm run sync:curation && npm run build:search && npm run upload:index && npm run copy:pins && npm run build && npm run check:panels && npm run security:audit && npm run check:index",
-    "deploy": "npm run build:all && npx wrangler pages deploy dist",
+    "deploy": "npm run build:all && npx wrangler pages deploy dist --project-name goal-ayurveda-test",
     "upload:index": "node scripts/upload-index.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p workers/vector-sync/tsconfig.json",
     "check": "npm run typecheck && node scripts/check-index.mjs",
+    "preflight": "node scripts/preflight-live.mjs",
+    "postflight": "node ../../scripts/record-session.mjs",
     "check:index": "node scripts/check-index.mjs",
-    "security:audit": "node scripts/security-audit.mjs"
+    "security:audit": "node scripts/security-audit.mjs",
+    "guard": "node scripts/guard-blocked.mjs",
+    "backup": "node scripts/backup.mjs",
+    "backup:list": "node scripts/backup.mjs --list",
+    "db:seed:test": "node scripts/seed-test-schema.mjs",
+    "deploy:test": "node scripts/deploy-test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.2.1",

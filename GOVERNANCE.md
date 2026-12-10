@@ -6,7 +6,9 @@ changes. Read this first, every session.
 
 The rule that keeps it true is at the bottom. `npm run preflight` enforces it —
 it compares the LIVE STATE block below against the real services and fails when
-they disagree.
+they disagree. It is a workspace-root script (`D:/Kimi/Zcode-SSG-library`, where
+`scripts/pre-flight-check.sh` lives), not this repo's; from the repo run
+`node scripts/preflight-live.mjs`.
 
 ---
 
@@ -25,13 +27,13 @@ The deployable project is this repo. The workspace root is **not** the project.
 
 | Path | What it is |
 |---|---|
-| `src/pages/` | Routes. `index.astro` = home, `archive/` = the archive, `admin/` = console |
+| `src/pages/` | Routes. `index.astro` = home, `archive/` = the archive, `admin.astro` = console |
 | `src/components/` | `Carousel`, `LivePicks`, `ArchiveCard`, `AskPanel`, `AskAiLink` |
 | `src/data/` | `articles.ts` (23 curated records), `pins.ts`, `archive.ts` (reads the Zotero mirror), `cards.ts` |
 | `src/content/items/all-items.json` | The Zotero mirror — 12,505 items, **44 MB, gitignored** |
 | `functions/` | The API. `api/curation/*` = pins, post dates. `api/semantic`, `api/ask`, `api/search-index` |
 | `workers/zotero-sync/`, `workers/vector-sync/` | The two nightly cron Workers |
-| `migrations/` | D1 migrations, applied by hand — see §4 |
+| `migrations/` | D1 migrations 002–009, applied by hand — see §5 |
 | `scripts/` | Build and operational scripts — see §6 |
 | `docs/knowledge/` | The long-form companion: architecture, traps, credentials, and how the AI and data layers work |
 | `docs/GOAL-how-it-works.pptx` | The team-facing deck — ten slides, non-technical, rebuilt by `node scripts/build-deck.mjs` |
@@ -47,7 +49,7 @@ Not a git repository. Nothing here deploys.
 
 | Thing | Where |
 |---|---|
-| Deploy config (bindings, production branch, crons) | `wrangler.toml` |
+| Deploy config (bindings, production branch) | `wrangler.toml` — the two Workers' cron schedules live in `workers/*/wrangler.toml` |
 | Pages secrets — `ZILLIZ_API_KEY`, `ZILLIZ_HOST`, `ZILLIZ_COLLECTION`, `NVIDIA_API_KEY` | Cloudflare Pages → Environment variables |
 | Pages **production branch** — must be `master` | Cloudflare dashboard (NOT `wrangler.toml`) |
 | The Cloudflare API token + R2 S3 keys | `../../Cloudflare.env` |
@@ -78,10 +80,13 @@ D1 `goal-editorial` — `aac9af27-8a64-4057-94bb-9c6cedd3a697`.
 |---|---|
 | `zotero_items` | 11,399 synced records. `pillar` is derived from the Zotero collection |
 | `vector_items` | Which records are embedded — one row per vector |
-| `pins` | Editorial picks. `slot` says which carousel (migration 004) |
+| `pins` | Editorial picks. `findings`/review columns (003), `slot` says which carousel (004) |
 | `post_dates` | The Astro post date + status per record (migration 006) |
 | `carousel_settings` | Per-row item counts (migration 005) |
-| `users`, `audit_log`, `sync_cursor` | Auth, trail, the nightly cursor |
+| `users` | Auth. Password columns (002); login throttle in `login_attempts` (008) |
+| `audit_log`, `sync_cursor` | The editorial trail, the nightly cursor |
+| `status_checks` | `/api/status` run history (007) |
+| `rate_limits` | Per-route API rate limits (009) |
 
 **Applying a migration by hand:**
 ```
@@ -95,21 +100,35 @@ curl -s -X POST \
 ## 6. Every-day commands
 
 ```bash
-npm run build                    # astro build → dist/  (976+ pages, ~10s)
+npm run build                    # astro build → dist/  (1,574 pages, ~13s)
 node scripts/upload-index.mjs    # put the search index in R2, trim dist
-CF_TOKEN=$(grep -o 'cfat_[A-Za-z0-9]*' ../../Cloudflare.env | head -1)
-CLOUDFLARE_API_TOKEN=$CF_TOKEN npx wrangler pages deploy dist --commit-dirty=true
 node scripts/sync-dates.mjs      # pull post dates from D1 before a build that must see them
 npm run preflight                # the gate — verifies this file against reality
+                                # (workspace-root script; repo-local equivalent:
+                                #  node scripts/preflight-live.mjs)
+npm run backup                   # D1 + R2 dump + git tag — BEFORE any change
+node scripts/guard-blocked.mjs   # the §11 blocked-actions guard, standalone
 ```
 
-Never `npm run deploy`: it runs `build:all`, which re-syncs Zotero and fails on a
-fresh clone because `check:index` needs the gitignored 44 MB mirror.
+**The deploy command is deliberately omitted from this list.** It exists — the
+project deploys by direct upload, no Git integration — but §11 bans an agent from
+running anything that names `goal-ayurveda-library`. Production deploys are the
+owner's to run and to approve, recorded in DECISIONS.md with a verification by
+effect. The sequence is local → `npm run deploy:test` → owner approval →
+production. An agent that needs a production deploy asks; it does not find the
+command and run it.
+
+**`npm run deploy` is disabled by the pre-commit guard's rule 1**, and separately
+its `build:all` re-syncs Zotero and fails on a fresh clone because `check:index`
+needs the gitignored 44 MB mirror.
 
 ## 7. LIVE STATE
 
-`npm run preflight` reads this block and compares it to the services. Every value
-is a live measurement, not an intention.
+`npm run preflight` reads this block and compares it to the services. The values it
+measures automatically are PAGES_PROJECT, PRODUCTION_BRANCH, R2_BUCKET, D1_PINS,
+D1_POST_DATES, D1_ZOTERO_ITEMS and CURATED_ARTICLES — every one of those is a live
+measurement, not an intention. The remaining seven are declarations, measured by
+hand when they change.
 
 ```
 PAGES_PROJECT        goal-ayurveda-library
@@ -138,6 +157,7 @@ ZOTERO_GROUP         4545912
 | anything that just broke | `docs/knowledge/04-traps.md` — symptom, cause, the check that catches it |
 | how the AI or data layers work | `docs/knowledge/07-ai-and-data.md` — written from the code |
 | a migration | §5 and this file's migration list |
+| an owner ruling, or a suggestion the owner rejected | §13, and §12 when the failure is new |
 
 `npm run preflight` catches drift **after** it has misled a session. The rule
 above is what stops it misleading one in the first place.
@@ -179,3 +199,103 @@ Honesty here is the point of the file.
   cannot be edited yet.
 - `post_dates` is written and read, but the archive only sees a post date after
   `scripts/sync-dates.mjs` runs and the site is rebuilt.
+- **ASK AI retrieval is broken.** Four curator-flagged cases fail because
+  `functions/_shared/glossary.ts` has **zero call sites** — the curator's synonym
+  glossary was built and never wired into `functions/api/ask.ts`. The local trial
+  path works (`node scripts/local-ask.mjs`), so the model is not the problem.
+  See `docs/knowledge/09-ask-ai-relevance.md`.
+
+## 11. Blocked actions — NEVER do these
+
+These are hard. A change that breaks one is a regression, not an improvement.
+
+**NEVER DELETE**
+- Anything under `backups/`. Cloudflare has no undo and the site is deployed by
+  direct upload with no Git integration — that dump is the only rollback that exists.
+- Any `backup-*` git tag.
+- Any `.env` file, or `Cloudflare.env` / `Nvidia.env` / `Zlliz-Vector.env` /
+  `Zotero.env` / `admin-login.env`. They hold the only copy of the credentials.
+
+**NEVER RUN**
+- A deploy that names `goal-ayurveda-library`. Only `goal-ayurveda-test` may be
+  deployed to, and only by `npm run deploy:test`.
+- `git push --force` to `master`.
+- `git reset --hard` without first running `git status` and confirming ZERO
+  untracked files in the working tree.
+- Whole-file rewrites of any endpoint. Targeted patches only.
+
+**NEVER DO WITHOUT EXPLICIT REVIEW**
+- `mv`, `cp`, `git checkout --`, `git restore`.
+- Hidden retries, silent overwrites, implicit cleanup. **On failure: STOP and report.**
+
+**NEVER DO**
+- **Print, log, or write raw key material** (`nvapi-…`, `cfat_…`, Zilliz bearer
+  tokens, Zotero keys). Redact as `$KEY`. This was broken once on 2026-12-08 — a key
+  was echoed into the chat. It must not happen again.
+- Re-index or change `EMBED_DIMENSION` (384). A 768-dim model is a re-index, not a swap.
+- Publish AI-generated text as a curated record. ASK AI answers questions about
+  records; it does not author records (GOAL Editorial Governance).
+- Mention backend systems (Zotero, Zilliz, Cloudflare) in public-facing copy.
+
+**Bash calls stay small** — one-liners, under ~15 lines. Use the write/edit tools for
+files, never a giant heredoc: an inline heredoc once broke a build by turning `\n`
+into a real newline, and a broken chain swallowed an edit silently.
+
+## 12. Adaptive rules — from diagnosed agent failures on this project
+
+Not aspirational. Each line exists because the failure happened here.
+
+> **Verify by effect — a live response, build output, or run result. NEVER a config
+> read.** Reading a configuration value tells you what was configured, not what
+> works. On 2026-12-08 the production env-var list was re-read over fifty times to
+> answer a question only a live request could answer. That is the failure this names.
+
+> **NEVER repeat a failed suggestion.** Track attempts; if it failed, try a different
+> approach or ask.
+
+> **NEVER suggest corrected-against actions.** When the owner corrects you, it goes on
+> the session DO-NOT list immediately and is never suggested again that session.
+
+> **ALWAYS ask before state-changing actions** — plan → "do it" → act → verify by
+> effect → log.
+
+> **NEVER confuse similar systems.** Name the exact system before suggesting anything.
+> Two Pages projects (test and production), four services with similar names.
+
+> **A rejection is a design signal, not noise.** When a step is refused, fix the
+> design — do not retry the same step.
+
+> **Requirements before solutions.** On a significant build, write the requirement
+> down first, then the solution. Owner ruling, verbatim:
+> *"YOU WRITE REQUIREMENTS FIRST AnD yOUR SOLUTIONS as docuMENT"*.
+
+> **Quality is the agent's responsibility, measured.** The curator does not approve
+> every generated answer. Owner ruling, verbatim:
+> *"THE RESPONSE QUALITY IS GOOD -THATS your responsibility. I am not going to make my
+> CURATOR red andapprove everything, they will audit few samples (may be) not approving
+> everything --I never gave that"*. Which means there must be a number to look at —
+> `node scripts/eval-retrieval.mjs` (the four curator-flagged cases, scored against
+> the local index; `scripts/eval-ask.mjs` never existed).
+
+## 13. Session DO-NOT list (current standing items)
+
+- Do not suggest approving each generated ASK AI answer. Rejected by the owner; the
+  curator samples, the agent owns the measurement.
+- Do not suggest adding a second embedding model to the 384-dim index. `nomic-embed-text`
+  is 768-dim and can only be trialled locally against a *different* space, never
+  written to the index.
+- Do not suggest reading a Cloudflare project's config as verification that a change
+  works. Verify by effect.
+- Do not print key material to satisfy a request for "the secrets".
+- Do not suggest `npm run deploy` (see §6).
+
+## 14. Decision protocol — verbatim logging
+
+Any open choice resolved goes to `D:/Kimi/Zcode-SSG-library/docs/decisions/DECISIONS.md`
+(the workspace-root file §4 names; the repo has no `docs/decisions/`) with all fields:
+serial `D-YYYY-NNN` · date · session · tool/agent · CONTEXT · RECOMMENDED ACTION ·
+APPROVED ACTION · **OPERATOR VERBATIM NOTE** · STATUS · VERIFICATION.
+
+Paraphrasing an operator note is a governance violation — the nuance of the original
+wording is often the point. Append-only: superseded entries are marked, never rewritten.
+A decision that happened but was not logged in this format is an incomplete task.

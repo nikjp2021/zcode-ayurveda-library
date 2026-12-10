@@ -26,3 +26,8 @@ zs-secrets.tmp
 # Backups are outside version control on purpose: a backup that a commit can
 # revert is a backup the accident it protects against destroys too.
 /backups/
+
+# Local trial artefacts. `.local-trial/` holds a 70 MB copy of the embedded corpus
+# and every throwaway probe written during a session. None of it is source, and
+# a `git add .` that swept it in would put a 70 MB blob in history permanently.
+.local-trial/

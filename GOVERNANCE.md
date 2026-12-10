@@ -110,13 +110,20 @@ npm run backup                   # D1 + R2 dump + git tag — BEFORE any change
 node scripts/guard-blocked.mjs   # the §11 blocked-actions guard, standalone
 ```
 
-**The deploy command is deliberately omitted from this list.** It exists — the
-project deploys by direct upload, no Git integration — but §11 bans an agent from
-running anything that names `goal-ayurveda-library`. Production deploys are the
-owner's to run and to approve, recorded in DECISIONS.md with a verification by
-effect. The sequence is local → `npm run deploy:test` → owner approval →
-production. An agent that needs a production deploy asks; it does not find the
-command and run it.
+**The deploy command is deliberately omitted from this list.** The project
+deploys from Git: a merge to `test` deploys the test site, a merge to `master`
+deploys production, and both hold for the owner's approval via the GitHub
+`environment` gate. The sequence is PR → merge to `test` → verify on test →
+PR to `master` → approval → production. Production deploys are the owner's to
+approve, recorded in DECISIONS.md with a verification by effect. An agent raises
+the PR and stops there; it does not find a command that skips the gate and run it.
+
+**`npm run deploy` is disabled by the pre-commit guard's rule 1**, and separately
+its `build:all` re-syncs Zotero and fails on a fresh clone because `check:index`
+needs the gitignored 44 MB mirror. **`npm run deploy:test` must never run in CI
+either** — it re-seeds the whole test D1 from `backups/` (~23,500 rows written per
+run, which exhausts the free-tier cap after about four merges), and `backups/` is
+gitignored so CI would silently seed nothing.
 
 **`npm run deploy` is disabled by the pre-commit guard's rule 1**, and separately
 its `build:all` re-syncs Zotero and fails on a fresh clone because `check:index`
@@ -210,15 +217,21 @@ Honesty here is the point of the file.
 These are hard. A change that breaks one is a regression, not an improvement.
 
 **NEVER DELETE**
-- Anything under `backups/`. Cloudflare has no undo and the site is deployed by
-  direct upload with no Git integration — that dump is the only rollback that exists.
+- Anything under `backups/`. **The site now deploys from Git, so a git commit is
+  also a rollback point** — but D1 still has no undo, and this dump is the only
+  snapshot of the database, so it stays.
 - Any `backup-*` git tag.
 - Any `.env` file, or `Cloudflare.env` / `Nvidia.env` / `Zlliz-Vector.env` /
   `Zotero.env` / `admin-login.env`. They hold the only copy of the credentials.
+  In GitHub Actions the same values live as repository secrets — never in a
+  workflow file.
 
 **NEVER RUN**
-- A deploy that names `goal-ayurveda-library`. Only `goal-ayurveda-test` may be
-  deployed to, and only by `npm run deploy:test`.
+- A deploy that names `goal-ayurveda-library` **from a script, a shell, or a
+  `.mjs`.** Only `npm run deploy:test` may be run by hand, and only against
+  `goal-ayurveda-test`. The one sanctioned path to production is
+  `.github/workflows/deploy-prod.yml`, gated by the `production` environment so
+  it holds for the owner's approval before it runs.
 - `git push --force` to `master`.
 - `git reset --hard` without first running `git status` and confirming ZERO
   untracked files in the working tree.

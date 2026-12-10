@@ -1,0 +1,81 @@
+name: Deploy to test
+
+# Merged to `test` -> build -> deploy to goal-ayurveda-test, after approval.
+#
+# The approval gate is `environment: test`. A job that names an environment
+# does not run until a required reviewer approves it, which is what makes this a
+# gate rather than a formality: the merge alone is not permission to publish.
+#
+# CODE ONLY — NO DATABASE. `npm run deploy:test` also re-seeds the whole test D1
+# from backups/: ~23,500 rows written per run, which exhausts the free-tier
+# 100,000 rows/day cap after about four merges. So seeding stays a deliberate,
+# manual step; this workflow uploads the site and leaves the database alone.
+
+on:
+  push:
+    branches: [test]
+
+concurrency:
+  # One deploy at a time per environment: a second push while one is waiting for
+  # approval would queue behind it and deploy stale code.
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: test
+      # The URL appears on the approval screen, so the reviewer sees what they
+      # are approving rather than a job name.
+      url: https://goal-ayurveda-test.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci
+
+      - name: Fetch the Zotero mirror
+        env:
+          ZOTERO_API_KEY: ${{ secrets.ZOTERO_API_KEY }}
+          ZOTERO_LIBRARY_ID: ${{ secrets.ZOTERO_LIBRARY_ID }}
+        run: npm run sync:zotero
+
+      - name: Build
+        env:
+          ZOTERO_API_KEY: ${{ secrets.ZOTERO_API_KEY }}
+          ZOTERO_LIBRARY_ID: ${{ secrets.ZOTERO_LIBRARY_ID }}
+        run: |
+          npm run build:search
+          npm run build
+
+      - name: Confirm the page count
+        run: |
+          count=$(find dist -name '*.html' | wc -l)
+          if [ "$count" -lt 1500 ]; then
+            echo "::error::only ${count} pages built — refusing to deploy an empty archive"
+            exit 1
+          fi
+
+      # --project-name is explicit on every deploy. `wrangler.toml` names the
+      # PRODUCTION project, so an unqualified `wrangler pages deploy` defaults
+      # there — which is how a test build ends up live.
+      - name: Deploy
+        run: npx wrangler pages deploy dist --project-name goal-ayurveda-test --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Prove it is serving
+        # A deploy that uploads is not a deploy that works. This asks the site
+        # for a real answer and fails the job if it gets HTML back — the exact
+        # failure the operator hit on 2026-12-10, when a Worker exception
+        # rendered an error page where JSON was expected.
+        run: node scripts/check-live-ask.mjs https://goal-ayurveda-test.pages.dev

@@ -4,7 +4,30 @@ The deployable unit is **this repo** (`prototype/zcode-library`), not the worksp
 root. The root holds the old SSG library and the governance framework; it never
 deploys.
 
-## The one command
+## The flow (as of 2026-12-10)
+
+Deploys come from Git, gated by approval. Nothing deploys because someone ran a
+command.
+
+```
+feature/x ──PR──> test ──[approve]──> deploy goal-ayurveda-test
+                     └──PR──> master ──[approve]──> deploy goal-ayurveda-library
+```
+
+1. **Open a PR.** `ci.yml` runs: sync Zotero, typecheck, the §11 guard against the
+   PR's base ref, the workflow-gate check, build the search index, build, check
+   panels, and assert the page count is ≥1500. No deploy — a passing PR must never
+   be the thing that puts code in front of readers.
+2. **Merge to `test`.** `deploy-test.yml` holds for approval, then deploys to
+   `goal-ayurveda-test`. Verify on the test site.
+3. **PR `test` → `master`.** `deploy-prod.yml` holds for approval, then deploys to
+   `goal-ayurveda-library`.
+
+The `environment:` declaration in each workflow is the gate. Removing it turns a
+gated deploy into an automatic one, which is why `scripts/verify-workflow-gate.mjs`
+runs in CI and fails the PR that removes it.
+
+## The manual command (still works, and is when you have to be careful)
 
 ```bash
 cd prototype/zcode-library
@@ -16,9 +39,19 @@ npx wrangler pages deploy dist --commit-dirty=true
 `--commit-dirty=true` suppresses the warning about the uncommitted generated data
 (`public/data/search-*.json`) without committing it.
 
+**`--project-name` is mandatory.** `wrangler.toml` names `goal-ayurveda-library`, so
+an unqualified `wrangler pages deploy` deploys **production** — which is how a test
+build ends up live. `deploy-prod.yml` is the only file permitted to name it, and
+even it names it explicitly.
+
 **Do not** run `npm run deploy` from this repo. That script runs the full
 `build:all` chain — a Zotero re-sync, a re-embed, an R2 upload and a D1 sync —
 which is a much bigger operation than a routine site change and takes far longer.
+
+**Do not** run `npm run deploy:test` in CI. It re-seeds the whole test D1 from
+`backups/`: ~23,500 rows written per run, which exhausts the free-tier cap after
+about four merges, and `backups/` is gitignored so CI would seed nothing at all.
+Seeding is a deliberate, manual step.
 
 ## What each deploy actually uploads
 
@@ -43,6 +76,15 @@ npx wrangler pages deployment list --project-name=goal-ayurveda-library
 ```
 
 `npm run preflight` checks this for you and fails the run if it is wrong.
+
+## Why CI syncs Zotero before it builds
+
+A fresh clone **cannot build**. `src/data/archive.ts` throws at module scope when
+`src/content/items/all-items.json` is absent, and that 42 MB mirror is gitignored
+because it is derived data. So every CI job runs `npm run sync:zotero` first. The
+key is read-only on this account, so it cannot alter the collection; what it can do
+is make the deployed content track Zotero rather than the branch, which is why the
+page count is asserted after the build.
 
 ## Verifying a deploy
 

@@ -2,7 +2,8 @@
 /**
  * Enforcement for GOVERNANCE.md §11 "Blocked actions — NEVER do these".
  *
- *   node scripts/guard-blocked.mjs        (also wired into the pre-commit hook)
+ *   node scripts/guard-blocked.mjs                    # gate a commit (pre-commit hook)
+ *   node scripts/guard-blocked.mjs --base origin/test # gate a pull request (CI)
  *
  * WHY THIS EXISTS. §11 was written on 2026-12-08 as text, and text alone is not
  * enforcement — the governance framework this section was adapted from says so
@@ -71,6 +72,19 @@ function headBlob(file) {
   return gitTry('show', `HEAD:${file}`);
 }
 
+/**
+ * The blob of `file` as it exists at a ref (`HEAD`, or a PR base ref like
+ * `origin/test`). Used by `--base` so the guard can gate a pull request: a
+ * GitHub Actions checkout leaves an EMPTY index, so reading the staged index
+ * would inspect zero paths and pass unconditionally — a guard that reports
+ * green over the failure it exists to catch.
+ */
+function refBlob(file, ref) {
+  const size = Number(gitTry('cat-file', '-s', `${ref}:${file}`) ?? '-1');
+  if (size < 0 || size > MAX_BLOB_BYTES) return null;
+  return gitTry('show', `${ref}:${file}`);
+}
+
 /** git quotes paths with non-ASCII / special chars; undo the minimal escaping. */
 function unquotePath(p) {
   if (!p.startsWith('"')) return p;
@@ -85,10 +99,21 @@ function unquotePath(p) {
 // Staged changes
 // ---------------------------------------------------------------------------
 
-function stagedChanges() {
-  // --no-renames: a rename detected as R100 would hide the deletion half of
-  // `mv backups/x backups/y`, and rule 3 must see the deletion.
-  const raw = gitTry('diff', '--cached', '--name-status', '-z', '--no-renames');
+/**
+ * What changed, and how it will be judged.
+ *
+ * Two modes, because the same rules must gate two different things:
+ *   - default (no --base): the STAGED INDEX, i.e. what a commit would contain.
+ *     This is the pre-commit hook's mode.
+ *   - `--base <ref>`: the diff from `<ref>` to the working tree, i.e. what a
+ *     PULL REQUEST would contain. This is the CI mode, and it is the only way
+ *     the rules can gate a contributor's PR: on a fresh Actions checkout the
+ *     index is empty, so the default mode inspects zero paths and passes
+ *     unconditionally.
+ */
+function changedFiles(baseRef) {
+  const range = baseRef ? [baseRef] : ['--cached'];
+  const raw = gitTry('diff', ...range, '--name-status', '-z', '--no-renames');
   const files = [];
   if (raw) {
     const parts = raw.split('\0').filter((s) => s.length > 0);
@@ -99,9 +124,10 @@ function stagedChanges() {
   return files;
 }
 
-/** Added lines of the staged diff: [{ file, line }]. One pass, -U0. */
-function addedLines() {
-  const raw = gitTry('diff', '--cached', '--no-renames', '-U0', '--no-color');
+/** Added lines of the diff: [{ file, line }]. One pass, -U0. */
+function addedLines(baseRef) {
+  const range = baseRef ? [baseRef] : ['--cached'];
+  const raw = gitTry('diff', ...range, '--no-renames', '-U0', '--no-color');
   const out = [];
   if (!raw) return out;
   let file = null;
@@ -114,6 +140,11 @@ function addedLines() {
     }
   }
   return out;
+}
+
+/** The content a content-rule should inspect for `file` in the current mode. */
+function blobFor(file, baseRef) {
+  return baseRef ? refBlob(file, baseRef) : stagedBlob(file);
 }
 
 // ---------------------------------------------------------------------------
@@ -133,40 +164,59 @@ function addedLines() {
  * `wrangler pages deploy` command or is itself named deploy* — that names the
  * production project.
  */
-function ruleNoProductionDeploy(changes, added) {
+function ruleNoProductionDeploy(changes, added, baseRef) {
   const GUARD_PATH = 'scripts/guard-blocked.mjs'; // comments here quote the rule; never flag self
 const DEPLOY_CMD = /\bwrangler\s+(?:pages\s+)?deploy\b/i;
   const isComment = (line) => /^\s*(?:\*|\/\/|#|<!--|"""|`)/.test(line);
   const hasSafeTarget = (line) => /--project-name\s+goal-ayurveda-test/.test(line);
 
   /**
-   * Does this file carry a deploy command that could reach production?
+   * Does this file carry a deploy command that could reach production WITHOUT
+   * the approval gate?
    *
-   * THE RULE IS ON THE COMMAND LINE, NOT ON THE FILE'S CONTENTS ANYWHERE. The
-   * first version asked "does the file contain a deploy command anywhere, AND
-   * name the production project anywhere" — two independent searches over the
-   * whole file. That is the same defect as a guard matching any instance: it
-   * flagged GOVERNANCE.md, which mentions `wrangler pages deploy` in a table
-   * describing deploy output and the project name in prose describing this very
-   * rule. Documentation of a rule is not a violation of it.
+   * THE RULE IS ON THE COMMAND LINE, NOT ON THE FILE'S CONTENTS ANYWHERE — and,
+   * since 2026-12-10, on WHERE that command lives.
    *
-   * Precision, and it is strictly stronger where it matters:
-   *   - an executable file (package.json, a deploy script, a shell or JS file)
-   *     with an unqualified `wrangler pages deploy` — no --project-name at all,
-   *     so it deploys wherever the default points — is a hazard. Caught.
-   *   - any file with a deploy command that EXPLICITLY names the production
-   *     project on the command line is a hazard, prose or executable. Caught.
-   *   - prose that mentions the command, or names the project in a separate
-   *     sentence, is documentation. Not flagged.
+   * Two corrections, in order, because the first was still wrong:
+   *
+   * (a) "contains a deploy command anywhere, AND names the project anywhere" —
+   *     two independent searches over one file — is a guard matching any
+   *     instance. It flagged GOVERNANCE.md for *documenting* the rule.
+   *
+   * (b) Blocking `.yml` outright then made the new GitHub Flow uncommittable:
+   *     the whole point of `deploy-prod.yml` is a command naming production,
+   *     and the guard would refuse the artifact that carries the gate.
+   *
+   * So the authority is re-allocated, not removed. §11 used to say an agent may
+   * never name production. It now says: only the APPROVED PIPELINE may — a
+   * workflow under `.github/workflows/`, whose `environment:` declaration is
+   * what makes it hold for a human. Everywhere else — package.json, a shell
+   * script, a stray .mjs — the ban is exactly as absolute as it was.
+   *
+   * This is a narrowing, and it is only safe because the gate is real. If a
+   * workflow is ever merged without `environment: production`, this guard would
+   * wave it through, which is why `verify-workflow-gate.mjs` checks that gate
+   * exists and the deploy job cannot run without it.
    */
   const EXECUTABLE = /\.(json|sh|mjs|js|ts|cmd|ps1|yml|yaml)$/i;
-  const NAMED_DEPLOY_SCRIPT = /(^|[\\/])[^\\/]*deploy[^\\/]*$/i;
+  /**
+   * A filename that marks the file as a deploy script — DEPLOY.sh, deploy.mjs,
+   * cf-deploy.sh. The executable extension is part of the test on purpose: the
+   * first version matched `03-deploy-runbook.md`, whose *name* contains "deploy"
+   * and which therefore got judged as a script and flagged for documenting an
+   * unqualified command. A document is not a deployer.
+   */
+  const NAMED_DEPLOY_SCRIPT = (file) =>
+    EXECUTABLE.test(file) && /(^|[\\/])[^\\/]*deploy[^\\/]*$/i.test(file);
+  const WORKFLOW_DIR = '.github/workflows/';
   const namesProd = (line) =>
     line.includes(DEPLOYED_PROJECT) && new RegExp(`--project-name\\s+${DEPLOYED_PROJECT}`).test(line);
   function isDeployScript(file, content) {
     const lines = content.split('\n').filter((l) => DEPLOY_CMD.test(l) && !isComment(l));
     if (lines.length === 0) return false;
-    if (EXECUTABLE.test(file) || NAMED_DEPLOY_SCRIPT.test(file)) {
+    // The sanctioned path: an approved pipeline may name production.
+    if (file.replace(/\\/g, '/').startsWith(WORKFLOW_DIR)) return false;
+    if (EXECUTABLE.test(file) || NAMED_DEPLOY_SCRIPT(file)) {
       // A command that runs: unqualified means it defaults to production.
       return lines.some((l) => !hasSafeTarget(l));
     }
@@ -178,14 +228,18 @@ const DEPLOY_CMD = /\bwrangler\s+(?:pages\s+)?deploy\b/i;
   for (const c of changes) {
     if (c.status === 'D') continue;
     if (c.path === GUARD_PATH) continue;
-    const content = stagedBlob(c.path) ?? '';
+    const content = blobFor(c.path, baseRef) ?? '';
     if (isDeployScript(c.path, content) && content.includes(DEPLOYED_PROJECT)) {
       hits.add(c.path);
     }
   }
   // Also catch the case where the diff itself adds the deploy command naming it.
+  // The workflow-dir exception applies here too: this loop exists to catch a
+  // production deploy command ADDED to a file, and the sanctioned pipeline is
+  // exactly such a file.
   for (const a of added) {
     if (!a.file || a.file === GUARD_PATH) continue;
+    if (a.file.replace(/\\/g, '/').startsWith(WORKFLOW_DIR)) continue;
     if (
       /\bwrangler\s+(?:pages\s+)?deploy\b/i.test(a.line) &&
       a.line.includes(DEPLOYED_PROJECT)
@@ -281,13 +335,13 @@ function embedDimension(blob) {
  * a re-index, not a swap." functions/_shared/embed.ts: "THE INDEX DIMENSION IS
  * FIXED AT 384… Adopting either means re-indexing 11,429 vectors."
  */
-function ruleEmbedDimension(changes) {
+function ruleEmbedDimension(changes, baseRef) {
   const change = changes.find((c) => c.path === EMBED_FILE);
   if (!change || change.status === 'D') return { rule: 4, title: 'EMBEDDING DIMENSION UNCHANGED', hits: [] };
-  const next = embedDimension(stagedBlob(EMBED_FILE));
-  const prev = embedDimension(headBlob(EMBED_FILE));
+  const next = embedDimension(blobFor(EMBED_FILE, baseRef));
+  const prev = embedDimension(baseRef ? refBlob(EMBED_FILE, baseRef) : headBlob(EMBED_FILE));
   let hit = null;
-  if (next != null && prev != null && next !== prev) hit = `staged ${prev} -> ${next}`;
+  if (next != null && prev != null && next !== prev) hit = `${baseRef ?? 'staged'} ${prev} -> ${next}`;
   else if (next != null && prev == null && next !== '384') hit = `staged ${next} (index is seeded at 384)`;
   return {
     rule: 4,
@@ -328,25 +382,48 @@ function ruleGlossaryNeedsEval(changes) {
 // Main
 // ---------------------------------------------------------------------------
 
+/**
+ * `--base <ref>` gates a PULL REQUEST instead of a commit.
+ *
+ * Without it the guard reads the staged index, which on a GitHub Actions
+ * checkout is empty — so it would inspect zero paths and pass unconditionally.
+ * That is the "a guard that reports green over the failure it exists to catch"
+ * failure, and it is the reason a CI check needs this flag rather than the
+ * default invocation.
+ */
+function parseBaseFlag() {
+  const i = process.argv.indexOf('--base');
+  if (i < 0) return null;
+  const ref = process.argv[i + 1];
+  if (!ref || ref.startsWith('--')) {
+    console.error('guard-blocked: --base needs a ref, e.g. --base origin/test');
+    process.exit(2);
+  }
+  return ref;
+}
+
 function main() {
   if (gitTry('rev-parse', '--is-inside-work-tree')?.trim() !== 'true') {
     console.error('guard-blocked: not inside a git work tree — cannot inspect the staged diff.');
     process.exit(2);
   }
 
-  const changes = stagedChanges();
-  const added = addedLines();
+  const baseRef = parseBaseFlag();
+  const changes = changedFiles(baseRef);
+  const added = addedLines(baseRef);
 
   const results = [
-    ruleNoProductionDeploy(changes, added),
+    ruleNoProductionDeploy(changes, added, baseRef),
     ruleNoSecrets(added),
     ruleNoBackupDeletion(changes, added),
-    ruleEmbedDimension(changes),
+    ruleEmbedDimension(changes, baseRef),
     ruleGlossaryNeedsEval(changes),
   ];
 
   console.log('GOAL §11 guard — blocked actions (scripts/guard-blocked.mjs)');
-  console.log(`checked ${changes.length} staged path(s) against 5 rules\n`);
+  console.log(
+    `checked ${changes.length} ${baseRef ? `changed path(s) vs ${baseRef}` : 'staged path(s)'} against 5 rules\n`,
+  );
 
   let violations = 0;
   let warnings = 0;

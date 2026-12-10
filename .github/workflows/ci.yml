@@ -1,0 +1,90 @@
+name: PR checks
+
+# The gate a contributor's pull request must clear before it is merged.
+#
+# NO DEPLOY HERE. This workflow only proves the change is sound: it typechecks,
+# it survives the §11 guard, and it builds the same 1,574 pages the site serves.
+# Deploying is a separate workflow on purpose — a PR passing must never be the
+# thing that puts code in front of readers.
+
+on:
+  pull_request:
+    # Every branch, because a contributor's branch is the one that needs gating.
+    branches: ['*']
+
+# A PR that is pushed twice cancels the run it supersedes: the second run's
+# result is the one that matters, and paying for both is waste.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history is not needed and doubles the clone; but the guard's
+          # --base mode needs the base ref to exist locally.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci
+
+      # A fresh clone cannot build: `src/data/archive.ts` throws at module scope
+      # without the Zotero mirror, which is gitignored because it is 42 MB of
+      # derived data. So the mirror is regenerated here, from Zotero directly.
+      # The key is READ-ONLY on this account — it cannot alter the collection.
+      # Without this step `astro build` aborts before emitting dist/ at all.
+      - name: Fetch the Zotero mirror
+        env:
+          ZOTERO_API_KEY: ${{ secrets.ZOTERO_API_KEY }}
+          ZOTERO_LIBRARY_ID: ${{ secrets.ZOTERO_LIBRARY_ID }}
+        run: npm run sync:zotero
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # The §11 guard, against the PR's base rather than the staged index. On a
+      # fresh Actions checkout the index is EMPTY, so the default invocation
+      # would inspect zero paths and pass unconditionally — a guard reporting
+      # green over the failure it exists to catch.
+      - name: Governance guard
+        run: node scripts/guard-blocked.mjs --base origin/${{ github.base_ref }}
+
+      # The §11 guard permits a production deploy ONLY inside .github/workflows/,
+      # and that narrowing is safe only if the workflow's approval gate exists.
+      # This checks the thing the narrowing depends on, so removing the gate
+      # fails the PR that removed it.
+      - name: Verify deploy gates
+        run: node scripts/verify-workflow-gate.mjs
+
+      # build:search writes the keyword index the search surface reads. Without
+      # it /search/ renders an empty result set, which looks like a passing build.
+      - name: Build the search index
+        run: npm run build:search
+
+      - name: Build
+        run: npm run build
+
+      # check:panels cross-checks dist/ against the assets it claims to serve.
+      # It is the cheapest available proof that the build is not subtly wrong.
+      - name: Check panels
+        run: npm run check:panels
+
+      - name: Confirm the page count
+        run: |
+          count=$(find dist -name '*.html' | wc -l)
+          echo "built ${count} pages"
+          # 1,574 is the measured count for the full archive. A materially
+          # smaller number means the mirror did not load and the archive is
+          # silently empty — the failure mode this line exists to catch.
+          if [ "$count" -lt 1500 ]; then
+            echo "::error::only ${count} pages built — the Zotero mirror did not load"
+            exit 1
+          fi

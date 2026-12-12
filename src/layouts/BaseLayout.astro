@@ -32,8 +32,8 @@ const siteUrl = Astro.site?.toString() || 'https://ayurvedalibrary.org';
   {ogImage && <meta property="og:image" content={ogImage}>}
 
   <!-- Favicon: the real GOAL favicon -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/img/goal/cropped-GOAL-Favicon-01-270x270.png">
-  <link rel="apple-touch-icon" href="/img/goal/cropped-GOAL-Favicon-01-270x270.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/api/assets/goal/cropped-GOAL-Favicon-01-270x270.png">
+  <link rel="apple-touch-icon" href="/api/assets/goal/cropped-GOAL-Favicon-01-270x270.png">
 
   <script is:inline>
     if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -89,7 +89,7 @@ const siteUrl = Astro.site?.toString() || 'https://ayurvedalibrary.org';
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center h-20 gap-4">
         <a href="/" class="flex items-center gap-3 shrink-0">
-          <img src="/img/goal/cropped-SANTHIGRAM-DIGITAL-LIBRARY-LOGO.png" alt="Global Online Ayurveda Library" class="h-12 w-auto" />
+          <img src="/api/assets/goal/cropped-SANTHIGRAM-DIGITAL-LIBRARY-LOGO.png" alt="Global Online Ayurveda Library" class="h-12 w-auto" />
           <span class="hidden sm:block leading-tight">
             <span class="block font-bold text-teal-800 text-lg serif">G.O.A.L</span>
             <span class="block text-[11px] text-neutral-500 dark:text-neutral-400">Santhigram Foundation</span>
@@ -145,7 +145,7 @@ const siteUrl = Astro.site?.toString() || 'https://ayurvedalibrary.org';
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid gap-10 md:grid-cols-3">
       <div>
         <div class="flex items-center gap-3 mb-4">
-          <img src="/img/goal/cropped-SANTHIGRAM-DIGITAL-LIBRARY-LOGO.png" alt="G.O.A.L" class="h-10 w-auto" />
+          <img src="/api/assets/goal/cropped-SANTHIGRAM-DIGITAL-LIBRARY-LOGO.png" alt="G.O.A.L" class="h-10 w-auto" />
           <span class="font-bold text-white serif">Global Online Ayurveda Library (G.O.A.L.)</span>
         </div>
         <p class="text-sm leading-relaxed">

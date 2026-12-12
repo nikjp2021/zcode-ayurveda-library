@@ -57,7 +57,7 @@ export const PILLARS: Record<PillarKey, {
     role: 'Foundational & Historical Knowledge',
     description:
       'Anchors foundational concepts, classical treatises, samhitas, verses, and historical works, linking readers to curated starting collections and archival translations.',
-    image: '/img/goal/171758616_l.png',
+    image: '/api/assets/goal/171758616_l.png',
   },
   evidence: {
     name: 'Connect Evidence',
@@ -66,7 +66,7 @@ export const PILLARS: Record<PillarKey, {
     role: 'Clinical & Human Outcomes',
     description:
       'Centers clinical and evidence-based literature — including clinical trials, observational studies, case series, and human- or patient-focused research — organized into accessible starting collections.',
-    image: '/img/goal/Rectangle-28-3.png',
+    image: '/api/assets/goal/Rectangle-28-3.png',
   },
   innovation: {
     name: 'Drive Innovation',
@@ -75,7 +75,7 @@ export const PILLARS: Record<PillarKey, {
     role: 'Computational, Mechanistic & Translational Science',
     description:
       'Brings together peer-reviewed studies and reviews on data-driven, digital, computational, and translational (Ayurceuticals) research, such as Prakriti, big data, digital health, virtual trials, and in silico pharmacology.',
-    image: '/img/goal/image-18-1.png',
+    image: '/api/assets/goal/image-18-1.png',
   },
   integration: {
     name: 'Promote Integration',
@@ -84,7 +84,7 @@ export const PILLARS: Record<PillarKey, {
     role: 'Health Systems, Policy & Real-World Practice',
     description:
       'Gathers literature and reference materials on chronic disease context, quality and safety, regulation, policy, and healthcare integration.',
-    image: '/img/goal/Rectangle-28-1-1.png',
+    image: '/api/assets/goal/Rectangle-28-1-1.png',
   },
 };
 
@@ -102,7 +102,7 @@ const CURATED: Article[] = [
     pillar: 'explore',
     subtheme: 'History & Doctrinal Principles',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/171758616_l.png',
+    image: '/api/assets/goal/171758616_l.png',
     title: 'A glimpse of Ayurveda – The forgotten history and principles of Indian traditional medicine',
     authors: 'Jaiswal & Williams',
     year: 2017,
@@ -124,7 +124,7 @@ const CURATED: Article[] = [
     pillar: 'explore',
     subtheme: 'History / Manuscript Studies',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/WhatsApp-Image-2022-09-05-at-4.19.28-PM.jpeg',
+    image: '/api/assets/goal/WhatsApp-Image-2022-09-05-at-4.19.28-PM.jpeg',
     title: 'Exclusivity of the Bower Manuscript — Naavaneetakam',
     authors: 'Joshi',
     year: 2018,
@@ -146,7 +146,7 @@ const CURATED: Article[] = [
     pillar: 'explore',
     subtheme: 'History / Visionaries',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/WhatsApp-Image-2022-11-11-at-2.59.17-PM4.jpg',
+    image: '/api/assets/goal/WhatsApp-Image-2022-11-11-at-2.59.17-PM4.jpg',
     title: 'Sushruta: The Father of Indian Surgical History',
     authors: 'Dave et al.',
     year: 2024,
@@ -167,7 +167,7 @@ const CURATED: Article[] = [
     pillar: 'explore',
     subtheme: 'History of Anatomical Dissection',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/WhatsApp-Image-2022.jpg',
+    image: '/api/assets/goal/WhatsApp-Image-2022.jpg',
     title: 'Ayurvedic Dissection: Tracing its South Asian and Westward Journey',
     authors: 'Zysk',
     year: 2026,
@@ -189,7 +189,7 @@ const CURATED: Article[] = [
     pillar: 'explore',
     subtheme: 'Medical Ethics & Foundations',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55.png',
+    image: '/api/assets/goal/Rectangle-55.png',
     title: 'The Āyurveda and the Four Principles of Medical Ethics',
     authors: 'Vasseur & Cohen',
     year: 2025,
@@ -213,7 +213,7 @@ const CURATED: Article[] = [
     pillar: 'evidence',
     subtheme: 'Type 2 Diabetes Meta-Analysis',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55-1.png',
+    image: '/api/assets/goal/Rectangle-55-1.png',
     title:
       'Effectiveness and Safety of Ayurvedic Medicines in Type 2 Diabetes Mellitus Management: A Systematic Review and Meta-Analysis',
     authors: 'Chattopadhyay et al.',
@@ -235,7 +235,7 @@ const CURATED: Article[] = [
     pillar: 'evidence',
     subtheme: 'Cognitive Function Network Meta-Analysis',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55-2.jpg',
+    image: '/api/assets/goal/Rectangle-55-2.jpg',
     title: 'Comparative effects of Bacopa monnieri and Ginkgo biloba on cognitive functions: A systematic review and network meta-analysis',
     authors: 'Tiemtad et al.',
     year: 2026,
@@ -256,7 +256,7 @@ const CURATED: Article[] = [
     pillar: 'evidence',
     subtheme: 'Irritable Bowel Syndrome Clinical Trial',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55-3.jpg',
+    image: '/api/assets/goal/Rectangle-55-3.jpg',
     title:
       'Ayurvedic vs. Conventional Nutritional Therapy Including Low-FODMAP Diet for Patients With Irritable Bowel Syndrome — A Randomized Controlled Trial',
     authors: 'Jeitler et al.',
@@ -278,7 +278,7 @@ const CURATED: Article[] = [
     pillar: 'evidence',
     subtheme: 'Knee Osteoarthritis Clinical Trial',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55-3-1.jpg',
+    image: '/api/assets/goal/Rectangle-55-3-1.jpg',
     title: 'Ayurveda in Knee Osteoarthritis — Secondary Analyses of a Randomized Controlled Trial',
     authors: 'Kessler et al.',
     year: 2022,
@@ -299,7 +299,7 @@ const CURATED: Article[] = [
     pillar: 'evidence',
     subtheme: 'Rheumatoid Arthritis Double-Blind Clinical Trial',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55-4.jpg',
+    image: '/api/assets/goal/Rectangle-55-4.jpg',
     title:
       'Double-Blind, Randomized, Controlled, Pilot Study Comparing Classic Ayurvedic Medicine, Methotrexate, and Their Combination in Rheumatoid Arthritis',
     authors: 'Furst et al.',
@@ -323,7 +323,7 @@ const CURATED: Article[] = [
     pillar: 'innovation',
     subtheme: 'Chemogenomics of Ayurvedic Formulations',
     // Governance 5.3 — topic-matched visual. match: subject
-    image: '/img/goal/InSilicoPharmacology.png',
+    image: '/api/assets/goal/InSilicoPharmacology.png',
     title: 'Chemogenomics approaches to rationalizing the mode-of-action of traditional Chinese and Ayurvedic medicines',
     authors: 'Mohd Fauzi et al.',
     year: 2013,
@@ -344,7 +344,7 @@ const CURATED: Article[] = [
     pillar: 'innovation',
     subtheme: 'Phytochemical Inhibitor Identification',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Vector.png',
+    image: '/api/assets/goal/Vector.png',
     title: 'Utilizing Ayurvedic literature for the identification of novel phytochemical inhibitors of botulinum neurotoxin A',
     authors: 'Yalamanchili et al.',
     year: 2017,
@@ -366,7 +366,7 @@ const CURATED: Article[] = [
     pillar: 'innovation',
     subtheme: 'Quantitative Validation of Rasa Pharmacology',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/image-9.png',
+    image: '/api/assets/goal/image-9.png',
     title: 'Taste of medicinal plants: A potential tool in predicting ethnopharmacological activities?',
     authors: 'Gilca & Barbulescu',
     year: 2015,
@@ -387,7 +387,7 @@ const CURATED: Article[] = [
     pillar: 'innovation',
     subtheme: 'Machine Learning for Prakriti Stratification',
     // Governance 5.3 — topic-matched visual. match: subject
-    image: '/img/goal/digitalTransformation_331x258.jpg',
+    image: '/api/assets/goal/digitalTransformation_331x258.jpg',
     title: 'Recapitulation of Ayurveda constitution types by machine learning of phenotypic traits',
     authors: 'Tiwari et al.',
     year: 2017,
@@ -408,7 +408,7 @@ const CURATED: Article[] = [
     pillar: 'innovation',
     subtheme: 'Deep-Learning Plant Authentication',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/sddefault.jpg',
+    image: '/api/assets/goal/sddefault.jpg',
     title: 'Misidentifications in ayurvedic medicinal plants: Convolutional neural network (CNN) to overcome identification confusions',
     authors: 'Lankasena et al.',
     year: 2024,
@@ -431,7 +431,7 @@ const CURATED: Article[] = [
     pillar: 'integration',
     subtheme: 'Type 2 Diabetes Clinical Guideline',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-28-4.png',
+    image: '/api/assets/goal/Rectangle-28-4.png',
     title: 'NICE/GRADE/AGREE II clinical guideline for adult type 2 diabetes care in Ayurveda',
     authors: 'Chattopadhyay et al.',
     year: 2023,
@@ -452,7 +452,7 @@ const CURATED: Article[] = [
     pillar: 'integration',
     subtheme: 'Real-World EMR Outcomes',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55-4-1.jpg',
+    image: '/api/assets/goal/Rectangle-55-4-1.jpg',
     title: 'Real-world electronic medical record outcomes across chronic and complex conditions',
     authors: 'Amritha Sindhu et al.',
     year: 2026,
@@ -473,7 +473,7 @@ const CURATED: Article[] = [
     pillar: 'integration',
     subtheme: 'Postinfectious Symptoms Clinical Pilot',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55-5-1.jpg',
+    image: '/api/assets/goal/Rectangle-55-5-1.jpg',
     title: 'Twelve-month pilot of Ayurvedic diet and mind-body practice for chronic postinfectious symptoms',
     authors: 'Shere-Wolfe et al.',
     year: 2023,
@@ -494,7 +494,7 @@ const CURATED: Article[] = [
     pillar: 'integration',
     subtheme: 'Ayurveda–Biology Framework',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-55-6.jpg',
+    image: '/api/assets/goal/Rectangle-55-6.jpg',
     title: "An 'Ayurveda-Biology' platform for integrative diabetes management",
     authors: 'Thottapillil et al.',
     year: 2021,
@@ -515,7 +515,7 @@ const CURATED: Article[] = [
     pillar: 'integration',
     subtheme: 'UK Practitioner & NCD Integration',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-28-3.png',
+    image: '/api/assets/goal/Rectangle-28-3.png',
     title: 'UK Ayurvedic practitioners on complementary NCD care and system integration',
     authors: 'Egwumba et al.',
     year: 2026,
@@ -536,7 +536,7 @@ const CURATED: Article[] = [
     pillar: 'integration',
     subtheme: 'Supportive Oncology Lifestyle Program',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Screenshot_4.jpg',
+    image: '/api/assets/goal/Screenshot_4.jpg',
     title: 'Implementation and evaluation of an integrated ayurveda-yoga education program for lifestyle modifications among people with cancer',
     authors: 'Desai et al.',
     year: 2026,
@@ -557,7 +557,7 @@ const CURATED: Article[] = [
     pillar: 'integration',
     subtheme: 'PCOS Weight Management Delphi Consensus',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/Rectangle-28-1-1.png',
+    image: '/api/assets/goal/Rectangle-28-1-1.png',
     title: 'Establishing key components of a combined ayurvedic diet and yoga therapy program for weight management in women with polycystic ovary syndrome: a Delphi study',
     authors: 'Rao et al.',
     year: 2025,
@@ -578,7 +578,7 @@ const CURATED: Article[] = [
     pillar: 'integration',
     subtheme: 'Psychotropic Metabolic Syndrome Clinical Pilot',
     // Governance 5.3 — topic-matched visual. match: thematic
-    image: '/img/goal/image-18-1.png',
+    image: '/api/assets/goal/image-18-1.png',
     title:
       'Safety and potential utility of integrated Yoga and Ayurveda (IYA) intervention for psychotropic-associated metabolic syndrome in patients with severe mental disorders: A prospective single-arm pre-post pilot study',
     authors: 'Santhosh et al.',

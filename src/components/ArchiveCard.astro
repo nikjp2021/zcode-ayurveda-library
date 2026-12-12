@@ -22,7 +22,7 @@ export interface Props {
 
 const { item, pinned = false } = Astro.props;
 const pillar = item.pillar ? PILLARS[item.pillar] : null;
-const image = pillar ? pillar.image : '/img/goal/171758616_l.png';
+const image = pillar ? pillar.image : '/api/assets/goal/171758616_l.png';
 const href = item.doi ? `https://doi.org/${item.doi}` : (item.url || '#');
 const dateLine = [item.published || (item.year ? String(item.year) : 'undated')].filter(Boolean)[0];
 ---
